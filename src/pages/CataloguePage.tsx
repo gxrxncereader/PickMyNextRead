@@ -22,6 +22,7 @@ import {SPICY_LEVELS} from '../data/defaultLibrary';
 import {getPublisherMatchTerms} from '../data/defaultPublishers';
 import {BookFormatFilter, CatalogueFilters} from '../types/library';
 import {
+  buildContentWarningOptions,
   countCoupDeCoeurOption,
   countFacetOption,
   countFantasyFrancophoneOption,
@@ -49,7 +50,8 @@ type AccordionSectionKey =
   | 'ambiances'
   | 'geographie'
   | 'creatures'
-  | 'spicy';
+  | 'spicy'
+  | 'avertissements';
 
 const DEFAULT_OPEN_SECTIONS: Record<AccordionSectionKey, boolean> = {
   format: true,
@@ -60,6 +62,7 @@ const DEFAULT_OPEN_SECTIONS: Record<AccordionSectionKey, boolean> = {
   geographie: false,
   creatures: false,
   spicy: false,
+  avertissements: false,
 };
 
 function computeInitialOpenSections(
@@ -73,6 +76,7 @@ function computeInitialOpenSections(
     ...(preset?.geographie?.length ? {geographie: true} : {}),
     ...(preset?.creatures?.length ? {creatures: true} : {}),
     ...(preset?.spicy !== undefined && preset?.spicy !== null ? {spicy: true} : {}),
+    ...(preset?.avertissementsExclus?.length ? {avertissements: true} : {}),
   };
 }
 
@@ -114,6 +118,8 @@ export function CataloguePage() {
   );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
+  const [warningSearch, setWarningSearch] = useState('');
+  const [showAllWarnings, setShowAllWarnings] = useState(false);
   const [openSections, setOpenSections] = useState<Record<AccordionSectionKey, boolean>>(
     () => computeInitialOpenSections(route.cataloguePreset),
   );
@@ -134,6 +140,17 @@ export function CataloguePage() {
     [data.livres, filters],
   );
 
+  const contentWarningOptions = useMemo(
+    () => buildContentWarningOptions(data.livres),
+    [data.livres],
+  );
+
+  const excludedWarnings = filters.avertissementsExclus ?? [];
+  const excludedWarningNormSet = useMemo(
+    () => new Set(excludedWarnings.map(normalizeText)),
+    [excludedWarnings],
+  );
+
   const hasPublisherFilter = Boolean(filters.editeurs && filters.editeurs.length > 0);
   const activeFormat: BookFormatFilter = filters.format ?? 'tous';
   const hasFormatFilter = activeFormat !== 'tous';
@@ -151,7 +168,8 @@ export function CataloguePage() {
       filters.coupDeCoeurUniquement ||
       filters.fantasyFrancophoneUniquement ||
       hasPublisherFilter ||
-      filters.tags.length > 0,
+      filters.tags.length > 0 ||
+      excludedWarnings.length > 0,
   );
 
   const activeFilterCount =
@@ -167,6 +185,7 @@ export function CataloguePage() {
     (filters.fantasyFrancophoneUniquement ? 1 : 0) +
     (hasPublisherFilter ? 1 : 0) +
     filters.tags.length +
+    excludedWarnings.length +
     (filters.recherche.trim() ? 1 : 0);
 
   const coupDeCoeurCount = useMemo(
@@ -238,8 +257,23 @@ export function CataloguePage() {
     }));
   };
 
+  const toggleExcludedWarning = (warningLabel: string) => {
+    const targetNorm = normalizeText(warningLabel);
+    setFilters((prev) => {
+      const current = prev.avertissementsExclus ?? [];
+      const exists = current.some((item) => normalizeText(item) === targetNorm);
+      return {
+        ...prev,
+        avertissementsExclus: exists
+          ? current.filter((item) => normalizeText(item) !== targetNorm)
+          : [...current, warningLabel],
+      };
+    });
+  };
+
   const resetFilters = () => {
     setFilters(EMPTY_FILTERS);
+    setWarningSearch('');
   };
 
   const normalizedFilterQuery = normalizeText(filterSearch);
@@ -341,7 +375,7 @@ export function CataloguePage() {
   };
 
   const renderMultiFacetSection = (
-    sectionKey: Exclude<AccordionSectionKey, 'format' | 'spicy'>,
+    sectionKey: Exclude<AccordionSectionKey, 'format' | 'spicy' | 'avertissements'>,
     title: string,
     key: MultiFacetKey,
     options: string[],
@@ -516,6 +550,141 @@ export function CataloguePage() {
           ),
         })
       : null,
+    (() => {
+      const normalizedLocalWarningQuery = normalizeText(warningSearch);
+      const sectionTitleMatchesGlobal =
+        isSearchingFilters &&
+        normalizeText('Avertissements de contenu à exclure').includes(
+          normalizedFilterQuery,
+        );
+
+      let matchedWarnings = contentWarningOptions;
+      if (isSearchingFilters && !sectionTitleMatchesGlobal) {
+        matchedWarnings = matchedWarnings.filter((opt) =>
+          opt.normalized.includes(normalizedFilterQuery),
+        );
+      }
+      if (normalizedLocalWarningQuery) {
+        matchedWarnings = matchedWarnings.filter((opt) =>
+          opt.normalized.includes(normalizedLocalWarningQuery),
+        );
+      }
+
+      if (isSearchingFilters && matchedWarnings.length === 0) {
+        return null;
+      }
+
+      const isFilteringWarnings =
+        Boolean(normalizedLocalWarningQuery) ||
+        (isSearchingFilters && !sectionTitleMatchesGlobal);
+      const defaultLimit = 24;
+      const shouldSlice = !showAllWarnings && !isFilteringWarnings;
+      const displayedWarnings = shouldSlice
+        ? (() => {
+            const top = matchedWarnings.slice(0, defaultLimit);
+            const topSet = new Set(top.map((o) => o.normalized));
+            const selectedOutsideTop = matchedWarnings.filter(
+              (o) => excludedWarningNormSet.has(o.normalized) && !topSet.has(o.normalized),
+            );
+            return [...selectedOutsideTop, ...top];
+          })()
+        : matchedWarnings;
+
+      return renderAccordionSection({
+        sectionKey: 'avertissements',
+        title: 'Avertissements de contenu — à exclure',
+        activeCount: excludedWarnings.length,
+        tone: 'burgundy',
+        isForceOpen: isSearchingFilters,
+        children: (
+          <div className="space-y-2.5">
+            <p className="font-serif text-[11px] italic leading-snug text-[#4A5362]">
+              Cochez un thème pour masquer les romans qui le mentionnent.
+            </p>
+            <div className="relative">
+              <label htmlFor="warning-filter-search" className="sr-only">
+                Chercher un avertissement de contenu à exclure
+              </label>
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#7A6B4F]"
+                aria-hidden="true"
+              />
+              <input
+                id="warning-filter-search"
+                type="text"
+                value={warningSearch}
+                onChange={(e) => setWarningSearch(e.target.value)}
+                placeholder="Chercher un avertissement…"
+                className="h-8 w-full rounded-full border border-[#DFD6C3] bg-[#FCFBF7] pl-7 pr-7 font-serif text-xs text-[#141A24] placeholder:text-[#7A6B4F]/85 focus:border-[#4E1D2B] focus:outline-none"
+              />
+              {warningSearch && (
+                <button
+                  type="button"
+                  onClick={() => setWarningSearch('')}
+                  aria-label="Effacer la recherche d’avertissement"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-[#7A6B4F] hover:text-[#4E1D2B] cursor-pointer"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {displayedWarnings.length > 0 ? (
+              <div className="max-h-64 overflow-y-auto pr-1 space-y-1">
+                {displayedWarnings.map((opt) => {
+                  const isExcluded = excludedWarningNormSet.has(opt.normalized);
+                  return (
+                    <label
+                      key={opt.normalized}
+                      className={`flex min-h-[32px] items-center justify-between gap-2 rounded-[6px] border px-2.5 py-1 font-serif text-xs transition-colors cursor-pointer select-none ${
+                        isExcluded
+                          ? 'border-[#4E1D2B] bg-[#4E1D2B] text-[#F8F5EE] font-medium'
+                          : 'border-[#DFD6C3]/80 bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={isExcluded}
+                          onChange={() => toggleExcludedWarning(opt.label)}
+                          className="h-3.5 w-3.5 shrink-0 accent-[#4E1D2B] cursor-pointer"
+                        />
+                        <span className="truncate" title={opt.label}>
+                          {opt.label}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 text-[11px] tabular-nums ${
+                          isExcluded ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
+                        }`}
+                      >
+                        {opt.count}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="py-2 font-serif text-xs italic text-[#4A5362]">
+                Aucun avertissement ne correspond à « {warningSearch.trim()} ».
+              </p>
+            )}
+
+            {!isFilteringWarnings && matchedWarnings.length > defaultLimit && (
+              <button
+                type="button"
+                onClick={() => setShowAllWarnings((prev) => !prev)}
+                className="w-full py-1 text-center font-serif text-[11px] font-medium text-[#4E1D2B] hover:text-[#141A24] underline underline-offset-4 cursor-pointer"
+              >
+                {showAllWarnings
+                  ? 'Réduire la liste'
+                  : `Voir tous les avertissements (${matchedWarnings.length})`}
+              </button>
+            )}
+          </div>
+        ),
+      });
+    })(),
   ].filter(Boolean);
 
   const filterPanelContent = (
@@ -654,7 +823,7 @@ export function CataloguePage() {
           <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-7">
               <label htmlFor="catalogue-search" className="sr-only">
-                Rechercher par titre, auteur, éditeur ou créature
+                Rechercher par titre, auteur, éditeur, créature ou avertissement
               </label>
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#C8A252]"
@@ -667,7 +836,7 @@ export function CataloguePage() {
                 onChange={(e) =>
                   setFilters((prev) => ({...prev, recherche: e.target.value}))
                 }
-                placeholder="Rechercher par titre, auteur, éditeur, créature…"
+                placeholder="Rechercher par titre, auteur, éditeur, créature, avertissement…"
                 className="h-12 w-full border border-[#C8A252]/50 bg-[#09101D]/90 pl-10 pr-10 font-serif text-sm text-[#F8F5EE] placeholder:text-[#EAE3D2]/55 focus:border-[#DFC07A] focus:outline-none"
               />
               {filters.recherche && (
@@ -999,6 +1168,19 @@ export function CataloguePage() {
                     >
                       <span>Tag : {item}</span>
                       <X className="h-3 w-3 text-[#4E1D2B]" aria-hidden="true" />
+                    </button>
+                  ))}
+
+                  {excludedWarnings.map((item) => (
+                    <button
+                      key={`excl-${normalizeText(item)}`}
+                      type="button"
+                      onClick={() => toggleExcludedWarning(item)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A252]/80 bg-[#5C1D24] px-3 py-1 font-serif text-xs text-[#F8F5EE] hover:bg-[#4E1D2B] cursor-pointer"
+                    >
+                      <span aria-hidden="true">⚠️</span>
+                      <span>Exclut : {item}</span>
+                      <X className="h-3 w-3 text-[#DFC07A]" aria-hidden="true" />
                     </button>
                   ))}
                 </div>

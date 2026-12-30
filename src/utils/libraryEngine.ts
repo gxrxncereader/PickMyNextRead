@@ -47,6 +47,7 @@ export const EMPTY_FILTERS: CatalogueFilters = {
   editeurs: [],
   editeurNom: undefined,
   tags: [],
+  avertissementsExclus: [],
   tri: 'auteur',
 };
 
@@ -232,6 +233,86 @@ export function buildTaxonomy(
   };
 }
 
+export interface ContentWarningOption {
+  label: string;
+  normalized: string;
+  count: number;
+}
+
+/**
+ * Splits a book's comma-separated `infosComplementaires.avertissements` field
+ * into trimmed, whitespace-normalized, per-book deduplicated warning labels.
+ */
+export function parseBookContentWarnings(livre: Livre): string[] {
+  const raw = livre.infosComplementaires?.avertissements;
+  if (!raw || !raw.trim()) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const segment of raw.split(',')) {
+    const cleaned = segment.trim().replace(/\s+/g, ' ');
+    if (!cleaned) continue;
+    const key = normalizeText(cleaned);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+  return result;
+}
+
+/**
+ * Dynamically extracts all unique normalized content warnings across the library,
+ * with exact book counts, sorted by descending frequency then French alphabetical order.
+ */
+export function buildContentWarningOptions(livres: Livre[]): ContentWarningOption[] {
+  const counts = new Map<string, number>();
+  const labelFreqs = new Map<string, Map<string, number>>();
+
+  for (const livre of livres) {
+    const warnings = parseBookContentWarnings(livre);
+    for (const label of warnings) {
+      const key = normalizeText(label);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      let variants = labelFreqs.get(key);
+      if (!variants) {
+        variants = new Map<string, number>();
+        labelFreqs.set(key, variants);
+      }
+      variants.set(label, (variants.get(label) ?? 0) + 1);
+    }
+  }
+
+  const options: ContentWarningOption[] = [];
+  for (const [normalized, count] of counts.entries()) {
+    const variants = labelFreqs.get(normalized)!;
+    const bestLabel = Array.from(variants.entries()).sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      const aCap = a[0][0] === a[0][0].toUpperCase() ? 1 : 0;
+      const bCap = b[0][0] === b[0][0].toUpperCase() ? 1 : 0;
+      if (bCap !== aCap) return bCap - aCap;
+      return a[0].localeCompare(b[0], 'fr', {sensitivity: 'base'});
+    })[0][0];
+
+    options.push({label: bestLabel, normalized, count});
+  }
+
+  options.sort(
+    (a, b) =>
+      b.count - a.count || a.label.localeCompare(b.label, 'fr', {sensitivity: 'base'}),
+  );
+  return options;
+}
+
+export function hasExcludedContentWarning(
+  livre: Livre,
+  excludedWarnings?: string[],
+): boolean {
+  if (!excludedWarnings || excludedWarnings.length === 0) return false;
+  const bookWarnings = parseBookContentWarnings(livre);
+  if (bookWarnings.length === 0) return false;
+  const bookSet = new Set(bookWarnings.map(normalizeText));
+  return excludedWarnings.some((item) => bookSet.has(normalizeText(item)));
+}
+
 export function matchesSearch(livre: Livre, recherche: string): boolean {
   const query = normalizeText(recherche);
   if (!query) return true;
@@ -245,6 +326,7 @@ export function matchesSearch(livre: Livre, recherche: string): boolean {
       ...getBookPublics(livre),
       livre.infosComplementaires?.publicCible ?? '',
       livre.resume,
+      livre.infosComplementaires?.avertissements ?? '',
       ...livre.tags,
       ...livre.tropes,
       ...livre.ambiances,
@@ -292,6 +374,7 @@ export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[]
       if (!matchesAnyPublisherTerm(livre.editeur, filters.editeurs)) return false;
     }
     if (!hasAllValues(livre.tags, filters.tags)) return false;
+    if (hasExcludedContentWarning(livre, filters.avertissementsExclus)) return false;
     return true;
   });
 

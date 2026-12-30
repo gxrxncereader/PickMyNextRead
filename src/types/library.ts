@@ -169,6 +169,7 @@ export interface CatalogueFilters {
   editeurs?: string[];
   editeurNom?: string;
   tags: string[];
+  avertissementsExclus?: string[];
   tri: 'recent' | 'ancien' | 'titre' | 'auteur';
 }
 

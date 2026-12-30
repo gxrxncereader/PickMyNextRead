@@ -53,6 +53,11 @@ function parseFiltersFromParams(params: URLSearchParams): Partial<CatalogueFilte
   const editeurParam = params.get('editeur');
   const formatParam = params.get('format');
   const tag = params.get('tag');
+  const exclureParams = params
+    .getAll('exclure')
+    .flatMap((v) => v.split(','))
+    .map((v) => v.trim())
+    .filter(Boolean);
 
   if (q) preset.recherche = q;
   if (genre) preset.genres = [genre];
@@ -78,6 +83,7 @@ function parseFiltersFromParams(params: URLSearchParams): Partial<CatalogueFilte
     preset.format = formatParam;
   }
   if (tag) preset.tags = [tag];
+  if (exclureParams.length > 0) preset.avertissementsExclus = exclureParams;
   return preset;
 }
 
@@ -111,6 +117,11 @@ export function buildCleanPath(
       params.set('format', p.format);
     }
     if (p?.tags?.[0]) params.set('tag', p.tags[0]);
+    if (p?.avertissementsExclus && p.avertissementsExclus.length > 0) {
+      for (const item of p.avertissementsExclus) {
+        params.append('exclure', item);
+      }
+    }
     const qs = params.toString();
     return qs ? `/catalogue?${qs}` : '/catalogue';
   }

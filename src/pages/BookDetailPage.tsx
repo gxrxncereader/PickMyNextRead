@@ -31,6 +31,7 @@ import {
   getSimilarBooks,
   getUniverseSagaBooks,
   isOneShotBook,
+  parseBookContentWarnings,
 } from '../utils/libraryEngine';
 import {
   fetchOfficialBookSummary,
@@ -203,6 +204,7 @@ export function BookDetailPage() {
   const creatures = livre.creatures ?? [];
   const geographie = livre.geographie ?? [];
   const info = livre.infosComplementaires ?? {};
+  const contentWarnings = parseBookContentWarnings(livre);
   const displaySerie = getBookExplicitSerie(livre) ?? sagaCollection?.serieNom;
   const isOneShot = isOneShotBook(livre);
   const showBloodAndAshGuide = isBloodAndAshUniverseBook(livre);
@@ -447,6 +449,55 @@ export function BookDetailPage() {
               </div>
             </section>
 
+            {/* Avertissements de contenu — encadré distinct juste sous le résumé */}
+            <section
+              aria-label="Avertissements de contenu"
+              className="mt-6 border border-[#C8A252]/70 border-l-4 border-l-[#9E5A1E] bg-[#FBF4E6] px-5 py-4 sm:px-6 sm:py-5"
+            >
+              {contentWarnings.length > 0 ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="text-base leading-none">
+                      ⚠️
+                    </span>
+                    <h2 className="font-display text-base font-semibold text-[#4E1D2B]">
+                      Avertissements de contenu
+                    </h2>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {contentWarnings.map((warning) => (
+                      <button
+                        key={warning}
+                        type="button"
+                        onClick={() =>
+                          openCatalogueWith({avertissementsExclus: [warning]})
+                        }
+                        title={`Exclure « ${warning} » dans le catalogue`}
+                        className="inline-flex items-center rounded-full border border-[#9E5A1E]/35 bg-[#FCFBF7] px-2.5 py-1 font-serif text-xs text-[#2B3340] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer"
+                      >
+                        {warning}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2.5 font-serif text-[11px] italic text-[#5C4B32]">
+                    Cliquez sur un thème pour l’exclure dans le catalogue.
+                  </p>
+                </>
+              ) : (
+                <div className="flex items-center gap-2 font-serif text-sm text-[#4A5362]">
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ⚠️
+                  </span>
+                  <p>
+                    <span className="font-display font-semibold text-[#4E1D2B]">
+                      Avertissements de contenu :
+                    </span>{' '}
+                    <span className="italic">non renseignés</span>
+                  </p>
+                </div>
+              )}
+            </section>
+
             {/* L'avis de Garance (affiché uniquement si une note de lecture est renseignée) */}
             {info.notePersonnelle?.trim() && (
               <aside
@@ -680,23 +731,6 @@ export function BookDetailPage() {
                 </div>
               </div>
             </section>
-
-            {/* Avertissements de contenu */}
-            {info.avertissements?.trim() && (
-              <section
-                aria-label="Avertissements de contenu"
-                className="mt-6"
-              >
-                <div className="border border-[#DFD6C3] bg-[#FCFBF7] p-5">
-                  <h3 className="font-display text-sm font-semibold text-[#4E1D2B]">
-                    Avertissements de contenu
-                  </h3>
-                  <p className="mt-2 font-serif text-sm leading-relaxed text-[#2B3340]">
-                    {info.avertissements.trim()}
-                  </p>
-                </div>
-              </section>
-            )}
           </div>
         </div>
       </article>
