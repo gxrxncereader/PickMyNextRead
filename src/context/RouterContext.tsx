@@ -161,6 +161,9 @@ function parseLocationToRoute(
   if (first === 'editeurs') return {page: 'editeurs'};
   if (first === 'coulisses') return {page: 'coulisses'};
   if (first === 'a-propos') return {page: 'a-propos'};
+  if (first === 'mentions-legales') return {page: 'mentions-legales'};
+  if (first === 'confidentialite') return {page: 'confidentialite'};
+  if (first === 'contact') return {page: 'contact'};
   if (first === 'admin') return {page: 'admin'};
   return {page: 'accueil'};
 }

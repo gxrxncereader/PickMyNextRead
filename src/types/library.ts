@@ -190,4 +190,7 @@ export type PageId =
   | 'editeurs'
   | 'coulisses'
   | 'a-propos'
+  | 'mentions-legales'
+  | 'confidentialite'
+  | 'contact'
   | 'admin';

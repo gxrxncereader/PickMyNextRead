@@ -16,6 +16,12 @@ const NAV_ITEMS: {id: PageId; label: string}[] = [
   {id: 'a-propos', label: 'À propos'},
 ];
 
+const LEGAL_ITEMS: {id: PageId; label: string}[] = [
+  {id: 'mentions-legales', label: 'Mentions légales'},
+  {id: 'confidentialite', label: 'Confidentialité'},
+  {id: 'contact', label: 'Contact'},
+];
+
 export function Layout({children}: {children: React.ReactNode}) {
   const {route, navigate, hrefFor} = useRouter();
   const {data} = useLibrary();
@@ -208,8 +214,31 @@ export function Layout({children}: {children: React.ReactNode}) {
             </div>
           </div>
 
-          <div className="mt-10 border-t border-[#C8A252]/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#EAE3D2]/60">
+          <div className="mt-10 border-t border-[#C8A252]/20 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#EAE3D2]/60">
             <p>© {new Date().getFullYear()} Pick My Next Read</p>
+            <nav
+              aria-label="Informations légales"
+              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-serif"
+            >
+              {LEGAL_ITEMS.map((item) => {
+                const isActive = route.page === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={hrefFor(item.id)}
+                    onClick={(e) => handleNav(e, item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`py-1 transition-colors ${
+                      isActive
+                        ? 'text-[#DFC07A] underline underline-offset-4'
+                        : 'text-[#EAE3D2]/75 hover:text-[#DFC07A]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
             <div className="flex items-center gap-4">
               <span className="tabular-nums">
                 {data.livres.length.toLocaleString('fr-FR')}{' '}

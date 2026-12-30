@@ -13,9 +13,12 @@ import {AboutPage} from './pages/AboutPage';
 import {AdminPage} from './pages/AdminPage';
 import {BookDetailPage} from './pages/BookDetailPage';
 import {CataloguePage} from './pages/CataloguePage';
+import {ConfidentialitePage} from './pages/ConfidentialitePage';
+import {ContactPage} from './pages/ContactPage';
 import {CoulissesPage} from './pages/CoulissesPage';
 import {GrimoirePage} from './pages/GrimoirePage';
 import {HomePage} from './pages/HomePage';
+import {MentionsLegalesPage} from './pages/MentionsLegalesPage';
 import {NewArrivalsPage} from './pages/NewArrivalsPage';
 import {PublishersPage} from './pages/PublishersPage';
 
@@ -51,6 +54,9 @@ export default function App() {
               <Route path="/editeurs" element={<PublishersPage />} />
               <Route path="/coulisses" element={<CoulissesPage />} />
               <Route path="/a-propos" element={<AboutPage />} />
+              <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
+              <Route path="/confidentialite" element={<ConfidentialitePage />} />
+              <Route path="/contact" element={<ContactPage />} />
               <Route path="/admin" element={<AdminPage />} />
 
               {/* Backwards-compatible redirects from former .html paths */}
@@ -62,6 +68,15 @@ export default function App() {
               <Route path="/editeurs.html" element={<Navigate to="/editeurs" replace />} />
               <Route path="/coulisses.html" element={<Navigate to="/coulisses" replace />} />
               <Route path="/a-propos.html" element={<Navigate to="/a-propos" replace />} />
+              <Route
+                path="/mentions-legales.html"
+                element={<Navigate to="/mentions-legales" replace />}
+              />
+              <Route
+                path="/confidentialite.html"
+                element={<Navigate to="/confidentialite" replace />}
+              />
+              <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
               <Route path="/admin.html" element={<Navigate to="/admin" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
