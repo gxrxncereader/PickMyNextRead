@@ -198,6 +198,7 @@ export type PageId =
   | 'editeurs'
   | 'coulisses'
   | 'ma-liste'
+  | 'quiz'
   | 'a-propos'
   | 'mentions-legales'
   | 'confidentialite'

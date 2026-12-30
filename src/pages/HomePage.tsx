@@ -354,18 +354,34 @@ export function HomePage() {
               </div>
             </form>
 
-            {/* Primary CTA + Playful Random Book Discovery Button */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+            {/* Signature 1-Minute Quiz CTA */}
+            <div className="mt-6 flex justify-center">
+              <a
+                href={hrefFor('quiz')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('quiz');
+                }}
+                className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-full border border-[#DFC07A] bg-gradient-to-r from-[#C8A252] via-[#DFC07A] to-[#C8A252] px-7 py-3 font-serif text-sm sm:text-base font-semibold tracking-wide text-[#0D1626] shadow-[0_12px_28px_-10px_rgba(200,162,82,0.7)] hover:brightness-105 transition-all duration-200"
+              >
+                <Sparkles className="h-4 w-4 shrink-0 text-[#4E1D2B]" aria-hidden="true" />
+                <span>Trouve ta prochaine lecture en 1 minute</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+
+            {/* Secondary CTAs: Full Catalogue + Playful Random Book Discovery */}
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={hrefFor('catalogue')}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('catalogue');
                 }}
-                className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#DFC07A] bg-[#C8A252] px-6 py-2.5 font-serif text-sm font-semibold tracking-wide text-[#0D1626] shadow-[0_8px_24px_-8px_rgba(200,162,82,0.55)] hover:bg-[#DFC07A] transition-all duration-200 whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#C8A252]/75 bg-[#152238]/85 px-6 py-2.5 font-serif text-sm font-medium tracking-wide text-[#F8F5EE] hover:border-[#DFC07A] hover:bg-[#1E314F] transition-all duration-200 whitespace-nowrap"
               >
                 <span>Explorer le catalogue</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#DFC07A]" aria-hidden="true" />
               </a>
 
               <button

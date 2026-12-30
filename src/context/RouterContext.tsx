@@ -205,6 +205,7 @@ function parseLocationToRoute(
   if (first === 'editeurs') return {page: 'editeurs'};
   if (first === 'coulisses') return {page: 'coulisses'};
   if (first === 'ma-liste') return {page: 'ma-liste'};
+  if (first === 'quiz') return {page: 'quiz'};
   if (first === 'a-propos') return {page: 'a-propos'};
   if (first === 'mentions-legales') return {page: 'mentions-legales'};
   if (first === 'confidentialite') return {page: 'confidentialite'};

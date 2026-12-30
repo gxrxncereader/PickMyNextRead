@@ -311,6 +311,15 @@ export function Layout({children}: {children: React.ReactNode}) {
                     )}
                   </a>
                 </li>
+                <li>
+                  <a
+                    href={hrefFor('quiz')}
+                    onClick={(e) => handleNav(e, 'quiz')}
+                    className="text-[#EAE3D2]/80 hover:text-[#DFC07A] transition-colors"
+                  >
+                    Quiz lecture (1 min)
+                  </a>
+                </li>
               </ul>
             </div>
 

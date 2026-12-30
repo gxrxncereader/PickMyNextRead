@@ -23,6 +23,7 @@ import {MentionsLegalesPage} from './pages/MentionsLegalesPage';
 import {MyListPage} from './pages/MyListPage';
 import {NewArrivalsPage} from './pages/NewArrivalsPage';
 import {PublishersPage} from './pages/PublishersPage';
+import {QuizPage} from './pages/QuizPage';
 
 function LegacyBookHtmlRedirect() {
   const location = useLocation();
@@ -62,6 +63,7 @@ export default function App() {
                 <Route path="/editeurs" element={<PublishersPage />} />
                 <Route path="/coulisses" element={<CoulissesPage />} />
                 <Route path="/ma-liste" element={<MyListPage />} />
+                <Route path="/quiz" element={<QuizPage />} />
                 <Route path="/a-propos" element={<AboutPage />} />
                 <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
                 <Route path="/confidentialite" element={<ConfidentialitePage />} />
@@ -77,6 +79,7 @@ export default function App() {
                 <Route path="/editeurs.html" element={<Navigate to="/editeurs" replace />} />
                 <Route path="/coulisses.html" element={<Navigate to="/coulisses" replace />} />
                 <Route path="/ma-liste.html" element={<LegacyMyListHtmlRedirect />} />
+                <Route path="/quiz.html" element={<Navigate to="/quiz" replace />} />
                 <Route path="/a-propos.html" element={<Navigate to="/a-propos" replace />} />
                 <Route
                   path="/mentions-legales.html"
