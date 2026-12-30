@@ -340,43 +340,56 @@ export function matchesSearch(livre: Livre, recherche: string): boolean {
   return tokens.every((token) => haystack.includes(token));
 }
 
-function hasAllValues(bookList: string[], required: string[]): boolean {
-  if (required.length === 0) return true;
+function hasAnyValue(bookList: string[], accepted: string[]): boolean {
+  if (accepted.length === 0) return true;
   const bookNormalized = new Set(bookList.map(normalizeText));
-  return required.every((item) => bookNormalized.has(normalizeText(item)));
+  return accepted.some((item) => bookNormalized.has(normalizeText(item)));
+}
+
+function matchesCatalogueFilters(livre: Livre, filters: CatalogueFilters): boolean {
+  if (!matchesSearch(livre, filters.recherche)) return false;
+  if (filters.genres.length > 0) {
+    if (!hasAnyValue(getBookGenres(livre), filters.genres)) return false;
+  }
+  if (filters.publics.length > 0) {
+    if (!hasAnyValue(getBookPublics(livre), filters.publics)) return false;
+  }
+  if (!hasAnyValue(livre.tropes, filters.tropes)) return false;
+  if (!hasAnyValue(livre.ambiances, filters.ambiances)) return false;
+  if (!hasAnyValue(livre.geographie ?? [], filters.geographie)) return false;
+  if (!hasAnyValue(livre.creatures ?? [], filters.creatures)) return false;
+  if (filters.spicy !== null) {
+    if (normalizeSpicyLevel(livre.spicy ?? 0) !== filters.spicy) return false;
+  }
+  if (filters.format === 'oneshot' && !isOneShotBook(livre)) return false;
+  if (filters.format === 'saga' && isOneShotBook(livre)) return false;
+  if (filters.coupDeCoeurUniquement && !livre.coupDeCoeur) return false;
+  if (filters.fantasyFrancophoneUniquement && !livre.fantasyFrancophone) return false;
+  if (filters.editeurs && filters.editeurs.length > 0) {
+    if (!matchesAnyPublisherTerm(livre.editeur, filters.editeurs)) return false;
+  }
+  if (!hasAnyValue(livre.tags, filters.tags)) return false;
+  if (hasExcludedContentWarning(livre, filters.avertissementsExclus)) return false;
+  return true;
+}
+
+function countMatchingBooks(livres: Livre[], filters: CatalogueFilters): number {
+  let count = 0;
+  for (const livre of livres) {
+    if (matchesCatalogueFilters(livre, filters)) {
+      count += 1;
+    }
+  }
+  return count;
 }
 
 /**
- * Strict combinable AND filtering across search, genres, public, tropes,
- * ambiances, geographie, creatures, spicy level, and tags.
+ * Faceted filtering: OR within the same section (e.g. Cozy Fantasy OR High Fantasy),
+ * AND across distinct sections (e.g. genres AND tropes AND ambiances),
+ * with content warnings strictly excluded.
  */
 export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[] {
-  const filtered = livres.filter((livre) => {
-    if (!matchesSearch(livre, filters.recherche)) return false;
-    if (filters.genres.length > 0) {
-      if (!hasAllValues(getBookGenres(livre), filters.genres)) return false;
-    }
-    if (filters.publics.length > 0) {
-      if (!hasAllValues(getBookPublics(livre), filters.publics)) return false;
-    }
-    if (!hasAllValues(livre.tropes, filters.tropes)) return false;
-    if (!hasAllValues(livre.ambiances, filters.ambiances)) return false;
-    if (!hasAllValues(livre.geographie ?? [], filters.geographie)) return false;
-    if (!hasAllValues(livre.creatures ?? [], filters.creatures)) return false;
-    if (filters.spicy !== null) {
-      if (normalizeSpicyLevel(livre.spicy ?? 0) !== filters.spicy) return false;
-    }
-    if (filters.format === 'oneshot' && !isOneShotBook(livre)) return false;
-    if (filters.format === 'saga' && isOneShotBook(livre)) return false;
-    if (filters.coupDeCoeurUniquement && !livre.coupDeCoeur) return false;
-    if (filters.fantasyFrancophoneUniquement && !livre.fantasyFrancophone) return false;
-    if (filters.editeurs && filters.editeurs.length > 0) {
-      if (!matchesAnyPublisherTerm(livre.editeur, filters.editeurs)) return false;
-    }
-    if (!hasAllValues(livre.tags, filters.tags)) return false;
-    if (hasExcludedContentWarning(livre, filters.avertissementsExclus)) return false;
-    return true;
-  });
+  const filtered = livres.filter((livre) => matchesCatalogueFilters(livre, filters));
 
   const sorted = [...filtered];
   sorted.sort((a, b) => {
@@ -397,6 +410,16 @@ export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[]
         (a.titre || '').localeCompare(b.titre || '', 'fr', {sensitivity: 'base'}) ||
         compareBooksByAuthorSagaTome(a, b)
       );
+    }
+    if (filters.tri === 'spicy-asc') {
+      const spicyDiff =
+        normalizeSpicyLevel(a.spicy ?? 0) - normalizeSpicyLevel(b.spicy ?? 0);
+      return spicyDiff !== 0 ? spicyDiff : compareBooksByAuthorSagaTome(a, b);
+    }
+    if (filters.tri === 'spicy-desc') {
+      const spicyDiff =
+        normalizeSpicyLevel(b.spicy ?? 0) - normalizeSpicyLevel(a.spicy ?? 0);
+      return spicyDiff !== 0 ? spicyDiff : compareBooksByAuthorSagaTome(a, b);
     }
     return compareBooksByAuthorSagaTome(a, b);
   });
@@ -446,8 +469,8 @@ export function compareBooksByAuthorSagaTome(a: Livre, b: Livre): number {
 }
 
 /**
- * Dynamic faceted counter: computes how many books would match if a specific option
- * were selected alongside the other active AND filters.
+ * Dynamic faceted counter (OR within the same section, AND across other sections):
+ * computes how many books match the other active sections AND have this specific option.
  */
 export function countFacetOption(
   livres: Livre[],
@@ -455,15 +478,11 @@ export function countFacetOption(
   facet: 'genres' | 'publics' | 'tropes' | 'ambiances' | 'geographie' | 'creatures' | 'tags',
   value: string,
 ): number {
-  const currentValues = filters[facet];
-  const alreadySelected = currentValues.some(
-    (item) => normalizeText(item) === normalizeText(value),
-  );
   const probe: CatalogueFilters = {
     ...filters,
-    [facet]: alreadySelected ? currentValues : [...currentValues, value],
+    [facet]: [value],
   };
-  return filterBooks(livres, probe).length;
+  return countMatchingBooks(livres, probe);
 }
 
 export function countSpicyOption(
@@ -475,7 +494,7 @@ export function countSpicyOption(
     ...filters,
     spicy: level,
   };
-  return filterBooks(livres, probe).length;
+  return countMatchingBooks(livres, probe);
 }
 
 export function countCoupDeCoeurOption(
@@ -486,7 +505,7 @@ export function countCoupDeCoeurOption(
     ...filters,
     coupDeCoeurUniquement: true,
   };
-  return filterBooks(livres, probe).length;
+  return countMatchingBooks(livres, probe);
 }
 
 export function countFantasyFrancophoneOption(
@@ -497,7 +516,7 @@ export function countFantasyFrancophoneOption(
     ...filters,
     fantasyFrancophoneUniquement: true,
   };
-  return filterBooks(livres, probe).length;
+  return countMatchingBooks(livres, probe);
 }
 
 export function countFormatOption(
@@ -509,7 +528,7 @@ export function countFormatOption(
     ...filters,
     format,
   };
-  return filterBooks(livres, probe).length;
+  return countMatchingBooks(livres, probe);
 }
 
 /* ============================================================

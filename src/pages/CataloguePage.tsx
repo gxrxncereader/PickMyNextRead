@@ -59,6 +59,9 @@ type AccordionSectionKey =
   | 'spicy'
   | 'avertissements';
 
+const INITIAL_VISIBLE_COUNT = 60;
+const LOAD_MORE_STEP = 60;
+
 const DEFAULT_OPEN_SECTIONS: Record<AccordionSectionKey, boolean> = {
   format: true,
   genres: true,
@@ -317,6 +320,72 @@ export function CataloguePage() {
   const filteredBooks = useMemo(
     () => filterBooks(data.livres, filters),
     [data.livres, filters],
+  );
+
+  // Progressive rendering: show 60 books initially, then load +60 on scroll
+  const [visibleCount, setVisibleCount] = useState<number>(() => {
+    if (navigationType === 'POP') {
+      try {
+        const raw = window.sessionStorage.getItem(
+          `pmnr_catalogue_visible:${canonicalSearch}`,
+        );
+        const parsed = raw !== null ? Number(raw) : NaN;
+        if (!Number.isNaN(parsed) && parsed > INITIAL_VISIBLE_COUNT) {
+          return parsed;
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+    return INITIAL_VISIBLE_COUNT;
+  });
+
+  const prevCanonicalSearchRef = useRef<string>(canonicalSearch);
+  useEffect(() => {
+    if (prevCanonicalSearchRef.current !== canonicalSearch) {
+      prevCanonicalSearchRef.current = canonicalSearch;
+      setVisibleCount(INITIAL_VISIBLE_COUNT);
+    }
+  }, [canonicalSearch]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        `pmnr_catalogue_visible:${canonicalSearch}`,
+        String(visibleCount),
+      );
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }, [canonicalSearch, visibleCount]);
+
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+  const hasMoreBooks = visibleCount < filteredBooks.length;
+
+  useEffect(() => {
+    if (!hasMoreBooks) return;
+    const node = loadMoreSentinelRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(filteredBooks.length, prev + LOAD_MORE_STEP),
+          );
+        }
+      },
+      {rootMargin: '420px 0px'},
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreBooks, filteredBooks.length]);
+
+  const visibleBooks = useMemo(
+    () => filteredBooks.slice(0, visibleCount),
+    [filteredBooks, visibleCount],
   );
 
   const contentWarningOptions = useMemo(
@@ -592,26 +661,33 @@ export function CataloguePage() {
               (item) => normalizeText(item) === normalizeText(option),
             );
             const count = countFacetOption(data.livres, filters, key, option);
-            const isDisabledHint = !isSelected && count === 0;
+            const isZero = !isSelected && count === 0;
 
             return (
               <button
                 key={option}
                 type="button"
-                onClick={() => toggleMultiFacet(key, option)}
+                disabled={isZero}
+                onClick={() => {
+                  if (!isZero) toggleMultiFacet(key, option);
+                }}
                 aria-pressed={isSelected}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors ${
                   isSelected
-                    ? activeClasses
-                    : isDisabledHint
-                      ? 'border-[#DFD6C3]/65 bg-transparent text-[#141A24]/35 hover:border-[#DFD6C3] hover:text-[#4A5362]'
-                      : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1]'
+                    ? `${activeClasses} cursor-pointer`
+                    : isZero
+                      ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                      : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1] cursor-pointer'
                 }`}
               >
                 <span>{option}</span>
                 <span
                   className={`text-[11px] tabular-nums ${
-                    isSelected ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
+                    isSelected
+                      ? 'text-[#DFC07A]'
+                      : isZero
+                        ? 'text-[#7A6B4F]/55'
+                        : 'text-[#7A6B4F]'
                   }`}
                 >
                   {count}
@@ -641,21 +717,28 @@ export function CataloguePage() {
                   <button
                     key={option.id}
                     type="button"
-                    onClick={() => setFormatFilter(option.id)}
+                    disabled={isZero}
+                    onClick={() => {
+                      if (!isZero) setFormatFilter(option.id);
+                    }}
                     aria-pressed={isSelected}
                     title={option.fullLabel}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors ${
                       isSelected
-                        ? 'border-[#152238] bg-[#152238] text-[#F8F5EE] font-medium shadow-2xs'
+                        ? 'border-[#152238] bg-[#152238] text-[#F8F5EE] font-medium shadow-2xs cursor-pointer'
                         : isZero
-                          ? 'border-[#DFD6C3]/65 text-[#141A24]/35 hover:border-[#DFD6C3]'
-                          : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1]'
+                          ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                          : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1] cursor-pointer'
                     }`}
                   >
                     <span>{option.label}</span>
                     <span
                       className={`text-[11px] tabular-nums ${
-                        isSelected ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
+                        isSelected
+                          ? 'text-[#DFC07A]'
+                          : isZero
+                            ? 'text-[#7A6B4F]/55'
+                            : 'text-[#7A6B4F]'
                       }`}
                     >
                       {option.count}
@@ -696,15 +779,18 @@ export function CataloguePage() {
                   <button
                     key={item.level}
                     type="button"
-                    onClick={() => toggleSpicy(item.level)}
+                    disabled={isZero}
+                    onClick={() => {
+                      if (!isZero) toggleSpicy(item.level);
+                    }}
                     aria-pressed={isSelected}
                     title={item.description}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-serif text-xs leading-tight transition-colors ${
                       isSelected
-                        ? 'border-[#4E1D2B] bg-[#4E1D2B] text-[#F8F5EE] font-medium shadow-2xs'
+                        ? 'border-[#4E1D2B] bg-[#4E1D2B] text-[#F8F5EE] font-medium shadow-2xs cursor-pointer'
                         : isZero
-                          ? 'border-[#DFD6C3]/65 text-[#141A24]/35 hover:border-[#DFD6C3]'
-                          : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1]'
+                          ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                          : 'border-[#DFD6C3] bg-[#F8F5EE] text-[#141A24]/90 hover:border-[#C8A252] hover:bg-[#F1ECE1] cursor-pointer'
                     }`}
                   >
                     <SpicyIndicator
@@ -717,7 +803,11 @@ export function CataloguePage() {
                     <span>{item.shortLabel}</span>
                     <span
                       className={`text-[11px] tabular-nums ${
-                        isSelected ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
+                        isSelected
+                          ? 'text-[#DFC07A]'
+                          : isZero
+                            ? 'text-[#7A6B4F]/55'
+                            : 'text-[#7A6B4F]'
                       }`}
                     >
                       {count}
@@ -899,71 +989,90 @@ export function CataloguePage() {
 
       {/* Filtres rapides compacts : Coups de cœur & Fantasy francophone */}
       <div className="flex flex-wrap gap-1.5 border-b border-[#DFD6C3] pb-3.5">
-        <button
-          type="button"
-          onClick={toggleCoupDeCoeur}
-          aria-pressed={Boolean(filters.coupDeCoeurUniquement)}
-          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs transition-colors cursor-pointer whitespace-nowrap ${
-            filters.coupDeCoeurUniquement
-              ? 'border-[#C8A252] bg-[#4E1D2B] text-[#F8F5EE] font-medium shadow-2xs'
-              : 'border-[#C8A252]/65 bg-[#F8F5EE] text-[#4E1D2B] hover:border-[#4E1D2B] hover:bg-[#F1ECE1]'
-          }`}
-        >
-          <WaxSealHeartIcon className="h-3.5 w-3.5 shrink-0" />
-          <span>Coups de cœur</span>
-          <span
-            className={`text-[11px] tabular-nums ${
-              filters.coupDeCoeurUniquement ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
-            }`}
-          >
-            {coupDeCoeurCount}
-          </span>
-        </button>
+        {(() => {
+          const isCoupZero = !filters.coupDeCoeurUniquement && coupDeCoeurCount === 0;
+          const isFrancoZero =
+            !filters.fantasyFrancophoneUniquement && fantasyFrancophoneCount === 0;
+          return (
+            <>
+              <button
+                type="button"
+                disabled={isCoupZero}
+                onClick={() => {
+                  if (!isCoupZero) toggleCoupDeCoeur();
+                }}
+                aria-pressed={Boolean(filters.coupDeCoeurUniquement)}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs transition-colors whitespace-nowrap ${
+                  filters.coupDeCoeurUniquement
+                    ? 'border-[#C8A252] bg-[#4E1D2B] text-[#F8F5EE] font-medium shadow-2xs cursor-pointer'
+                    : isCoupZero
+                      ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                      : 'border-[#C8A252]/65 bg-[#F8F5EE] text-[#4E1D2B] hover:border-[#4E1D2B] hover:bg-[#F1ECE1] cursor-pointer'
+                }`}
+              >
+                <WaxSealHeartIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>Coups de cœur</span>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    filters.coupDeCoeurUniquement
+                      ? 'text-[#DFC07A]'
+                      : isCoupZero
+                        ? 'text-[#7A6B4F]/55'
+                        : 'text-[#7A6B4F]'
+                  }`}
+                >
+                  {coupDeCoeurCount}
+                </span>
+              </button>
 
-        <button
-          type="button"
-          onClick={toggleFantasyFrancophone}
-          aria-pressed={Boolean(filters.fantasyFrancophoneUniquement)}
-          title="Afficher uniquement les romans écrits par des auteurs francophones (France, Suisse, Belgique, Canada)"
-          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs transition-colors cursor-pointer whitespace-nowrap ${
-            filters.fantasyFrancophoneUniquement
-              ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE] font-medium shadow-2xs'
-              : 'border-[#1B3B2B]/40 bg-[#F8F5EE] text-[#1B3B2B] hover:border-[#1B3B2B] hover:bg-[#F1ECE1]'
-          }`}
-        >
-          <Feather
-            className={`h-3.5 w-3.5 shrink-0 ${
-              filters.fantasyFrancophoneUniquement ? 'text-[#DFC07A]' : 'text-[#1B3B2B]'
-            }`}
-            aria-hidden="true"
-          />
-          <span>Fantasy francophone</span>
-          <span
-            className={`text-[11px] tabular-nums ${
-              filters.fantasyFrancophoneUniquement ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
-            }`}
-          >
-            {fantasyFrancophoneCount}
-          </span>
-        </button>
+              <button
+                type="button"
+                disabled={isFrancoZero}
+                onClick={() => {
+                  if (!isFrancoZero) toggleFantasyFrancophone();
+                }}
+                aria-pressed={Boolean(filters.fantasyFrancophoneUniquement)}
+                title="Afficher uniquement les romans écrits par des auteurs francophones (France, Suisse, Belgique, Canada)"
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs transition-colors whitespace-nowrap ${
+                  filters.fantasyFrancophoneUniquement
+                    ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE] font-medium shadow-2xs cursor-pointer'
+                    : isFrancoZero
+                      ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                      : 'border-[#1B3B2B]/40 bg-[#F8F5EE] text-[#1B3B2B] hover:border-[#1B3B2B] hover:bg-[#F1ECE1] cursor-pointer'
+                }`}
+              >
+                <Feather
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    filters.fantasyFrancophoneUniquement
+                      ? 'text-[#DFC07A]'
+                      : isFrancoZero
+                        ? 'text-[#7A6B4F]/55'
+                        : 'text-[#1B3B2B]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>Fantasy francophone</span>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    filters.fantasyFrancophoneUniquement
+                      ? 'text-[#DFC07A]'
+                      : isFrancoZero
+                        ? 'text-[#7A6B4F]/55'
+                        : 'text-[#7A6B4F]'
+                  }`}
+                >
+                  {fantasyFrancophoneCount}
+                </span>
+              </button>
+            </>
+          );
+        })()}
       </div>
 
-      {/* En-tête logique ET + réinitialisation */}
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-serif text-[11px] italic text-[#4A5362]">
-          Filtres cumulables (ET)
-        </p>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-1 font-serif text-[11px] text-[#4E1D2B] hover:text-[#141A24] underline underline-offset-4 cursor-pointer whitespace-nowrap"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            <span>Réinitialiser</span>
-          </button>
-        )}
-      </div>
+      {/* Rappel logique OU interne / ET entre sections */}
+      <p className="font-serif text-[11px] italic text-[#4A5362]">
+        OU dans une section · ET entre sections
+      </p>
 
       {/* Sections en accordéons repliables */}
       <div>
@@ -1000,7 +1109,7 @@ export function CataloguePage() {
 
           {/* Search & Sort Toolbar */}
           <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-7">
+            <div className="relative md:col-span-6 lg:col-span-8">
               <label htmlFor="catalogue-search" className="sr-only">
                 Rechercher par titre, auteur, éditeur, créature ou avertissement
               </label>
@@ -1010,7 +1119,8 @@ export function CataloguePage() {
               />
               <input
                 id="catalogue-search"
-                type="search"
+                type="text"
+                enterKeyHint="search"
                 value={filters.recherche}
                 onChange={(e) =>
                   setFilters((prev) => ({...prev, recherche: e.target.value}))
@@ -1030,7 +1140,7 @@ export function CataloguePage() {
               )}
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-4 lg:col-span-4">
               <label htmlFor="catalogue-sort" className="sr-only">
                 Trier les livres
               </label>
@@ -1049,27 +1159,19 @@ export function CataloguePage() {
                 <option value="recent">Ajouts les plus récents</option>
                 <option value="ancien">Ajouts les plus anciens</option>
                 <option value="titre">Titre (A à Z)</option>
+                <option value="spicy-asc">Spicy croissant (0 → 3)</option>
+                <option value="spicy-desc">Spicy décroissant (3 → 0)</option>
               </select>
             </div>
 
-            <div className="md:col-span-2 flex gap-2">
+            <div className="md:col-span-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="flex lg:hidden h-12 flex-1 items-center justify-center gap-2 border border-[#C8A252]/60 bg-[#1B3B2B] px-4 font-serif text-sm text-[#F8F5EE] cursor-pointer whitespace-nowrap"
+                className="flex h-12 w-full items-center justify-center gap-2 border border-[#C8A252]/60 bg-[#1B3B2B] px-4 font-serif text-sm text-[#F8F5EE] cursor-pointer whitespace-nowrap"
               >
                 <SlidersHorizontal className="h-4 w-4 text-[#DFC07A]" />
                 <span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={resetFilters}
-                disabled={!hasActiveFilters}
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 border border-[#C8A252]/50 bg-[#152238] px-4 font-serif text-sm text-[#DFC07A] hover:bg-[#1E3150] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tout réinitialiser</span>
               </button>
             </div>
           </div>
@@ -1102,71 +1204,109 @@ export function CataloguePage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleCoupDeCoeur}
-                    aria-pressed={Boolean(filters.coupDeCoeurUniquement)}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      filters.coupDeCoeurUniquement
-                        ? 'border-[#C8A252] bg-[#4E1D2B] text-[#F8F5EE]'
-                        : 'border-[#C8A252]/65 bg-[#FAF7F0] text-[#4E1D2B] hover:border-[#4E1D2B] hover:bg-[#4E1D2B]/10'
-                    }`}
-                  >
-                    <WaxSealHeartIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>Coups de cœur</span>
-                    <span
-                      className={`tabular-nums ${
-                        filters.coupDeCoeurUniquement ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
-                      }`}
-                    >
-                      ({coupDeCoeurCount})
-                    </span>
-                  </button>
+                  {(() => {
+                    const isCoupZero =
+                      !filters.coupDeCoeurUniquement && coupDeCoeurCount === 0;
+                    const isFrancoZero =
+                      !filters.fantasyFrancophoneUniquement &&
+                      fantasyFrancophoneCount === 0;
+                    const isOneShotZero =
+                      activeFormat !== 'oneshot' && formatCounts.oneshot === 0;
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isCoupZero}
+                          onClick={() => {
+                            if (!isCoupZero) toggleCoupDeCoeur();
+                          }}
+                          aria-pressed={Boolean(filters.coupDeCoeurUniquement)}
+                          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-xs font-medium transition-colors whitespace-nowrap ${
+                            filters.coupDeCoeurUniquement
+                              ? 'border-[#C8A252] bg-[#4E1D2B] text-[#F8F5EE] cursor-pointer'
+                              : isCoupZero
+                                ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                                : 'border-[#C8A252]/65 bg-[#FAF7F0] text-[#4E1D2B] hover:border-[#4E1D2B] hover:bg-[#4E1D2B]/10 cursor-pointer'
+                          }`}
+                        >
+                          <WaxSealHeartIcon className="h-3.5 w-3.5 shrink-0" />
+                          <span>Coups de cœur</span>
+                          <span
+                            className={`tabular-nums ${
+                              filters.coupDeCoeurUniquement
+                                ? 'text-[#DFC07A]'
+                                : isCoupZero
+                                  ? 'text-[#7A6B4F]/55'
+                                  : 'text-[#7A6B4F]'
+                            }`}
+                          >
+                            ({coupDeCoeurCount})
+                          </span>
+                        </button>
 
-                  <button
-                    type="button"
-                    onClick={toggleFantasyFrancophone}
-                    aria-pressed={Boolean(filters.fantasyFrancophoneUniquement)}
-                    className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3.5 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      filters.fantasyFrancophoneUniquement
-                        ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE]'
-                        : 'border-[#1B3B2B]/40 bg-[#FAF7F0] text-[#1B3B2B] hover:border-[#1B3B2B] hover:bg-[#1B3B2B]/10'
-                    }`}
-                  >
-                    <Feather className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Fantasy francophone</span>
-                    <span
-                      className={`tabular-nums ${
-                        filters.fantasyFrancophoneUniquement
-                          ? 'text-[#DFC07A]'
-                          : 'text-[#7A6B4F]'
-                      }`}
-                    >
-                      ({fantasyFrancophoneCount})
-                    </span>
-                  </button>
+                        <button
+                          type="button"
+                          disabled={isFrancoZero}
+                          onClick={() => {
+                            if (!isFrancoZero) toggleFantasyFrancophone();
+                          }}
+                          aria-pressed={Boolean(filters.fantasyFrancophoneUniquement)}
+                          className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3.5 py-1.5 font-serif text-xs font-medium transition-colors whitespace-nowrap ${
+                            filters.fantasyFrancophoneUniquement
+                              ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE] cursor-pointer'
+                              : isFrancoZero
+                                ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                                : 'border-[#1B3B2B]/40 bg-[#FAF7F0] text-[#1B3B2B] hover:border-[#1B3B2B] hover:bg-[#1B3B2B]/10 cursor-pointer'
+                          }`}
+                        >
+                          <Feather className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Fantasy francophone</span>
+                          <span
+                            className={`tabular-nums ${
+                              filters.fantasyFrancophoneUniquement
+                                ? 'text-[#DFC07A]'
+                                : isFrancoZero
+                                  ? 'text-[#7A6B4F]/55'
+                                  : 'text-[#7A6B4F]'
+                            }`}
+                          >
+                            ({fantasyFrancophoneCount})
+                          </span>
+                        </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setFormatFilter('oneshot')}
-                    aria-pressed={activeFormat === 'oneshot'}
-                    title="Afficher uniquement les romans indépendants (one-shot)"
-                    className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3.5 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      activeFormat === 'oneshot'
-                        ? 'border-[#C8A252] bg-[#152238] text-[#F8F5EE]'
-                        : 'border-[#152238]/35 bg-[#FAF7F0] text-[#152238] hover:border-[#152238] hover:bg-[#152238]/10'
-                    }`}
-                  >
-                    <BookMarked className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>One-shot</span>
-                    <span
-                      className={`tabular-nums ${
-                        activeFormat === 'oneshot' ? 'text-[#DFC07A]' : 'text-[#7A6B4F]'
-                      }`}
-                    >
-                      ({formatCounts.oneshot})
-                    </span>
-                  </button>
+                        <button
+                          type="button"
+                          disabled={isOneShotZero}
+                          onClick={() => {
+                            if (!isOneShotZero) setFormatFilter('oneshot');
+                          }}
+                          aria-pressed={activeFormat === 'oneshot'}
+                          title="Afficher uniquement les romans indépendants (one-shot)"
+                          className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3.5 py-1.5 font-serif text-xs font-medium transition-colors whitespace-nowrap ${
+                            activeFormat === 'oneshot'
+                              ? 'border-[#C8A252] bg-[#152238] text-[#F8F5EE] cursor-pointer'
+                              : isOneShotZero
+                                ? 'border-[#DFD6C3]/60 bg-transparent text-[#141A24]/35 opacity-55 cursor-not-allowed'
+                                : 'border-[#152238]/35 bg-[#FAF7F0] text-[#152238] hover:border-[#152238] hover:bg-[#152238]/10 cursor-pointer'
+                          }`}
+                        >
+                          <BookMarked className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>One-shot</span>
+                          <span
+                            className={`tabular-nums ${
+                              activeFormat === 'oneshot'
+                                ? 'text-[#DFC07A]'
+                                : isOneShotZero
+                                  ? 'text-[#7A6B4F]/55'
+                                  : 'text-[#7A6B4F]'
+                            }`}
+                          >
+                            ({formatCounts.oneshot})
+                          </span>
+                        </button>
+                      </>
+                    );
+                  })()}
 
                   <button
                     type="button"
@@ -1413,31 +1553,56 @@ export function CataloguePage() {
               )}
             </div>
 
-            {/* Book Grid or Empty State */}
+            {/* Book Grid (progressive loading: 60 first, then +60 on scroll) or Empty State */}
             {filteredBooks.length > 0 ? (
-              <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {filteredBooks.map((livre) => (
-                  <BookCard key={livre.id} livre={livre} compact />
-                ))}
-              </div>
+              <>
+                <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {visibleBooks.map((livre) => (
+                    <BookCard key={livre.id} livre={livre} compact />
+                  ))}
+                </div>
+
+                {hasMoreBooks && (
+                  <div
+                    ref={loadMoreSentinelRef}
+                    className="mt-10 flex flex-col items-center gap-3 border-t border-[#DFD6C3]/80 pt-7 text-center"
+                  >
+                    <p className="font-serif text-xs text-[#4A5362] tabular-nums">
+                      Affichage de{' '}
+                      <span className="font-semibold text-[#141A24]">
+                        {visibleBooks.length}
+                      </span>{' '}
+                      sur{' '}
+                      <span className="font-semibold text-[#141A24]">
+                        {filteredBooks.length}
+                      </span>{' '}
+                      romans
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleCount((prev) =>
+                          Math.min(filteredBooks.length, prev + LOAD_MORE_STEP),
+                        )
+                      }
+                      className="inline-flex min-h-[42px] items-center justify-center border border-[#C8A252] bg-[#FAF7F0] px-5 py-2 font-serif text-xs font-medium text-[#141A24] hover:bg-[#152238] hover:text-[#F8F5EE] transition-colors cursor-pointer"
+                    >
+                      Charger {Math.min(LOAD_MORE_STEP, filteredBooks.length - visibleBooks.length)}{' '}
+                      romans supplémentaires
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="mt-10 folio-frame-light bg-[#FAF7F0] px-6 py-14 text-center">
                 <h2 className="font-display text-2xl font-semibold text-[#141A24]">
                   Aucun ouvrage ne réunit tous ces critères
                 </h2>
                 <p className="mx-auto mt-3 max-w-md font-serif text-sm text-[#4A5362]">
-                  Les filtres fonctionnent en logique stricte « ET » : chaque livre
-                  affiché doit réunir l’ensemble des critères sélectionnés. Retirez une
-                  pilule ci-dessus ou réinitialisez votre recherche.
+                  Les filtres fonctionnent en « OU » au sein d’une même section et en « ET »
+                  entre sections différentes. Retirez une pilule ci-dessus ou réinitialisez
+                  votre sélection pour élargir les résultats.
                 </p>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-6 inline-flex min-h-[44px] items-center gap-2 border border-[#152238] bg-[#152238] px-6 py-2.5 font-serif text-sm font-medium text-[#F8F5EE] hover:bg-[#4E1D2B] hover:border-[#4E1D2B] transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Tout réinitialiser</span>
-                </button>
               </div>
             )}
           </div>
@@ -1471,11 +1636,21 @@ export function CataloguePage() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-5">{filterPanelContent}</div>
-            <div className="border-t border-[#DFD6C3] bg-[#F1ECE1] p-4">
+            <div className="border-t border-[#DFD6C3] bg-[#F1ECE1] p-4 flex items-center gap-2">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 border border-[#4E1D2B]/45 bg-[#FAF7F0] px-3.5 font-serif text-xs font-medium text-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Réinitialiser</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="w-full min-h-[44px] bg-[#0D1626] font-serif text-sm font-medium text-[#F8F5EE]"
+                className="flex-1 min-h-[44px] bg-[#0D1626] font-serif text-sm font-medium text-[#F8F5EE] cursor-pointer"
               >
                 Voir les {filteredBooks.length} résultats
               </button>

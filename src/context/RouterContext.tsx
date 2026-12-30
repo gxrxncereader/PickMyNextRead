@@ -105,7 +105,9 @@ export function parseCatalogueSearchParams(
     triParam === 'auteur' ||
     triParam === 'recent' ||
     triParam === 'ancien' ||
-    triParam === 'titre'
+    triParam === 'titre' ||
+    triParam === 'spicy-asc' ||
+    triParam === 'spicy-desc'
   ) {
     preset.tri = triParam;
   }

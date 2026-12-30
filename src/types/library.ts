@@ -170,7 +170,7 @@ export interface CatalogueFilters {
   editeurNom?: string;
   tags: string[];
   avertissementsExclus?: string[];
-  tri: 'recent' | 'ancien' | 'titre' | 'auteur';
+  tri: 'recent' | 'ancien' | 'titre' | 'auteur' | 'spicy-asc' | 'spicy-desc';
 }
 
 export type TaxonomyKey =
