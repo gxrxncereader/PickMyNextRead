@@ -40,14 +40,14 @@ function formatPublisherTotalSummary(
   const base = `${total} ${total > 1 ? 'livres' : 'livre'}`;
   if (labels.length === 0) return base;
   if (labels.length === 1) {
-    return `${base} dont ${labels[0].nom} ${labels[0].count}`;
+    return `${base} dont ${labels[0].count} en ${labels[0].nom}`;
   }
   const head = labels
     .slice(0, -1)
-    .map((label) => `${label.nom} ${label.count}`)
+    .map((label) => `${label.count} en ${label.nom}`)
     .join(', ');
   const tail = labels[labels.length - 1];
-  return `${base} dont ${head} et ${tail.nom} ${tail.count}`;
+  return `${base} dont ${head} et ${tail.count} en ${tail.nom}`;
 }
 
 function estimateCardWeight(entry: CatalogPublisherEntry): number {
@@ -254,27 +254,21 @@ export function PublishersPage() {
         className="group flex w-full flex-col scroll-mt-24 relative rounded-[22px] border border-[#C8A252]/55 bg-[#FCFBF7] p-6 sm:p-7 shadow-[0_14px_34px_-22px_rgba(13,22,38,0.22),inset_0_0_0_4px_rgba(248,245,238,0.88),inset_0_0_0_5px_rgba(200,162,82,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A252] hover:shadow-[0_22px_42px_-22px_rgba(13,22,38,0.32),0_0_0_1px_rgba(200,162,82,0.35)]"
       >
         {/* Top Row: Engraved Emblem + Publisher Title & Editorial Family */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <PublisherColophonEmblem
-              name={publisher.nom}
-              categorie={publisher.categorie}
-            />
-            <div className="min-w-0">
-              <p
-                className={`font-serif text-xs font-semibold tracking-[0.08em] ${accent.textClass}`}
-              >
-                {accent.label}
-              </p>
-              <h2 className="mt-0.5 font-display text-2xl sm:text-[1.6rem] font-semibold leading-tight text-[#141A24] group-hover:text-[#4E1D2B] transition-colors">
-                {publisher.nom}
-              </h2>
-            </div>
+        <div className="flex items-start gap-3.5 min-w-0">
+          <PublisherColophonEmblem
+            name={publisher.nom}
+            categorie={publisher.categorie}
+          />
+          <div className="min-w-0">
+            <p
+              className={`font-serif text-xs font-semibold tracking-[0.08em] ${accent.textClass}`}
+            >
+              {accent.label}
+            </p>
+            <h2 className="mt-0.5 font-display text-2xl sm:text-[1.6rem] font-semibold leading-tight text-[#141A24] group-hover:text-[#4E1D2B] transition-colors">
+              {publisher.nom}
+            </h2>
           </div>
-
-          <span className="shrink-0 font-serif text-xs font-medium text-[#6B5733] tabular-nums pt-1">
-            {count} {count > 1 ? 'romans' : 'roman'}
-          </span>
         </div>
 
         {/* Subtle Gold Hairline Divider */}

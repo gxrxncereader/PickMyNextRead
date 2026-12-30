@@ -89,6 +89,11 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
         description:
           'Label de format poche rééditant les titres phares du catalogue d’imaginaire et de romantasy.',
       },
+      {
+        nom: 'Ellipsis',
+        description:
+          'Label associé à De Saxus dédié aux récits de fiction contemporaine, young adult et d’imaginaire.',
+      },
     ],
     editeursAssocies: [
       'De Saxus',
@@ -98,6 +103,8 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       'PAL',
       'Pal',
       'Éditions Pal',
+      'Ellipsis',
+      'Éditions Ellipsis',
     ],
   },
   {
@@ -176,16 +183,11 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
   },
   {
     id: 'la-martiniere',
-    nom: 'La Martinière Jeunesse / Fiction',
+    nom: 'La Martinière',
     categorie: 'jeunesse',
     description:
-      'Catalogue majeur du roman ado et young adult, qui publie des romans de fantasy féerique, de dark academia, de romantasy et des récits fantastiques d’auteurs internationaux comme francophones.',
+      'Catalogue majeur du roman ado, young adult et fiction, qui publie des romans de fantasy féerique, de dark academia, de romantasy et des récits fantastiques d’auteurs internationaux comme francophones.',
     labels: [
-      {
-        nom: 'La Martinière Jeunesse',
-        description:
-          'Romans d’imaginaire, fantasy initiatique et sagas young adult devenus des incontournables des librairies.',
-      },
       {
         nom: 'La Martinière Fiction',
         description:
@@ -193,10 +195,10 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       },
     ],
     editeursAssocies: [
-      'La Martinière Jeunesse / Fiction',
-      'La Martinière Jeunesse',
-      'La Martinière Fiction',
       'La Martinière',
+      'La Martinière Fiction',
+      'La Martinière Jeunesse',
+      'La Martinière Jeunesse / Fiction',
     ],
   },
   {
@@ -218,21 +220,21 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     editeursAssocies: ['Gulf Stream Éditeur', 'Gulf Stream'],
   },
   {
-    id: 'hugo-roman-stardust',
-    nom: 'Hugo Roman / Stardust',
+    id: 'hugo-publishing',
+    nom: 'Hugo Publishing',
     categorie: 'romantasy',
     description:
-      'Acteur majeur de la romance et de l’imaginaire contemporain, Hugo publie à travers ses différents labels des titres de romantasy, de fantasy Young Adult et de littérature contemporaine.',
+      'Acteur majeur de la romance et de l’imaginaire contemporain, Hugo Publishing publie à travers ses différents labels des titres de romantasy, de fantasy Young Adult et de littérature contemporaine.',
     labels: [
-      {
-        nom: 'Stardust',
-        description:
-          'Label Young Adult de Hugo Publishing consacré à la fantasy et au fantastique.',
-      },
       {
         nom: 'Hugo Roman',
         description:
           'Catalogue accueillant de la littérature contemporaine, de la romance et des récits teintés de fantastique.',
+      },
+      {
+        nom: 'Stardust',
+        description:
+          'Label Young Adult de Hugo Publishing consacré à la fantasy et au fantastique.',
       },
       {
         nom: 'Hugo Romantasy',
@@ -241,12 +243,12 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       },
     ],
     editeursAssocies: [
+      'Hugo Publishing',
       'Hugo Roman / Stardust',
       'Hugo Roman',
       'Stardust',
       'Hugo Stardust',
       'Hugo Romantasy',
-      'Hugo Publishing',
       'Hugo New Romance',
       'Hugo Poche',
     ],
@@ -256,7 +258,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Mnémos',
     categorie: 'specialise',
     description:
-      'Maison indépendante fondatrice des littératures de l’imaginaire en France, célèbre pour sa fantasy exigeante, ses univers foisonnants, ses intégrales patrimoniaux et son soutien historique aux auteurs francophones.',
+      'Maison indépendante fondatrice des littératures de l’imaginaire en France, célèbre pour sa fantasy exigeante, ses univers foisonnants, ses intégrales patrimoniales et son soutien historique aux auteurs francophones.',
     labels: [],
     editeursAssocies: ['Mnémos', 'Mnemos', 'Éditions Mnémos'],
   },
@@ -417,13 +419,79 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     editeursAssocies: ['Elixyria', 'Éditions Elixyria'],
   },
   {
-    id: 'collection-r',
-    nom: 'Collection R',
-    categorie: 'jeunesse',
+    id: 'robert-laffont',
+    nom: 'Robert Laffont',
+    categorie: 'generaliste',
     description:
-      'Collection phare de Robert Laffont consacrée au young adult et à l’imaginaire, célèbre pour ses best-sellers de fantasy, de dystopie et de romantasy aux univers marquants.',
+      'Grande maison d’édition généraliste historique qui accueille des romans d’imaginaire, de fantasy et de littérature de genre en grand format, et porte la célèbre Collection R consacrée au young adult et à la romantasy.',
+    labels: [
+      {
+        nom: 'Collection R',
+        description:
+          'Collection phare de Robert Laffont consacrée au young adult et à l’imaginaire, célèbre pour ses best-sellers de fantasy, de dystopie et de romantasy aux univers marquants.',
+      },
+    ],
+    editeursAssocies: [
+      '=Robert Laffont',
+      'Collection R',
+      'Robert Laffont (Collection R)',
+      'Robert Laffont (Collection R Jeunesse)',
+      'Robert Laffont - Collection R',
+    ],
+  },
+  {
+    id: 'harpercollins',
+    nom: 'HarperCollins',
+    categorie: 'generaliste',
+    description:
+      'Grande maison d’édition internationale présente en littérature générale, romance et imaginaire, qui déploie notamment la romantasy, la dark fantasy et la fantasy contemporaine à travers son label &H.',
+    labels: [
+      {
+        nom: '&H',
+        description:
+          'Label romance et romantasy de HarperCollins France, très actif sur la romantasy, la dark academia, la cozy fantasy et les plumes francophones comme internationales.',
+      },
+    ],
+    editeursAssocies: ['HarperCollins', '=&H'],
+  },
+  {
+    id: 'albin-michel',
+    nom: 'Albin Michel',
+    categorie: 'generaliste',
+    description:
+      'Grande maison d’édition généraliste historique dont le catalogue accueille des romans d’imaginaire, de fantasy et de fantastique en littérature générale comme en littérature jeunesse.',
+    labels: [
+      {
+        nom: 'Albin Michel Jeunesse',
+        description:
+          'Département jeunesse et young adult d’Albin Michel, consacré aux récits d’aventure, aux mondes magiques et à la fantasy destinée aux adolescents et jeunes adultes.',
+      },
+    ],
+    editeursAssocies: ['Albin Michel', 'Albin Michel Jeunesse', 'Éditions Albin Michel'],
+  },
+  {
+    id: 'gallimard',
+    nom: 'Gallimard',
+    categorie: 'generaliste',
+    description:
+      'Grande maison d’édition historique dont le catalogue d’imaginaire s’illustre notamment en format poche à travers sa collection Folio Fantasy.',
+    labels: [
+      {
+        nom: 'Folio Fantasy',
+        description:
+          'Collection poche de Gallimard consacrée aux grands classiques et aux œuvres majeures de la fantasy francophone et internationale.',
+      },
+    ],
+    editeursAssocies: ['=Gallimard', 'Folio Fantasy', 'Gallimard, Folio Fantasy'],
+  },
+  {
+    id: 'korrigan',
+    nom: 'Korrigan',
+    categorie: 'romantasy',
+    description:
+      'Maison spécialisée dans l’imaginaire et la romance rattachée au groupe City, très présente en romantasy, urban fantasy, high fantasy, dark fantasy et cosy fantasy, avec des sagas et des one-shots qui comptent parmi les plus représentés du catalogue.',
     labels: [],
-    editeursAssocies: ['Collection R', 'Robert Laffont - Collection R'],
+    editeursAssocies: ['Korrigan', 'Éditions Korrigan'],
   },
   {
     id: 'hachette-romans',
@@ -456,13 +524,19 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     editeursAssocies: ['Flammarion', 'Flammarion Jeunesse', 'Éditions Flammarion'],
   },
   {
-    id: 'pocket-jeunesse',
-    nom: 'Pocket Jeunesse',
-    categorie: 'jeunesse',
+    id: 'pocket',
+    nom: 'Pocket',
+    categorie: 'generaliste',
     description:
-      'Maison incontournable du catalogue jeunesse et young adult (PKJ), à l’origine de nombreuses grandes sagas de fantasy, de dystopie et de romantasy.',
-    labels: [],
-    editeursAssocies: ['Pocket Jeunesse', 'PKJ'],
+      'Grande maison de poche incontournable en littératures de l’imaginaire, qui rend accessibles les romans de fantasy, de romantasy et de fantastique, aux côtés de son label jeunesse Pocket Jeunesse.',
+    labels: [
+      {
+        nom: 'Pocket Jeunesse',
+        description:
+          'Label incontournable du catalogue jeunesse et young adult (PKJ), à l’origine de nombreuses grandes sagas de fantasy, de dystopie et de romantasy.',
+      },
+    ],
+    editeursAssocies: ['Pocket', 'Pocket Jeunesse', 'PKJ'],
   },
 ];
 
@@ -472,7 +546,7 @@ function normalizePublisherString(raw: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[’'`]/g, "'")
     .toLowerCase()
-    .replace(/[^a-z0-9']+/g, ' ')
+    .replace(/[^a-z0-9'&]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -489,16 +563,19 @@ export function getPublisherMatchTerms(publisher: MaisonEdition): string[] {
   const seen = new Set<string>();
   const terms: string[] = [];
 
+  // Process explicit editeursAssocies first so exact-match prefixes (e.g. "=Gallimard", "=&H")
+  // take precedence over bare publisher.nom / label.nom.
   const candidates = [
+    ...(publisher.editeursAssocies ?? []),
     publisher.nom,
     ...publisher.labels.map((l) => l.nom),
-    ...(publisher.editeursAssocies ?? []),
   ];
 
   for (const raw of candidates) {
     const cleaned = raw.trim();
     if (!cleaned) continue;
-    const norm = normalizePublisherString(cleaned);
+    const base = cleaned.startsWith('=') ? cleaned.slice(1) : cleaned;
+    const norm = normalizePublisherString(base);
     if (!norm || seen.has(norm)) continue;
     seen.add(norm);
     terms.push(cleaned);
@@ -582,14 +659,31 @@ export interface CatalogPublisherEntry {
   topGenres: string[];
 }
 
-const CANONICAL_DE_SAXUS_HOUSE: MaisonEdition =
-  DEFAULT_PUBLISHERS.find((p) => p.id === 'de-saxus')!;
-const CANONICAL_RONCIERE_HOUSE: MaisonEdition =
-  DEFAULT_PUBLISHERS.find((p) => p.id === 'ronciere')!;
-const CANONICAL_BMR_HOUSE: MaisonEdition =
-  DEFAULT_PUBLISHERS.find((p) => p.id === 'bmr')!;
-const CANONICAL_HACHETTE_ROMANS_HOUSE: MaisonEdition =
-  DEFAULT_PUBLISHERS.find((p) => p.id === 'hachette-romans')!;
+const CANONICAL_HOUSE_BY_ID = new Map<string, MaisonEdition>(
+  DEFAULT_PUBLISHERS.map((p) => [p.id, p]),
+);
+
+const CANONICAL_OVERRIDES: {id: string; matchNorms: string[]}[] = [
+  {id: 'de-saxus', matchNorms: ['de saxus']},
+  {id: 'ronciere', matchNorms: ['ronciere']},
+  {id: 'bmr', matchNorms: ['bmr', 'yra bmr', 'bmr yra']},
+  {id: 'hachette-romans', matchNorms: ['hachette romans']},
+  {id: 'mnemos', matchNorms: ['mnemos']},
+  {
+    id: 'la-martiniere',
+    matchNorms: ['la martiniere', 'la martiniere jeunesse fiction'],
+  },
+  {
+    id: 'hugo-publishing',
+    matchNorms: ['hugo publishing', 'hugo roman stardust'],
+  },
+  {id: 'robert-laffont', matchNorms: ['robert laffont']},
+  {id: 'harpercollins', matchNorms: ['harpercollins']},
+  {id: 'albin-michel', matchNorms: ['albin michel']},
+  {id: 'pocket', matchNorms: ['pocket']},
+  {id: 'gallimard', matchNorms: ['gallimard', 'gallimard folio fantasy']},
+  {id: 'korrigan', matchNorms: ['korrigan']},
+];
 
 const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
   'yra',
@@ -597,83 +691,78 @@ const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
   'bmr yra',
   'yra bmr',
   'hachette heroes',
+  'collection r',
+  '&h',
+  'albin michel jeunesse',
+  'pocket jeunesse',
+  'pkj',
+  'ellipsis',
+  'la martiniere jeunesse',
+  'la martiniere fiction',
+  'folio fantasy',
+  'gallimard folio fantasy',
+]);
+
+/**
+ * Publishers masked ONLY from the Maisons d'édition page (their books remain
+ * untouched in bibliotheque.json, catalogue, search, and detail pages).
+ */
+export const HIDDEN_PUBLISHER_PAGE_NORMS = new Set([
+  'auto edition',
+  'editions elysande',
+  'komogi',
+  'happily ever after',
+  'elder craft',
 ]);
 
 /**
  * Front-end publisher hierarchy normalization (without touching bibliotheque.json):
- * - Ensures Roncière has its own standalone house card (separated from De Saxus).
- * - Ensures BMR is the parent house grouping labels Yra and Ito.
- * - Ensures Hachette Romans is the parent house grouping label Hachette Heroes.
+ * - Applies canonical parent/label groupings, renamings, categories and descriptions.
  * - Prevents absorbed labels from appearing as separate standalone houses.
  */
 export function normalizePublisherHierarchy(
   publishers: MaisonEdition[],
 ): MaisonEdition[] {
   const result: MaisonEdition[] = [];
-  let hasDeSaxus = false;
-  let hasRonciere = false;
-  let hasBmr = false;
-  let hasHachetteRomans = false;
+  const emittedCanonicalIds = new Set<string>();
 
   for (const house of publishers) {
     const normId = normalizePublisherString(house.id);
     const normName = normalizePublisherString(house.nom);
 
-    if (normId === 'de saxus' || normName === 'de saxus') {
-      if (!hasDeSaxus) {
-        result.push(CANONICAL_DE_SAXUS_HOUSE);
-        hasDeSaxus = true;
-      }
-      continue;
-    }
-
-    if (normId === 'ronciere' || normName === 'ronciere') {
-      if (!hasRonciere) {
-        result.push(CANONICAL_RONCIERE_HOUSE);
-        hasRonciere = true;
+    const override = CANONICAL_OVERRIDES.find(
+      (entry) =>
+        entry.matchNorms.includes(normId) || entry.matchNorms.includes(normName),
+    );
+    if (override) {
+      if (!emittedCanonicalIds.has(override.id)) {
+        const canonical = CANONICAL_HOUSE_BY_ID.get(override.id);
+        if (canonical) {
+          result.push(canonical);
+          emittedCanonicalIds.add(override.id);
+        }
       }
       continue;
     }
 
     if (
-      normId === 'yra bmr' ||
-      normName === 'yra bmr' ||
-      normId === 'bmr' ||
-      normName === 'bmr'
+      ABSORBED_STANDALONE_LABEL_NORMS.has(normName) ||
+      ABSORBED_STANDALONE_LABEL_NORMS.has(normId)
     ) {
-      if (!hasBmr) {
-        result.push(CANONICAL_BMR_HOUSE);
-        hasBmr = true;
-      }
-      continue;
-    }
-
-    if (normId === 'hachette romans' || normName === 'hachette romans') {
-      if (!hasHachetteRomans) {
-        result.push(CANONICAL_HACHETTE_ROMANS_HOUSE);
-        hasHachetteRomans = true;
-      }
-      continue;
-    }
-
-    if (ABSORBED_STANDALONE_LABEL_NORMS.has(normName)) {
       continue;
     }
 
     result.push(house);
   }
 
-  if (!hasDeSaxus) {
-    result.push(CANONICAL_DE_SAXUS_HOUSE);
-  }
-  if (!hasRonciere) {
-    result.push(CANONICAL_RONCIERE_HOUSE);
-  }
-  if (!hasBmr) {
-    result.push(CANONICAL_BMR_HOUSE);
-  }
-  if (!hasHachetteRomans) {
-    result.push(CANONICAL_HACHETTE_ROMANS_HOUSE);
+  for (const override of CANONICAL_OVERRIDES) {
+    if (!emittedCanonicalIds.has(override.id)) {
+      const canonical = CANONICAL_HOUSE_BY_ID.get(override.id);
+      if (canonical) {
+        result.push(canonical);
+        emittedCanonicalIds.add(override.id);
+      }
+    }
   }
 
   return result;
@@ -685,9 +774,21 @@ const LABEL_EXTRA_ALIASES: Record<string, string[]> = {
   'hachette heroes': ['Hachette Heroes'],
   sabran: ['Sabran', 'Éditions Sabran'],
   pal: ['PAL', 'Pal', 'Éditions Pal'],
+  ellipsis: ['Ellipsis', 'Éditions Ellipsis'],
   ronciere: ['Roncière', 'Éditions Roncière'],
   stardust: ['Stardust', 'Hugo Stardust'],
   infinity: ['Infinity', 'Collection Infinity'],
+  'collection r': [
+    'Collection R',
+    'Robert Laffont (Collection R)',
+    'Robert Laffont (Collection R Jeunesse)',
+    'Robert Laffont - Collection R',
+  ],
+  '&h': ['=&H'],
+  'albin michel jeunesse': ['Albin Michel Jeunesse'],
+  'pocket jeunesse': ['Pocket Jeunesse', 'PKJ'],
+  'la martiniere fiction': ['La Martinière Fiction'],
+  'folio fantasy': ['Folio Fantasy', 'Gallimard, Folio Fantasy'],
 };
 
 export function getLabelMatchTerms(labelNom: string): string[] {
@@ -889,6 +990,10 @@ export function buildCatalogPublishers(
   }
 
   for (const [norm, group] of remainingGroups.entries()) {
+    if (HIDDEN_PUBLISHER_PAGE_NORMS.has(norm)) {
+      continue;
+    }
+
     const bestName = Array.from(group.labelCounts.entries()).sort(
       (a, b) =>
         b[1] - a[1] || a[0].localeCompare(b[0], 'fr', {sensitivity: 'base'}),
