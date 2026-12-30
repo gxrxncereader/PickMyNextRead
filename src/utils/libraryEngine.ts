@@ -432,24 +432,24 @@ export function matchesSearch(livre: Livre, recherche: string): boolean {
   return tokens.every((token) => haystack.includes(token));
 }
 
-function hasAnyValue(bookList: string[], accepted: string[]): boolean {
-  if (accepted.length === 0) return true;
+function hasAllValues(bookList: string[], required: string[]): boolean {
+  if (required.length === 0) return true;
   const bookNormalized = new Set(bookList.map(normalizeText));
-  return accepted.some((item) => bookNormalized.has(normalizeText(item)));
+  return required.every((item) => bookNormalized.has(normalizeText(item)));
 }
 
 function matchesCatalogueFilters(livre: Livre, filters: CatalogueFilters): boolean {
   if (!matchesSearch(livre, filters.recherche)) return false;
   if (filters.genres.length > 0) {
-    if (!hasAnyValue(getBookGenres(livre), filters.genres)) return false;
+    if (!hasAllValues(getBookGenres(livre), filters.genres)) return false;
   }
   if (filters.publics.length > 0) {
-    if (!hasAnyValue(getBookPublics(livre), filters.publics)) return false;
+    if (!hasAllValues(getBookPublics(livre), filters.publics)) return false;
   }
-  if (!hasAnyValue(livre.tropes, filters.tropes)) return false;
-  if (!hasAnyValue(livre.ambiances, filters.ambiances)) return false;
-  if (!hasAnyValue(livre.geographie ?? [], filters.geographie)) return false;
-  if (!hasAnyValue(livre.creatures ?? [], filters.creatures)) return false;
+  if (!hasAllValues(livre.tropes, filters.tropes)) return false;
+  if (!hasAllValues(livre.ambiances, filters.ambiances)) return false;
+  if (!hasAllValues(livre.geographie ?? [], filters.geographie)) return false;
+  if (!hasAllValues(livre.creatures ?? [], filters.creatures)) return false;
   if (filters.spicy !== null) {
     if (normalizeSpicyLevel(livre.spicy ?? 0) !== filters.spicy) return false;
   }
@@ -460,7 +460,7 @@ function matchesCatalogueFilters(livre: Livre, filters: CatalogueFilters): boole
   if (filters.editeurs && filters.editeurs.length > 0) {
     if (!matchesAnyPublisherTerm(livre.editeur, filters.editeurs)) return false;
   }
-  if (!hasAnyValue(livre.tags, filters.tags)) return false;
+  if (!hasAllValues(livre.tags, filters.tags)) return false;
   if (hasExcludedContentWarning(livre, filters.avertissementsExclus)) return false;
   return true;
 }
@@ -476,9 +476,9 @@ function countMatchingBooks(livres: Livre[], filters: CatalogueFilters): number 
 }
 
 /**
- * Faceted filtering: OR within the same section (e.g. Cozy Fantasy OR High Fantasy),
- * AND across distinct sections (e.g. genres AND tropes AND ambiances),
- * with content warnings strictly excluded.
+ * Strict cumulative AND filtering everywhere (within and across sections):
+ * every added filter reduces or maintains the result set, except excluded
+ * content warnings which strictly remove matching books.
  */
 export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[] {
   const filtered = livres.filter((livre) => matchesCatalogueFilters(livre, filters));
@@ -561,8 +561,9 @@ export function compareBooksByAuthorSagaTome(a: Livre, b: Livre): number {
 }
 
 /**
- * Dynamic faceted counter (OR within the same section, AND across other sections):
- * computes how many books match the other active sections AND have this specific option.
+ * Dynamic cumulative AND counter:
+ * computes how many books match all currently active filters AND this option
+ * (so every non-selected option reflects the exact result count if added).
  */
 export function countFacetOption(
   livres: Livre[],
@@ -570,10 +571,16 @@ export function countFacetOption(
   facet: 'genres' | 'publics' | 'tropes' | 'ambiances' | 'geographie' | 'creatures' | 'tags',
   value: string,
 ): number {
-  const probe: CatalogueFilters = {
-    ...filters,
-    [facet]: [value],
-  };
+  const current = filters[facet];
+  const alreadySelected = current.some(
+    (item) => normalizeText(item) === normalizeText(value),
+  );
+  const probe: CatalogueFilters = alreadySelected
+    ? filters
+    : {
+        ...filters,
+        [facet]: [...current, value],
+      };
   return countMatchingBooks(livres, probe);
 }
 

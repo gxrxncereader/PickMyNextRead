@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, BookOpen, Layers, Search, X} from 'lucide-react';
 import {
   CrownFolioDivider,
@@ -11,6 +11,7 @@ import {useSEO} from '../hooks/useSEO';
 import {
   buildCatalogPublishers,
   CatalogPublisherEntry,
+  CatalogPublisherLabelEntry,
   PUBLISHER_CATEGORIES,
 } from '../data/defaultPublishers';
 import {MaisonEditionCategorie} from '../types/library';
@@ -30,6 +31,15 @@ function formatGenreSummary(genres: string[]): string {
   const head = genres.slice(0, -1).join(', ');
   const tail = genres[genres.length - 1];
   return `Maison d’édition présente au catalogue, notamment en ${head} et ${tail}.`;
+}
+
+function estimateCardWeight(entry: CatalogPublisherEntry): number {
+  const descLen = (entry.publisher.description || '').length || 80;
+  const labelsWeight = entry.labelEntries.reduce(
+    (sum, label) => sum + 95 + label.description.length * 0.55,
+    entry.labelEntries.length > 0 ? 70 : 0,
+  );
+  return 210 + descLen * 0.5 + labelsWeight;
 }
 
 const CATEGORY_ACCENTS: Record<
@@ -97,18 +107,41 @@ function PublisherColophonEmblem({
   );
 }
 
+function useIsDesktopTwoCols(): boolean {
+  const [isTwoCols, setIsTwoCols] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => setIsTwoCols(e.matches);
+    setIsTwoCols(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isTwoCols;
+}
+
 export function PublishersPage() {
   const {data, maisonsEdition} = useLibrary();
   const {openCatalogueWith, navigate, hrefFor} = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<PublisherFilterId>('tous');
   const [searchQuery, setSearchQuery] = useState('');
   const [showFullIndex, setShowFullIndex] = useState(false);
+  const isTwoCols = useIsDesktopTwoCols();
 
   useSEO({
     title:
       "Maisons d'édition de l'imaginaire & labels Fantasy en France | Pick My Next Read",
     description:
-      "Explorez les maisons d'édition de l'imaginaire, labels Fantasy, Romantasy et Young Adult présents au catalogue : Bookmark, De Saxus, Bragelonne, Korrigan, Lumen, Rageot et plus.",
+      "Explorez les maisons d'édition de l'imaginaire, labels Fantasy, Romantasy et Young Adult présents au catalogue : Bookmark, De Saxus, Bragelonne, BMR, Hachette Romans, Korrigan et plus.",
     path: 'editeurs',
   });
 
@@ -121,7 +154,7 @@ export function PublishersPage() {
   const totalLabels = useMemo(
     () =>
       catalogPublishers.reduce(
-        (sum, entry) => sum + entry.publisher.labels.length,
+        (sum, entry) => sum + entry.labelEntries.length,
         0,
       ),
     [catalogPublishers],
@@ -129,7 +162,7 @@ export function PublishersPage() {
 
   const filteredPublishers = useMemo(() => {
     const query = normalizeText(searchQuery);
-    return catalogPublishers.filter(({publisher}) => {
+    return catalogPublishers.filter(({publisher, labelEntries}) => {
       if (selectedCategory !== 'tous' && publisher.categorie !== selectedCategory) {
         return false;
       }
@@ -138,13 +171,34 @@ export function PublishersPage() {
         [
           publisher.nom,
           publisher.description,
-          ...publisher.labels.flatMap((l) => [l.nom, l.description]),
+          ...labelEntries.flatMap((l) => [l.nom, l.description]),
           ...(publisher.editeursAssocies ?? []),
         ].join(' '),
       );
       return haystack.includes(query);
     });
   }, [catalogPublishers, selectedCategory, searchQuery]);
+
+  // Balanced 2-column masonry distribution on md+ so short cards stay compact with zero giant gaps
+  const masonryColumns = useMemo(() => {
+    const left: CatalogPublisherEntry[] = [];
+    const right: CatalogPublisherEntry[] = [];
+    let leftHeight = 0;
+    let rightHeight = 0;
+
+    for (const entry of filteredPublishers) {
+      const weight = estimateCardWeight(entry);
+      if (leftHeight <= rightHeight) {
+        left.push(entry);
+        leftHeight += weight;
+      } else {
+        right.push(entry);
+        rightHeight += weight;
+      }
+    }
+
+    return [left, right] as const;
+  }, [filteredPublishers]);
 
   const visibleIndexPublishers = showFullIndex
     ? filteredPublishers
@@ -162,6 +216,143 @@ export function PublishersPage() {
       editeurs: entry.matchTerms,
       editeurNom: entry.publisher.nom,
     });
+  };
+
+  const handleExploreLabel = (label: CatalogPublisherLabelEntry) => {
+    openCatalogueWith({
+      editeurs: label.matchTerms,
+      editeurNom: label.nom,
+    });
+  };
+
+  const renderPublisherCard = (entry: CatalogPublisherEntry) => {
+    const {publisher, count, topGenres, labelEntries} = entry;
+    const accent = CATEGORY_ACCENTS[publisher.categorie];
+    const hasLabels = labelEntries.length > 0;
+
+    return (
+      <article
+        key={publisher.id}
+        id={`editeur-${publisher.id}`}
+        className="group flex w-full flex-col scroll-mt-24 relative rounded-[22px] border border-[#C8A252]/55 bg-[#FCFBF7] p-6 sm:p-7 shadow-[0_14px_34px_-22px_rgba(13,22,38,0.22),inset_0_0_0_4px_rgba(248,245,238,0.88),inset_0_0_0_5px_rgba(200,162,82,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A252] hover:shadow-[0_22px_42px_-22px_rgba(13,22,38,0.32),0_0_0_1px_rgba(200,162,82,0.35)]"
+      >
+        {/* Top Row: Engraved Emblem + Publisher Title & Editorial Family */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <PublisherColophonEmblem
+              name={publisher.nom}
+              categorie={publisher.categorie}
+            />
+            <div className="min-w-0">
+              <p
+                className={`font-serif text-xs font-semibold tracking-[0.08em] ${accent.textClass}`}
+              >
+                {accent.label}
+              </p>
+              <h2 className="mt-0.5 font-display text-2xl sm:text-[1.6rem] font-semibold leading-tight text-[#141A24] group-hover:text-[#4E1D2B] transition-colors">
+                {publisher.nom}
+              </h2>
+            </div>
+          </div>
+
+          <span className="shrink-0 font-serif text-xs font-medium text-[#6B5733] tabular-nums pt-1">
+            {count} {count > 1 ? 'romans' : 'roman'}
+          </span>
+        </div>
+
+        {/* Subtle Gold Hairline Divider */}
+        <div
+          aria-hidden="true"
+          className={`mt-4 h-[1px] w-full bg-gradient-to-r ${accent.accentBar}`}
+        />
+
+        {/* Editorial Line Description */}
+        <p className="mt-4 font-serif text-sm sm:text-[15px] leading-relaxed text-[#2B3340]">
+          {publisher.description || formatGenreSummary(topGenres)}
+        </p>
+
+        {/* Dedicated Labels & Collections Sub-Section */}
+        {hasLabels && (
+          <div className="mt-5 rounded-[14px] border border-[#DFD6C3] bg-[#F8F5EE]/90 p-4 sm:p-4.5">
+            <div className="flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-[#4E1D2B]">
+              <Layers
+                className="h-3.5 w-3.5 text-[#C8A252]"
+                aria-hidden="true"
+              />
+              <span>
+                {labelEntries.length > 1
+                  ? 'Labels & collections associés'
+                  : 'Label & collection associé'}
+              </span>
+            </div>
+
+            <div className="mt-3 space-y-3 divide-y divide-[#DFD6C3]/75">
+              {labelEntries.map((label, index) => (
+                <div
+                  key={label.nom}
+                  className={index > 0 ? 'pt-3' : ''}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <h3 className="font-display text-sm font-semibold text-[#152238]">
+                        {label.nom}
+                      </h3>
+                      <span className="font-serif text-xs text-[#6B5733] tabular-nums">
+                        {label.count} {label.count > 1 ? 'romans' : 'roman'}
+                      </span>
+                    </div>
+
+                    {label.count > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleExploreLabel(label)}
+                        className="inline-flex items-center gap-1 font-serif text-xs font-medium text-[#4E1D2B] underline decoration-[#C8A252]/70 underline-offset-4 hover:text-[#0D1626] hover:decoration-[#0D1626] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <span>Voir ce label</span>
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  {label.description && (
+                    <p className="mt-1 font-serif text-xs sm:text-[13px] leading-relaxed text-[#4A5362]">
+                      {label.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Card Footer: Snug Directly Below Content (No Forced Whitespace) */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD6C3]/90 pt-4">
+          <div className="inline-flex items-center gap-2 font-serif text-xs text-[#4A5362]">
+            <BookOpen
+              className="h-3.5 w-3.5 text-[#735217]"
+              aria-hidden="true"
+            />
+            <span className="tabular-nums">
+              {count}{' '}
+              {count > 1 ? 'ouvrages disponibles' : 'ouvrage disponible'}
+              {hasLabels ? ' (labels compris)' : ''}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleExplorePublisher(entry)}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0D1626] bg-[#0D1626] px-4 py-1.5 font-serif text-xs font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span>Explorer le catalogue de cet éditeur</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 text-[#DFC07A]"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </article>
+    );
   };
 
   return (
@@ -204,7 +395,7 @@ export function PublishersPage() {
                 inputMode="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher une maison d’édition ou un label (ex. Korrigan, Sabran, Calix, Milady)…"
+                placeholder="Rechercher une maison d’édition ou un label (ex. Korrigan, BMR, Yra, Hachette Heroes)…"
                 className="h-12 w-full rounded-full border border-[#C8A252]/55 bg-[#09101D]/90 pl-11 pr-10 font-serif text-sm text-[#F8F5EE] placeholder:text-[#EAE3D2]/55 focus:border-[#DFC07A] focus:outline-none"
               />
               {searchQuery && (
@@ -326,7 +517,7 @@ export function PublishersPage() {
         </section>
       )}
 
-      {/* 3. PUBLISHER EDITORIAL FOLIO CARDS (SORTED DESCENDING BY BOOK COUNT) */}
+      {/* 3. PUBLISHER EDITORIAL FOLIO CARDS (ADAPTIVE MASONRY HEIGHTS, DESCENDING BY COUNT) */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <CrownFolioDivider tone="burgundy" className="mb-10" />
 
@@ -350,119 +541,18 @@ export function PublishersPage() {
               Afficher toutes les maisons
             </button>
           </div>
+        ) : isTwoCols ? (
+          <div className="grid grid-cols-2 gap-6 items-start">
+            <div className="flex flex-col gap-6">
+              {masonryColumns[0].map((entry) => renderPublisherCard(entry))}
+            </div>
+            <div className="flex flex-col gap-6">
+              {masonryColumns[1].map((entry) => renderPublisherCard(entry))}
+            </div>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {filteredPublishers.map((entry) => {
-              const {publisher, count, topGenres} = entry;
-              const accent = CATEGORY_ACCENTS[publisher.categorie];
-
-              return (
-                <article
-                  key={publisher.id}
-                  id={`editeur-${publisher.id}`}
-                  className="group flex w-full flex-col justify-between scroll-mt-24 relative rounded-[22px] border border-[#C8A252]/55 bg-[#FCFBF7] p-6 sm:p-8 shadow-[0_14px_34px_-22px_rgba(13,22,38,0.22),inset_0_0_0_4px_rgba(248,245,238,0.88),inset_0_0_0_5px_rgba(200,162,82,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A252] hover:shadow-[0_22px_42px_-22px_rgba(13,22,38,0.32),0_0_0_1px_rgba(200,162,82,0.35)]"
-                >
-                  <div>
-                    {/* Top Row: Engraved Emblem + Publisher Title & Editorial Family */}
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <PublisherColophonEmblem
-                          name={publisher.nom}
-                          categorie={publisher.categorie}
-                        />
-                        <div className="min-w-0">
-                          <p
-                            className={`font-serif text-xs font-semibold tracking-[0.08em] ${accent.textClass}`}
-                          >
-                            {accent.label}
-                          </p>
-                          <h2 className="mt-0.5 font-display text-2xl sm:text-[1.65rem] font-semibold leading-tight text-[#141A24] group-hover:text-[#4E1D2B] transition-colors">
-                            {publisher.nom}
-                          </h2>
-                        </div>
-                      </div>
-
-                      <span className="shrink-0 font-serif text-xs font-medium text-[#6B5733] tabular-nums pt-1">
-                        {count} {count > 1 ? 'romans' : 'roman'}
-                      </span>
-                    </div>
-
-                    {/* Subtle Gold Hairline Divider */}
-                    <div
-                      aria-hidden="true"
-                      className={`mt-4 h-[1px] w-full bg-gradient-to-r ${accent.accentBar}`}
-                    />
-
-                    {/* Editorial Line Description */}
-                    <p className="mt-4 font-serif text-sm sm:text-[15px] leading-relaxed text-[#2B3340]">
-                      {publisher.description || formatGenreSummary(topGenres)}
-                    </p>
-
-                    {/* Dedicated Labels & Collections Block */}
-                    {publisher.labels.length > 0 && (
-                      <div className="mt-5 rounded-[14px] border border-[#DFD6C3] bg-[#F8F5EE]/90 p-4 sm:p-4.5">
-                        <div className="flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-[#4E1D2B]">
-                          <Layers
-                            className="h-3.5 w-3.5 text-[#C8A252]"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {publisher.labels.length > 1
-                              ? 'Labels & collections associés'
-                              : 'Label & collection associé'}
-                          </span>
-                        </div>
-
-                        <dl className="mt-3 space-y-2.5 divide-y divide-[#DFD6C3]/75">
-                          {publisher.labels.map((label, index) => (
-                            <div
-                              key={label.nom}
-                              className={index > 0 ? 'pt-2.5' : ''}
-                            >
-                              <dt className="font-display text-sm font-semibold text-[#152238]">
-                                {label.nom}
-                              </dt>
-                              {label.description && (
-                                <dd className="mt-0.5 font-serif text-xs sm:text-[13px] leading-relaxed text-[#4A5362]">
-                                  {label.description}
-                                </dd>
-                              )}
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Card Footer: Dynamic Book Count + Direct Catalogue Filter CTA */}
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD6C3]/90 pt-4">
-                    <div className="inline-flex items-center gap-2 font-serif text-xs text-[#4A5362]">
-                      <BookOpen
-                        className="h-3.5 w-3.5 text-[#735217]"
-                        aria-hidden="true"
-                      />
-                      <span className="tabular-nums">
-                        {count}{' '}
-                        {count > 1 ? 'ouvrages disponibles' : 'ouvrage disponible'} dans le
-                        catalogue
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleExplorePublisher(entry)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0D1626] bg-[#0D1626] px-4 py-1.5 font-serif text-xs font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <span>Explorer le catalogue de cet éditeur</span>
-                      <ArrowRight
-                        className="h-3.5 w-3.5 text-[#DFC07A]"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="flex flex-col gap-5">
+            {filteredPublishers.map((entry) => renderPublisherCard(entry))}
           </div>
         )}
 

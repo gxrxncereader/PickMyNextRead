@@ -25,7 +25,7 @@ import {
 } from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
 import {SPICY_LEVELS} from '../data/defaultLibrary';
-import {getPublisherMatchTerms} from '../data/defaultPublishers';
+import {resolvePublisherFilterTerms} from '../data/defaultPublishers';
 import {BookFormatFilter, CatalogueFilters} from '../types/library';
 import {
   buildContentWarningOptions,
@@ -99,7 +99,7 @@ export function CataloguePage() {
     title:
       'Catalogue de romans Fantasy & Romantasy — Filtrer par tropes, créatures et ambiances | Pick My Next Read',
     description:
-      'Explorez et filtrez plus de 1 300 romans Fantasy, Romantasy, Dark Fantasy et Young Adult par tropes, créatures, géographies, ambiances et niveau spicy.',
+      'Explorez et filtrez plus de 1 500 romans Fantasy, Romantasy, Dark Fantasy et Young Adult par tropes, créatures, géographies, ambiances et niveau spicy.',
     path: 'catalogue',
   });
 
@@ -110,17 +110,12 @@ export function CataloguePage() {
         ...preset,
       };
       if (merged.editeurNom && (!merged.editeurs || merged.editeurs.length === 0)) {
-        const matched = maisonsEdition.find(
-          (m) =>
-            normalizeText(m.id) === normalizeText(merged.editeurNom!) ||
-            normalizeText(m.nom) === normalizeText(merged.editeurNom!),
+        const resolved = resolvePublisherFilterTerms(
+          merged.editeurNom,
+          maisonsEdition,
         );
-        if (matched) {
-          merged.editeurNom = matched.nom;
-          merged.editeurs = getPublisherMatchTerms(matched);
-        } else {
-          merged.editeurs = [`=${merged.editeurNom}`];
-        }
+        merged.editeurNom = resolved.nom;
+        merged.editeurs = resolved.terms;
       }
       return merged;
     },
@@ -156,26 +151,23 @@ export function CataloguePage() {
     setOpenSections(computeInitialOpenSections(route.cataloguePreset));
   }, [location.search, route.cataloguePreset, resolvePreset]);
 
-  // Resolve publisher aliases if maisonsEdition finishes loading while ?editeur= is active
+  // Resolve publisher or label aliases if maisonsEdition finishes loading while ?editeur= is active
   useEffect(() => {
     if (!filters.editeurNom || maisonsEdition.length === 0) return;
-    const matched = maisonsEdition.find(
-      (m) =>
-        normalizeText(m.id) === normalizeText(filters.editeurNom!) ||
-        normalizeText(m.nom) === normalizeText(filters.editeurNom!),
+    const resolved = resolvePublisherFilterTerms(
+      filters.editeurNom,
+      maisonsEdition,
     );
-    if (!matched) return;
-    const expectedTerms = getPublisherMatchTerms(matched);
     const currentTerms = filters.editeurs ?? [];
     const same =
-      filters.editeurNom === matched.nom &&
-      currentTerms.length === expectedTerms.length &&
-      currentTerms.every((term, idx) => term === expectedTerms[idx]);
+      filters.editeurNom === resolved.nom &&
+      currentTerms.length === resolved.terms.length &&
+      currentTerms.every((term, idx) => term === resolved.terms[idx]);
     if (!same) {
       setFilters((prev) => ({
         ...prev,
-        editeurNom: matched.nom,
-        editeurs: expectedTerms,
+        editeurNom: resolved.nom,
+        editeurs: resolved.terms,
       }));
     }
   }, [maisonsEdition, filters.editeurNom, filters.editeurs]);
@@ -1069,9 +1061,9 @@ export function CataloguePage() {
         })()}
       </div>
 
-      {/* Rappel logique OU interne / ET entre sections */}
+      {/* Rappel logique ET cumulative */}
       <p className="font-serif text-[11px] italic text-[#4A5362]">
-        OU dans une section · ET entre sections
+        Tous les filtres se cumulent (logique ET) · les avertissements cochés sont exclus
       </p>
 
       {/* Sections en accordéons repliables */}
@@ -1599,9 +1591,9 @@ export function CataloguePage() {
                   Aucun ouvrage ne réunit tous ces critères
                 </h2>
                 <p className="mx-auto mt-3 max-w-md font-serif text-sm text-[#4A5362]">
-                  Les filtres fonctionnent en « OU » au sein d’une même section et en « ET »
-                  entre sections différentes. Retirez une pilule ci-dessus ou réinitialisez
-                  votre sélection pour élargir les résultats.
+                  Tous les filtres sélectionnés se cumulent (logique « ET »). Retirez une
+                  pilule ci-dessus ou réinitialisez votre sélection pour élargir les
+                  résultats.
                 </p>
               </div>
             )}

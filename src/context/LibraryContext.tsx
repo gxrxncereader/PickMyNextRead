@@ -1,7 +1,11 @@
 import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {DEFAULT_DOSSIERS, sanitizeDossier} from '../data/defaultDossiers';
 import {DEFAULT_LIBRARY_DATA} from '../data/defaultLibrary';
-import {DEFAULT_PUBLISHERS, sanitizePublisher} from '../data/defaultPublishers';
+import {
+  DEFAULT_PUBLISHERS,
+  normalizePublisherHierarchy,
+  sanitizePublisher,
+} from '../data/defaultPublishers';
 import {
   BibliothequeData,
   ContenuAPropos,
@@ -182,9 +186,11 @@ export function LibraryProvider({children}: {children: React.ReactNode}) {
 
   const maisonsEdition = useMemo(
     () =>
-      data.maisonsEdition && data.maisonsEdition.length > 0
-        ? data.maisonsEdition
-        : DEFAULT_PUBLISHERS,
+      normalizePublisherHierarchy(
+        data.maisonsEdition && data.maisonsEdition.length > 0
+          ? data.maisonsEdition
+          : DEFAULT_PUBLISHERS,
+      ),
     [data.maisonsEdition],
   );
 
