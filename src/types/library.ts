@@ -60,6 +60,13 @@ export interface Livre {
   selection?: boolean;
   exemple?: boolean;
   motifReliure?: BindingMotif;
+  pages?: number | string;
+  dateParution?: string;
+  isbn?: string;
+  prixIndicatif?: string | number;
+  sagaTerminee?: boolean;
+  lienLibrairie?: string;
+  lienEditeur?: string;
 }
 
 export type MaisonEditionCategorie =

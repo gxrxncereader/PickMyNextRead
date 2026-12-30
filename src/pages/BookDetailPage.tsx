@@ -1,5 +1,15 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {ArrowLeft, BookMarked, Compass, Feather} from 'lucide-react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {
+  ArrowLeft,
+  BookMarked,
+  Building2,
+  Check,
+  Compass,
+  ExternalLink,
+  Feather,
+  Share2,
+  ShoppingBag,
+} from 'lucide-react';
 import {
   BloodAndAshReadingGuide,
   isBloodAndAshUniverseBook,
@@ -22,11 +32,14 @@ import {
   useSEO,
 } from '../hooks/useSEO';
 import {
+  formatBookDisplayTitle,
   formatFrenchDate,
+  formatIndicativePrice,
   formatPublicAuthor,
   getBookExplicitSerie,
   getBookPublics,
   getBookTomeNumber,
+  getSafeExternalUrl,
   getSagaBooks,
   getSimilarBooks,
   getUniverseSagaBooks,
@@ -93,10 +106,100 @@ export function BookDetailPage() {
     };
   }, [livre?.id, livre?.titre, normalizedAuthor]);
 
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'shared' | 'copied' | 'error'>(
+    'idle',
+  );
+  const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setShareFeedback('idle');
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = null;
+    }
+  }, [livre?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
   const effectiveSummary = useMemo(() => {
     if (!livre) return '';
     return (officialSummary || livre.resume || '').trim();
   }, [livre, officialSummary]);
+
+  const handleShareBook = useCallback(async () => {
+    if (!livre) return;
+    const formatted = formatBookDisplayTitle(livre.titre);
+    const cleanTitle = formatted.subtitle
+      ? `${formatted.title} — ${formatted.subtitle}`
+      : formatted.title;
+    const authorLabel = formatPublicAuthor(livre.auteur);
+    const shareUrl = `${window.location.origin}${hrefFor('livre', livre.id)}`;
+    const shareText = `Découvre « ${cleanTitle} » de ${authorLabel} sur Pick My Next Read`;
+
+    const triggerFeedback = (status: 'shared' | 'copied' | 'error') => {
+      setShareFeedback(status);
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareFeedback('idle');
+        shareTimerRef.current = null;
+      }, 2800);
+    };
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: cleanTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        triggerFeedback('shared');
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        // Fall back to clipboard copy when Web Share is rejected or unavailable
+      }
+    }
+
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, shareUrl.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    triggerFeedback(copied ? 'copied' : 'error');
+  }, [livre, hrefFor]);
 
   const bookSeoPath = livre
     ? `livre/${encodeURIComponent(livre.id)}`
@@ -142,16 +245,20 @@ export function BookDetailPage() {
       schema.genre = genres;
     }
 
-    if (extraInfo.isbn) {
-      schema.isbn = extraInfo.isbn;
+    const jsonLdIsbn = livre.isbn?.trim() || extraInfo.isbn?.trim();
+    const jsonLdPages = livre.pages ?? extraInfo.pages;
+    const jsonLdDate = livre.dateParution?.trim() || extraInfo.anneeParution?.trim();
+
+    if (jsonLdIsbn) {
+      schema.isbn = jsonLdIsbn;
     }
 
-    if (extraInfo.pages) {
-      schema.numberOfPages = extraInfo.pages;
+    if (jsonLdPages) {
+      schema.numberOfPages = jsonLdPages;
     }
 
-    if (extraInfo.anneeParution) {
-      schema.datePublished = String(extraInfo.anneeParution);
+    if (jsonLdDate) {
+      schema.datePublished = String(jsonLdDate);
     }
 
     return schema;
@@ -199,6 +306,7 @@ export function BookDetailPage() {
   }
 
   const publicAuthor = formatPublicAuthor(livre.auteur);
+  const displayTitle = formatBookDisplayTitle(livre.titre);
   const spicyLevel = livre.spicy ?? 0;
   const spicyMeta = getSpicyMeta(spicyLevel);
   const bookPublics = getBookPublics(livre);
@@ -219,13 +327,52 @@ export function BookDetailPage() {
         : `Tome ${displayTomeNum}`
       : info.tome;
 
+  const effectivePagesRaw = livre.pages ?? info.pages;
+  const effectivePages =
+    effectivePagesRaw !== undefined &&
+    effectivePagesRaw !== null &&
+    String(effectivePagesRaw).trim() !== ''
+      ? /page/i.test(String(effectivePagesRaw))
+        ? String(effectivePagesRaw).trim()
+        : `${String(effectivePagesRaw).trim()} pages`
+      : null;
+
+  const effectiveDateParutionRaw =
+    livre.dateParution?.trim() || info.anneeParution?.trim() || '';
+  const effectiveDateParution = effectiveDateParutionRaw
+    ? /^\d{4}-\d{2}-\d{2}$/.test(effectiveDateParutionRaw)
+      ? formatFrenchDate(effectiveDateParutionRaw)
+      : effectiveDateParutionRaw
+    : null;
+
+  const effectiveIsbn = livre.isbn?.trim() || info.isbn?.trim() || null;
+  const effectivePrix = formatIndicativePrice(livre.prixIndicatif);
+
+  const sagaVolumeCount = sagaCollection?.volumes.length ?? 0;
+  const hasExplicitSagaStatus = typeof livre.sagaTerminee === 'boolean';
+  const sagaStatusValue = hasExplicitSagaStatus
+    ? `${livre.sagaTerminee ? 'Saga terminée' : 'Saga en cours'}${
+        sagaVolumeCount > 0
+          ? ` (${sagaVolumeCount} ${sagaVolumeCount > 1 ? 'tomes' : 'tome'} au catalogue)`
+          : ''
+      }`
+    : null;
+
+  const safeLibrairieUrl = getSafeExternalUrl(livre.lienLibrairie);
+  const safeEditeurUrl = getSafeExternalUrl(livre.lienEditeur);
+  const hasPurchaseLinks = Boolean(safeLibrairieUrl || safeEditeurUrl);
+
   const universeEntryVolume =
     universeVolumes.find((v) => v.tome === 1) ?? universeVolumes[0] ?? null;
 
   const accessionRows: {label: string; value: string}[] = [
-    {label: 'Maison d’édition', value: livre.editeur},
+    ...(livre.editeur?.trim()
+      ? [{label: 'Maison d’édition', value: livre.editeur.trim()}]
+      : []),
     {label: 'Niveau Spicy', value: spicyMeta.description},
-    {label: 'Ajouté le', value: formatFrenchDate(livre.dateAjout)},
+    ...(livre.dateAjout?.trim()
+      ? [{label: 'Ajouté le', value: formatFrenchDate(livre.dateAjout)}]
+      : []),
     ...(displaySerie
       ? [{label: 'Série / Saga', value: displaySerie}]
       : isOneShot
@@ -235,14 +382,22 @@ export function BookDetailPage() {
       ? [{label: 'Univers', value: livre.univers}]
       : []),
     ...(displayTome ? [{label: 'Volume', value: displayTome}] : []),
-    ...(info.pages ? [{label: 'Pagination', value: `${info.pages} pages`}] : []),
-    ...(info.anneeParution
-      ? [{label: 'Parution', value: String(info.anneeParution)}]
+    ...(sagaStatusValue
+      ? [{label: 'Statut de la saga', value: sagaStatusValue}]
+      : displaySerie && sagaVolumeCount > 1
+        ? [{label: 'Tomes au catalogue', value: `${sagaVolumeCount} tomes`}]
+        : []),
+    ...(effectivePages ? [{label: 'Pagination', value: effectivePages}] : []),
+    ...(effectiveDateParution
+      ? [{label: 'Date de parution', value: effectiveDateParution}]
       : []),
-    ...(info.langue ? [{label: 'Langue', value: info.langue}] : []),
-    ...(info.format ? [{label: 'Format', value: info.format}] : []),
-    ...(info.publicCible ? [{label: 'Public', value: info.publicCible}] : []),
-    ...(info.isbn ? [{label: 'ISBN', value: info.isbn}] : []),
+    ...(effectivePrix ? [{label: 'Prix indicatif', value: effectivePrix}] : []),
+    ...(info.langue?.trim() ? [{label: 'Langue', value: info.langue.trim()}] : []),
+    ...(info.format?.trim() ? [{label: 'Format', value: info.format.trim()}] : []),
+    ...(info.publicCible?.trim()
+      ? [{label: 'Public', value: info.publicCible.trim()}]
+      : []),
+    ...(effectiveIsbn ? [{label: 'ISBN', value: effectiveIsbn}] : []),
   ];
 
   return (
@@ -275,7 +430,9 @@ export function BookDetailPage() {
             /
           </span>
           <span className="text-[#F8F5EE] truncate max-w-xs sm:max-w-md">
-            {livre.titre}
+            {displayTitle.subtitle
+              ? `${displayTitle.title} — ${displayTitle.subtitle}`
+              : displayTitle.title}
           </span>
         </div>
       </div>
@@ -283,7 +440,7 @@ export function BookDetailPage() {
       {/* Main Book Folio Presentation on Light Parchment */}
       <article className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Framed Book Cover & Archival Accession Sheet */}
+          {/* Left Column: Framed Book Cover, Archival Notice & Conditional Purchase Block */}
           <div className="lg:col-span-4 space-y-6">
             <div className="mx-auto max-w-[300px] lg:max-w-none folio-frame-light bg-[#FCFBF7] p-3.5">
               <BookCover key={livre.id} livre={livre} size="lg" />
@@ -310,6 +467,61 @@ export function BookDetailPage() {
                 ))}
               </dl>
             </div>
+
+            {/* Conditional "Où le trouver" block — rendered strictly when at least one link exists */}
+            {hasPurchaseLinks && (
+              <section
+                aria-label="Où le trouver"
+                className="border border-[#C8A252]/65 bg-[#FCFBF7] p-5"
+              >
+                <h2 className="font-display text-base font-semibold text-[#141A24]">
+                  Où le trouver
+                </h2>
+                <div className="mt-3.5 flex flex-col gap-2.5">
+                  {safeLibrairieUrl && (
+                    <a
+                      href={safeLibrairieUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] w-full items-center justify-between gap-2 border border-[#0D1626] bg-[#0D1626] px-4 py-2.5 font-serif text-xs sm:text-sm font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <ShoppingBag
+                          className="h-4 w-4 shrink-0 text-[#DFC07A]"
+                          aria-hidden="true"
+                        />
+                        <span>Commander en librairie</span>
+                      </span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  )}
+
+                  {safeEditeurUrl && (
+                    <a
+                      href={safeEditeurUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] w-full items-center justify-between gap-2 border border-[#C8A252] bg-[#F8F5EE] px-4 py-2.5 font-serif text-xs sm:text-sm font-medium text-[#141A24] hover:border-[#152238] hover:bg-[#152238] hover:text-[#F8F5EE] transition-colors"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Building2
+                          className="h-4 w-4 shrink-0 text-[#9E7D38]"
+                          aria-hidden="true"
+                        />
+                        <span>Site de l’éditeur</span>
+                      </span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5 shrink-0 opacity-75"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Right Column: Title, Author, Illuminated Summary, Interactive Taxonomy */}
@@ -414,19 +626,80 @@ export function BookDetailPage() {
             </div>
 
             <h1 className="mt-3 font-display text-3xl sm:text-4xl lg:text-[2.95rem] font-semibold leading-[1.12] text-[#141A24]">
-              {livre.titre}
+              {displayTitle.title}
             </h1>
 
-            <p className="mt-3 font-serif text-lg sm:text-xl italic text-[#4A5362]">
-              par{' '}
+            {displayTitle.subtitle && (
+              <p className="mt-1.5 font-display text-lg sm:text-xl italic text-[#4E1D2B]">
+                {displayTitle.subtitle}
+              </p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="font-serif text-lg sm:text-xl italic text-[#4A5362]">
+                par{' '}
+                <button
+                  type="button"
+                  onClick={() => openCatalogueWith({recherche: publicAuthor})}
+                  className="not-italic font-medium text-[#152238] hover:text-[#4E1D2B] hover:underline underline-offset-4 cursor-pointer"
+                >
+                  {publicAuthor}
+                </button>
+              </p>
+
               <button
                 type="button"
-                onClick={() => openCatalogueWith({recherche: publicAuthor})}
-                className="not-italic font-medium text-[#152238] hover:text-[#4E1D2B] hover:underline underline-offset-4 cursor-pointer"
+                onClick={handleShareBook}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  shareFeedback === 'copied' || shareFeedback === 'shared'
+                    ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE]'
+                    : 'border-[#C8A252] bg-[#FCFBF7] text-[#141A24] hover:bg-[#152238] hover:text-[#F8F5EE]'
+                }`}
               >
-                {publicAuthor}
+                {shareFeedback === 'copied' || shareFeedback === 'shared' ? (
+                  <Check
+                    className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Share2
+                    className="h-3.5 w-3.5 shrink-0 text-[#9E7D38]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  {shareFeedback === 'shared'
+                    ? 'Fiche partagée !'
+                    : shareFeedback === 'copied'
+                      ? 'Lien copié !'
+                      : 'Partager cette fiche'}
+                </span>
               </button>
-            </p>
+            </div>
+
+            <div
+              role="status"
+              aria-live="polite"
+              className={shareFeedback === 'idle' ? 'sr-only' : 'mt-2'}
+            >
+              {shareFeedback === 'copied' && (
+                <p className="inline-flex items-center gap-1.5 font-serif text-xs text-[#1B3B2B]">
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Lien de la fiche copié dans le presse-papiers.</span>
+                </p>
+              )}
+              {shareFeedback === 'shared' && (
+                <p className="inline-flex items-center gap-1.5 font-serif text-xs text-[#1B3B2B]">
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Fiche prête à être partagée.</span>
+                </p>
+              )}
+              {shareFeedback === 'error' && (
+                <p className="font-serif text-xs text-[#4E1D2B]">
+                  Impossible de copier automatiquement. Copiez l’adresse dans la barre de votre navigateur.
+                </p>
+              )}
+            </div>
 
             <KeyAndVinesDivider tone="burgundy" className="my-7" />
 
@@ -812,7 +1085,7 @@ export function BookDetailPage() {
                               : 'text-[#141A24] group-hover:text-[#4E1D2B]'
                           }`}
                         >
-                          {vol.livre.titre}
+                          {formatBookDisplayTitle(vol.livre.titre).title}
                         </h3>
                       </div>
                     </>

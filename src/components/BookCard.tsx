@@ -1,7 +1,11 @@
 import React, {useEffect, useRef} from 'react';
 import {useRouter} from '../context/RouterContext';
 import {Livre} from '../types/library';
-import {formatFrenchDate, formatPublicAuthor} from '../utils/libraryEngine';
+import {
+  formatBookDisplayTitle,
+  formatFrenchDate,
+  formatPublicAuthor,
+} from '../utils/libraryEngine';
 import {BookCover} from './BookCover';
 import {SpicyIndicator} from './SpicyIndicator';
 
@@ -37,6 +41,7 @@ export function BookCard({
   const {openBook, hrefFor} = useRouter();
   const isHoveredRef = useRef(false);
   const publicAuthor = formatPublicAuthor(livre.auteur);
+  const displayTitle = formatBookDisplayTitle(livre.titre);
   const spicyLevel = livre.spicy ?? 0;
 
   useEffect(() => {
@@ -169,8 +174,18 @@ export function BookCard({
               compact ? 'mt-1 text-[14.5px] sm:text-[15px]' : 'mt-1.5 text-lg sm:text-[19px]'
             }`}
           >
-            {livre.titre}
+            {displayTitle.title}
           </h3>
+
+          {displayTitle.subtitle && (
+            <p
+              className={`font-serif font-medium text-[#7A6B4F] ${
+                compact ? 'mt-0.5 text-[11px] leading-tight' : 'mt-0.5 text-xs'
+              }`}
+            >
+              {displayTitle.subtitle}
+            </p>
+          )}
 
           <p
             className={`font-serif italic text-[#4A5362] line-clamp-1 ${

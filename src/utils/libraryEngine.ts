@@ -63,6 +63,98 @@ export function formatPublicAuthor(auteur: string): string {
   return auteur.replace(/\s*\(exemple\)\s*/gi, '').trim();
 }
 
+export interface BookDisplayTitle {
+  title: string;
+  subtitle?: string;
+}
+
+function normalizeForTitleCompare(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[\u2019\u2018']/g, "'")
+    .replace(/[^a-z0-9']+/g, ' ')
+    .trim();
+}
+
+/**
+ * Display-only helper: when a title duplicates the series name around a volume marker
+ * (e.g. "Assistant to the Villain, tome 1 : Assistant to the Villain" or
+ * "Darkless, tome 2 : Darkless T2"), returns the title once and the volume as subtitle.
+ * Underlying JSON data is never mutated.
+ */
+export function formatBookDisplayTitle(rawTitle: string): BookDisplayTitle {
+  const trimmed = (rawTitle || '').trim();
+  if (!trimmed) return {title: ''};
+
+  const match = trimmed.match(
+    /^(.+?)(?:,\s*|\s+[–—-]\s+|\s+)(tome|livre|volume|vol\.?|t\.?)\s*([0-9]+(?:[.,][0-9]+)?|[ivxlcdm]+)\s*[:–—-]\s*(.+)$/i,
+  );
+  if (!match) return {title: trimmed};
+
+  const prefix = match[1].trim();
+  const markerRaw = match[2].toLowerCase();
+  const numRaw = match[3].trim().replace(',', '.');
+  const suffix = match[4].trim();
+
+  const normPrefix = normalizeForTitleCompare(prefix);
+  const normSuffix = normalizeForTitleCompare(suffix);
+  const suffixWithoutTrailingVol = suffix
+    .replace(
+      /\s+(?:(?:tome|livre|volume|vol\.?|t\.?)\s*)?(?:[0-9]+(?:[.,][0-9]+)?|[ivxlcdm]+)$/i,
+      '',
+    )
+    .trim();
+  const normSuffixStripped = normalizeForTitleCompare(suffixWithoutTrailingVol);
+
+  if (
+    normPrefix &&
+    (normPrefix === normSuffix || (normSuffixStripped && normPrefix === normSuffixStripped))
+  ) {
+    const markerLabel = markerRaw.startsWith('livre')
+      ? 'Livre'
+      : markerRaw.startsWith('vol')
+        ? 'Volume'
+        : 'Tome';
+    const displayNum = /^[ivxlcdm]+$/i.test(numRaw) ? numRaw.toUpperCase() : numRaw;
+    return {
+      title: prefix,
+      subtitle: `${markerLabel} ${displayNum}`,
+    };
+  }
+
+  return {title: trimmed};
+}
+
+export function getSafeExternalUrl(raw?: string): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function formatIndicativePrice(raw?: string | number): string | null {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return null;
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'EUR',
+    }).format(raw);
+  }
+  const trimmed = raw.trim();
+  return trimmed ? trimmed : null;
+}
+
 export function slugify(value: string): string {
   const base = normalizeText(value)
     .replace(/[^a-z0-9]+/g, '-')
@@ -1401,6 +1493,31 @@ export function sanitizeBook(raw: Partial<Livre>, idx = 0): Livre {
     selection: Boolean(raw.selection),
     exemple: Boolean(raw.exemple),
     motifReliure: raw.motifReliure ?? MOTIFS[idx % MOTIFS.length],
+    ...(typeof raw.pages === 'number' && Number.isFinite(raw.pages) && raw.pages > 0
+      ? {pages: raw.pages}
+      : typeof raw.pages === 'string' && raw.pages.trim()
+        ? {pages: raw.pages.trim()}
+        : {}),
+    ...(typeof raw.dateParution === 'string' && raw.dateParution.trim()
+      ? {dateParution: raw.dateParution.trim()}
+      : {}),
+    ...(typeof raw.isbn === 'string' && raw.isbn.trim()
+      ? {isbn: raw.isbn.trim()}
+      : {}),
+    ...(typeof raw.prixIndicatif === 'number' && Number.isFinite(raw.prixIndicatif)
+      ? {prixIndicatif: raw.prixIndicatif}
+      : typeof raw.prixIndicatif === 'string' && raw.prixIndicatif.trim()
+        ? {prixIndicatif: raw.prixIndicatif.trim()}
+        : {}),
+    ...(typeof raw.sagaTerminee === 'boolean'
+      ? {sagaTerminee: raw.sagaTerminee}
+      : {}),
+    ...(typeof raw.lienLibrairie === 'string' && raw.lienLibrairie.trim()
+      ? {lienLibrairie: raw.lienLibrairie.trim()}
+      : {}),
+    ...(typeof raw.lienEditeur === 'string' && raw.lienEditeur.trim()
+      ? {lienEditeur: raw.lienEditeur.trim()}
+      : {}),
   };
 }
 
