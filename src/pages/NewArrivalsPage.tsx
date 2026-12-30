@@ -1,33 +1,107 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {ArrowRight} from 'lucide-react';
 import {BookCard} from '../components/BookCard';
 import {DragonCrestDivider} from '../components/ornaments/EngravedDividers';
 import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransition';
 import {useLibrary} from '../context/LibraryContext';
+import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
-import {normalizeText} from '../utils/libraryEngine';
+import {getBookGenres, normalizeText} from '../utils/libraryEngine';
+
+const RECENT_DAYS_WINDOW = 60;
+const NEW_ARRIVALS_BATCH_SIZE = 60;
+
+function getRecentCutoffDateIso(days: number): string {
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - days);
+  const year = cutoff.getFullYear();
+  const month = String(cutoff.getMonth() + 1).padStart(2, '0');
+  const day = String(cutoff.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 export function NewArrivalsPage() {
   const {data, taxonomy} = useLibrary();
+  const {navigate, hrefFor} = useRouter();
   const [selectedGenre, setSelectedGenre] = useState<string>('');
+  const [visibleCount, setVisibleCount] = useState<number>(NEW_ARRIVALS_BATCH_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   useSEO({
     title: 'Derniers ajouts Fantasy & Romantasy | Pick My Next Read',
     description:
-      'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés dans les rayonnages de Pick My Next Read.',
+      'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés au cours des 60 derniers jours sur Pick My Next Read.',
     path: 'nouveautes',
   });
 
-  const latestBooks = useMemo(() => {
-    const filtered = selectedGenre
-      ? data.livres.filter(
-          (l) => normalizeText(l.genrePrincipal) === normalizeText(selectedGenre),
-        )
-      : data.livres;
+  const cutoffDateIso = useMemo(
+    () => getRecentCutoffDateIso(RECENT_DAYS_WINDOW),
+    [],
+  );
 
-    return [...filtered].sort((a, b) =>
-      (b.dateAjout || '').localeCompare(a.dateAjout || ''),
+  const recentBooks = useMemo(() => {
+    return data.livres
+      .filter((livre) => {
+        const added = (livre.dateAjout || '').trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(added) && added >= cutoffDateIso;
+      })
+      .sort(
+        (a, b) =>
+          (b.dateAjout || '').localeCompare(a.dateAjout || '') ||
+          a.titre.localeCompare(b.titre, 'fr', {sensitivity: 'base'}),
+      );
+  }, [data.livres, cutoffDateIso]);
+
+  const availableGenres = useMemo(() => {
+    return taxonomy.genres
+      .map((genre) => {
+        const normGenre = normalizeText(genre);
+        const count = recentBooks.filter((livre) =>
+          getBookGenres(livre).some((g) => normalizeText(g) === normGenre),
+        ).length;
+        return {genre, count};
+      })
+      .filter((item) => item.count > 0);
+  }, [taxonomy.genres, recentBooks]);
+
+  const latestBooks = useMemo(() => {
+    if (!selectedGenre) return recentBooks;
+    const normSelected = normalizeText(selectedGenre);
+    return recentBooks.filter((livre) =>
+      getBookGenres(livre).some((g) => normalizeText(g) === normSelected),
     );
-  }, [data.livres, selectedGenre]);
+  }, [recentBooks, selectedGenre]);
+
+  useEffect(() => {
+    setVisibleCount(NEW_ARRIVALS_BATCH_SIZE);
+  }, [selectedGenre, recentBooks.length]);
+
+  const visibleBooks = useMemo(
+    () => latestBooks.slice(0, visibleCount),
+    [latestBooks, visibleCount],
+  );
+  const hasMoreBooks = visibleCount < latestBooks.length;
+
+  useEffect(() => {
+    if (!hasMoreBooks) return;
+    const target = loadMoreRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(prev + NEW_ARRIVALS_BATCH_SIZE, latestBooks.length),
+          );
+        }
+      },
+      {rootMargin: '420px 0px'},
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMoreBooks, latestBooks.length]);
 
   return (
     <div className="min-h-screen parchment-paper-surface text-[#141A24]">
@@ -35,92 +109,188 @@ export function NewArrivalsPage() {
       <section className="midnight-header-surface relative overflow-hidden pt-12 sm:pt-16 text-[#F8F5EE]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 text-center">
           <p className="font-serif text-xs italic tracking-[0.16em] text-[#DFC07A]">
-            Dernières entrées au catalogue
+            Ajouts des {RECENT_DAYS_WINDOW} derniers jours
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#F8F5EE]">
             Nouveautés{' '}
             <span className="italic font-normal text-[#DFC07A]">de la bibliothèque</span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl font-serif text-sm sm:text-base text-[#EAE3D2]/85">
-            Découvrez les derniers romans ajoutés aux rayonnages, présentés du plus récent
-            au plus ancien.
+            Les romans ajoutés aux rayonnages au cours des {RECENT_DAYS_WINDOW} derniers
+            jours, présentés du plus récent au plus ancien.
           </p>
+
+          <div className="mt-5">
+            <a
+              href={hrefFor('catalogue')}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('catalogue');
+              }}
+              className="inline-flex items-center gap-1.5 border-b border-[#C8A252]/65 pb-1 font-serif text-xs sm:text-sm text-[#DFC07A] hover:border-[#F8F5EE] hover:text-[#F8F5EE] transition-colors whitespace-nowrap"
+            >
+              <span>Voir tout le catalogue</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
 
           <DragonCrestDivider tone="gold" className="mt-7" />
 
-          {/* Functional Genre Filter Bar */}
-          <div
-            className="mt-8 flex flex-wrap items-center justify-center gap-2"
-            role="group"
-            aria-label="Filtrer les nouveautés par genre"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedGenre('')}
-              aria-pressed={selectedGenre === ''}
-              className={`min-h-[40px] rounded-full border px-4 py-1.5 font-serif text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap ${
-                selectedGenre === ''
-                  ? 'border-[#DFC07A] bg-[#C8A252] text-[#0D1626] font-semibold'
-                  : 'border-[#C8A252]/40 bg-[#152238]/85 text-[#EAE3D2] hover:border-[#DFC07A]'
-              }`}
+          {/* Functional Genre Filter Bar (60-day window counts only) */}
+          {recentBooks.length > 0 && (
+            <div
+              className="mt-8 flex flex-wrap items-center justify-center gap-2"
+              role="group"
+              aria-label="Filtrer les nouveautés par genre"
             >
-              Tous les genres ({data.livres.length})
-            </button>
+              <button
+                type="button"
+                onClick={() => setSelectedGenre('')}
+                aria-pressed={selectedGenre === ''}
+                className={`min-h-[40px] rounded-full border px-4 py-1.5 font-serif text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                  selectedGenre === ''
+                    ? 'border-[#DFC07A] bg-[#C8A252] text-[#0D1626] font-semibold'
+                    : 'border-[#C8A252]/40 bg-[#152238]/85 text-[#EAE3D2] hover:border-[#DFC07A]'
+                }`}
+              >
+                Tous les genres ({recentBooks.length})
+              </button>
 
-            {taxonomy.genres.map((genre) => {
-              const isActive =
-                normalizeText(selectedGenre) === normalizeText(genre);
-              return (
-                <button
-                  key={genre}
-                  type="button"
-                  onClick={() => setSelectedGenre(isActive ? '' : genre)}
-                  aria-pressed={isActive}
-                  className={`min-h-[40px] rounded-full border px-4 py-1.5 font-serif text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'border-[#DFC07A] bg-[#4E1D2B] text-[#F8F5EE]'
-                      : 'border-[#C8A252]/40 bg-[#152238]/85 text-[#EAE3D2] hover:border-[#DFC07A]'
-                  }`}
-                >
-                  {genre}
-                </button>
-              );
-            })}
-          </div>
+              {availableGenres.map(({genre, count}) => {
+                const isActive =
+                  normalizeText(selectedGenre) === normalizeText(genre);
+                return (
+                  <button
+                    key={genre}
+                    type="button"
+                    onClick={() => setSelectedGenre(isActive ? '' : genre)}
+                    aria-pressed={isActive}
+                    className={`min-h-[40px] rounded-full border px-4 py-1.5 font-serif text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                      isActive
+                        ? 'border-[#DFC07A] bg-[#4E1D2B] text-[#F8F5EE]'
+                        : 'border-[#C8A252]/40 bg-[#152238]/85 text-[#EAE3D2] hover:border-[#DFC07A]'
+                    }`}
+                  >
+                    {genre} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
         <MidnightArchTransition bottomFill="#F8F5EE" />
       </section>
 
-      {/* Continuous Harmonious Grid (Newest to Oldest, No Month/Year Headings or Dates) */}
+      {/* Continuous Harmonious Grid (Last 60 Days, Newest to Oldest) */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {latestBooks.length === 0 ? (
-          <div className="folio-frame-light bg-[#FAF7F0] px-6 py-14 text-center">
+          <div className="folio-frame-light bg-[#FAF7F0] px-6 py-14 text-center max-w-xl mx-auto">
             <h2 className="font-display text-2xl font-semibold text-[#141A24]">
-              Aucun ouvrage dans cette sélection
+              {recentBooks.length === 0
+                ? `Aucun ajout au cours des ${RECENT_DAYS_WINDOW} derniers jours`
+                : 'Aucun ouvrage dans cette sélection'}
             </h2>
             <p className="mt-2 font-serif text-sm text-[#4A5362]">
-              Ajoutez vos lectures depuis l’interface d’Administration ou affichez tous
-              les genres.
+              {recentBooks.length === 0
+                ? 'Retrouvez l’ensemble des romans fantasy, romantasy et young adult dans le catalogue complet.'
+                : 'Essayez un autre genre ou explorez l’ensemble du catalogue.'}
             </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {selectedGenre && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedGenre('')}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#C8A252]/70 bg-[#FCFBF7] px-5 py-2 font-serif text-sm text-[#141A24] hover:border-[#4E1D2B] hover:text-[#4E1D2B] transition-colors cursor-pointer"
+                >
+                  Afficher toutes les nouveautés
+                </button>
+              )}
+              <a
+                href={hrefFor('catalogue')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('catalogue');
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0D1626] px-6 py-2 font-serif text-sm text-[#F8F5EE] hover:bg-[#4E1D2B] transition-colors"
+              >
+                <span>Voir tout le catalogue</span>
+                <ArrowRight className="h-4 w-4 text-[#DFC07A]" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         ) : (
           <div>
-            {selectedGenre && (
-              <div className="mb-7 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DFD6C3] pb-3">
-                <p className="font-serif text-sm italic text-[#4E1D2B]">
-                  Sélection : <span className="font-semibold not-italic text-[#141A24]">{selectedGenre}</span>
-                </p>
+            <div className="mb-7 flex flex-wrap items-baseline justify-between gap-3 border-b border-[#DFD6C3] pb-3">
+              <p className="font-serif text-sm text-[#4A5362] tabular-nums">
+                {selectedGenre ? (
+                  <>
+                    <span className="italic text-[#4E1D2B]">Sélection :</span>{' '}
+                    <span className="font-semibold text-[#141A24]">{selectedGenre}</span>{' '}
+                    · {latestBooks.length}{' '}
+                    {latestBooks.length > 1 ? 'nouveautés' : 'nouveauté'} sur les{' '}
+                    {RECENT_DAYS_WINDOW} derniers jours
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold text-[#141A24]">
+                      {latestBooks.length}
+                    </span>{' '}
+                    {latestBooks.length > 1 ? 'ouvrages ajoutés' : 'ouvrage ajouté'} au
+                    cours des {RECENT_DAYS_WINDOW} derniers jours
+                  </>
+                )}
+              </p>
+
+              <a
+                href={hrefFor('catalogue')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('catalogue');
+                }}
+                className="inline-flex items-center gap-1.5 border-b border-[#4E1D2B]/60 pb-0.5 font-serif text-xs sm:text-sm text-[#4E1D2B] hover:border-[#141A24] hover:text-[#141A24] transition-colors whitespace-nowrap"
+              >
+                <span>Voir tout le catalogue</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {visibleBooks.map((livre) => (
+                <BookCard key={livre.id} livre={livre} compact />
+              ))}
+            </div>
+
+            {hasMoreBooks && (
+              <div ref={loadMoreRef} className="mt-10 flex flex-col items-center gap-3 text-center">
                 <p className="font-serif text-xs text-[#4A5362] tabular-nums">
-                  {latestBooks.length}{' '}
-                  {latestBooks.length > 1 ? 'ouvrages' : 'ouvrage'}
+                  {visibleBooks.length} sur {latestBooks.length} nouveautés affichées
                 </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((prev) =>
+                      Math.min(prev + NEW_ARRIVALS_BATCH_SIZE, latestBooks.length),
+                    )
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#C8A252]/75 bg-[#FCFBF7] px-6 py-2 font-serif text-sm text-[#141A24] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer"
+                >
+                  Charger plus de nouveautés
+                </button>
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              {latestBooks.map((livre) => (
-                <BookCard key={livre.id} livre={livre} compact />
-              ))}
+            <div className="mt-14 border-t border-[#DFD6C3] pt-10 text-center">
+              <a
+                href={hrefFor('catalogue')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('catalogue');
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0D1626] bg-[#0D1626] px-7 py-2.5 font-serif text-sm font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors whitespace-nowrap"
+              >
+                <span>Voir tout le catalogue</span>
+                <ArrowRight className="h-4 w-4 text-[#DFC07A]" aria-hidden="true" />
+              </a>
             </div>
           </div>
         )}

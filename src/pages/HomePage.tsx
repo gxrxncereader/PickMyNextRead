@@ -388,7 +388,7 @@ export function HomePage() {
                 }}
                 className="border-b border-[#C8A252]/55 pb-1 font-serif text-xs sm:text-sm text-[#EAE3D2]/90 hover:border-[#DFC07A] hover:text-[#DFC07A] transition-colors whitespace-nowrap"
               >
-                Voir les derniers ajouts ({data.livres.length})
+                Voir les derniers ajouts
               </a>
             </div>
           </div>

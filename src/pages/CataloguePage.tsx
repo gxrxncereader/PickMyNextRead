@@ -119,7 +119,7 @@ export function CataloguePage() {
           merged.editeurNom = matched.nom;
           merged.editeurs = getPublisherMatchTerms(matched);
         } else {
-          merged.editeurs = [merged.editeurNom];
+          merged.editeurs = [`=${merged.editeurNom}`];
         }
       }
       return merged;

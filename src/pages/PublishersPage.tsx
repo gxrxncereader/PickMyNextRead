@@ -9,14 +9,28 @@ import {useLibrary} from '../context/LibraryContext';
 import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
 import {
-  countBooksForPublisher,
-  getPublisherMatchTerms,
+  buildCatalogPublishers,
+  CatalogPublisherEntry,
   PUBLISHER_CATEGORIES,
 } from '../data/defaultPublishers';
-import {MaisonEdition, MaisonEditionCategorie} from '../types/library';
+import {MaisonEditionCategorie} from '../types/library';
 import {normalizeText} from '../utils/libraryEngine';
 
 type PublisherFilterId = 'tous' | MaisonEditionCategorie;
+
+const QUICK_INDEX_INITIAL_LIMIT = 24;
+
+function formatGenreSummary(genres: string[]): string {
+  if (genres.length === 0) {
+    return 'Maison d’édition présente dans les rayonnages de la bibliothèque.';
+  }
+  if (genres.length === 1) {
+    return `Maison d’édition présente au catalogue, notamment en ${genres[0]}.`;
+  }
+  const head = genres.slice(0, -1).join(', ');
+  const tail = genres[genres.length - 1];
+  return `Maison d’édition présente au catalogue, notamment en ${head} et ${tail}.`;
+}
 
 const CATEGORY_ACCENTS: Record<
   MaisonEditionCategorie,
@@ -88,32 +102,34 @@ export function PublishersPage() {
   const {openCatalogueWith, navigate, hrefFor} = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<PublisherFilterId>('tous');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showFullIndex, setShowFullIndex] = useState(false);
 
   useSEO({
     title:
       "Maisons d'édition de l'imaginaire & labels Fantasy en France | Pick My Next Read",
     description:
-      "Explorez les maisons d'édition de l'imaginaire, labels Fantasy, Romantasy et Young Adult en France : Bragelonne, De Saxus, Lumen, Rageot, Gulf Stream, Bookmark et plus.",
+      "Explorez les maisons d'édition de l'imaginaire, labels Fantasy, Romantasy et Young Adult présents au catalogue : Bookmark, De Saxus, Bragelonne, Korrigan, Lumen, Rageot et plus.",
     path: 'editeurs',
   });
 
-  const publisherStats = useMemo(() => {
-    const counts = new Map<string, number>();
-    let totalLabels = 0;
+  // Automatically generated from bibliotheque.json (only count > 0, sorted descending by book count)
+  const catalogPublishers = useMemo(
+    () => buildCatalogPublishers(data.livres, maisonsEdition),
+    [data.livres, maisonsEdition],
+  );
 
-    for (const publisher of maisonsEdition) {
-      counts.set(publisher.id, countBooksForPublisher(data.livres, publisher));
-      totalLabels += publisher.labels.length;
-    }
+  const totalLabels = useMemo(
+    () =>
+      catalogPublishers.reduce(
+        (sum, entry) => sum + entry.publisher.labels.length,
+        0,
+      ),
+    [catalogPublishers],
+  );
 
-    return {counts, totalLabels};
-  }, [data.livres, maisonsEdition]);
-
-  // Filter and sort so houses with multiple labels/collections appear first,
-  // followed by compact independent houses to eliminate visual gaps.
   const filteredPublishers = useMemo(() => {
     const query = normalizeText(searchQuery);
-    const matching = maisonsEdition.filter((publisher) => {
+    return catalogPublishers.filter(({publisher}) => {
       if (selectedCategory !== 'tous' && publisher.categorie !== selectedCategory) {
         return false;
       }
@@ -128,11 +144,11 @@ export function PublishersPage() {
       );
       return haystack.includes(query);
     });
+  }, [catalogPublishers, selectedCategory, searchQuery]);
 
-    const withLabels = matching.filter((p) => p.labels.length > 0);
-    const withoutLabels = matching.filter((p) => p.labels.length === 0);
-    return [...withLabels, ...withoutLabels];
-  }, [maisonsEdition, selectedCategory, searchQuery]);
+  const visibleIndexPublishers = showFullIndex
+    ? filteredPublishers
+    : filteredPublishers.slice(0, QUICK_INDEX_INITIAL_LIMIT);
 
   const scrollToPublisher = (id: string) => {
     const el = document.getElementById(`editeur-${id}`);
@@ -141,10 +157,10 @@ export function PublishersPage() {
     }
   };
 
-  const handleExplorePublisher = (publisher: MaisonEdition) => {
+  const handleExplorePublisher = (entry: CatalogPublisherEntry) => {
     openCatalogueWith({
-      editeurs: getPublisherMatchTerms(publisher),
-      editeurNom: publisher.nom,
+      editeurs: entry.matchTerms,
+      editeurNom: entry.publisher.nom,
     });
   };
 
@@ -165,9 +181,8 @@ export function PublishersPage() {
             </h1>
             <p className="mt-4 font-serif text-sm sm:text-base leading-relaxed text-[#EAE3D2]/88">
               Des maisons historiques de la fantasy aux jeunes labels de romantasy et
-              aux éditeurs indépendants francophones : découvrez leur ligne éditoriale,
-              leurs collections phares et accédez directement à leurs ouvrages présents
-              dans la bibliothèque.
+              aux éditeurs indépendants francophones : découvrez tous les éditeurs
+              présents dans la bibliothèque, classés par nombre d’ouvrages.
             </p>
           </div>
 
@@ -185,10 +200,11 @@ export function PublishersPage() {
               />
               <input
                 id="publishers-search"
-                type="search"
+                type="text"
+                inputMode="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher une maison d’édition ou un label (ex. Sabran, Calix, Milady, Stardust)…"
+                placeholder="Rechercher une maison d’édition ou un label (ex. Korrigan, Sabran, Calix, Milady)…"
                 className="h-12 w-full rounded-full border border-[#C8A252]/55 bg-[#09101D]/90 pl-11 pr-10 font-serif text-sm text-[#F8F5EE] placeholder:text-[#EAE3D2]/55 focus:border-[#DFC07A] focus:outline-none"
               />
               {searchQuery && (
@@ -206,16 +222,16 @@ export function PublishersPage() {
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-serif text-xs text-[#EAE3D2]/80 tabular-nums">
               <span>
                 <strong className="font-semibold text-[#DFC07A]">
-                  {maisonsEdition.length}
+                  {catalogPublishers.length}
                 </strong>{' '}
-                maisons d’édition présentées
+                maisons d’édition au catalogue
               </span>
               <span aria-hidden="true" className="text-[#C8A252]/60">
                 ·
               </span>
               <span>
                 <strong className="font-semibold text-[#DFC07A]">
-                  {publisherStats.totalLabels}
+                  {totalLabels}
                 </strong>{' '}
                 labels et collections associés
               </span>
@@ -241,8 +257,10 @@ export function PublishersPage() {
               const active = selectedCategory === category.id;
               const count =
                 category.id === 'tous'
-                  ? maisonsEdition.length
-                  : maisonsEdition.filter((m) => m.categorie === category.id).length;
+                  ? catalogPublishers.length
+                  : catalogPublishers.filter(
+                      (entry) => entry.publisher.categorie === category.id,
+                    ).length;
 
               return (
                 <button
@@ -281,7 +299,7 @@ export function PublishersPage() {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
-              {filteredPublishers.map((publisher) => (
+              {visibleIndexPublishers.map(({publisher, count}) => (
                 <button
                   key={publisher.id}
                   type="button"
@@ -289,14 +307,26 @@ export function PublishersPage() {
                   className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-[#C8A252]/50 bg-[#FCFBF7] px-3 py-1 font-serif text-xs text-[#141A24] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{publisher.nom}</span>
+                  <span className="text-[11px] opacity-70 tabular-nums">({count})</span>
                 </button>
               ))}
+              {filteredPublishers.length > QUICK_INDEX_INITIAL_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => setShowFullIndex((prev) => !prev)}
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#4E1D2B]/40 bg-transparent px-3 py-1 font-serif text-xs italic text-[#4E1D2B] hover:bg-[#4E1D2B]/8 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {showFullIndex
+                    ? 'Réduire l’index'
+                    : `Voir les ${filteredPublishers.length - QUICK_INDEX_INITIAL_LIMIT} autres`}
+                </button>
+              )}
             </div>
           </div>
         </section>
       )}
 
-      {/* 3. PUBLISHER EDITORIAL FOLIO CARDS */}
+      {/* 3. PUBLISHER EDITORIAL FOLIO CARDS (SORTED DESCENDING BY BOOK COUNT) */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <CrownFolioDivider tone="burgundy" className="mb-10" />
 
@@ -307,7 +337,7 @@ export function PublishersPage() {
             </h2>
             <p className="mt-2 font-serif text-sm text-[#4A5362]">
               Essayez un autre mot-clé ou réinitialisez le filtre de catégorie pour
-              afficher l’ensemble des {maisonsEdition.length} maisons d’édition.
+              afficher l’ensemble des {catalogPublishers.length} maisons d’édition.
             </p>
             <button
               type="button"
@@ -321,16 +351,16 @@ export function PublishersPage() {
             </button>
           </div>
         ) : (
-          <div className="columns-1 md:columns-2 gap-6">
-            {filteredPublishers.map((publisher) => {
-              const count = publisherStats.counts.get(publisher.id) ?? 0;
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {filteredPublishers.map((entry) => {
+              const {publisher, count, topGenres} = entry;
               const accent = CATEGORY_ACCENTS[publisher.categorie];
 
               return (
                 <article
                   key={publisher.id}
                   id={`editeur-${publisher.id}`}
-                  className="group break-inside-avoid mb-6 inline-flex w-full flex-col justify-between scroll-mt-24 relative rounded-[22px] border border-[#C8A252]/55 bg-[#FCFBF7] p-6 sm:p-8 shadow-[0_14px_34px_-22px_rgba(13,22,38,0.22),inset_0_0_0_4px_rgba(248,245,238,0.88),inset_0_0_0_5px_rgba(200,162,82,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A252] hover:shadow-[0_22px_42px_-22px_rgba(13,22,38,0.32),0_0_0_1px_rgba(200,162,82,0.35)]"
+                  className="group flex w-full flex-col justify-between scroll-mt-24 relative rounded-[22px] border border-[#C8A252]/55 bg-[#FCFBF7] p-6 sm:p-8 shadow-[0_14px_34px_-22px_rgba(13,22,38,0.22),inset_0_0_0_4px_rgba(248,245,238,0.88),inset_0_0_0_5px_rgba(200,162,82,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8A252] hover:shadow-[0_22px_42px_-22px_rgba(13,22,38,0.32),0_0_0_1px_rgba(200,162,82,0.35)]"
                 >
                   <div>
                     {/* Top Row: Engraved Emblem + Publisher Title & Editorial Family */}
@@ -365,8 +395,7 @@ export function PublishersPage() {
 
                     {/* Editorial Line Description */}
                     <p className="mt-4 font-serif text-sm sm:text-[15px] leading-relaxed text-[#2B3340]">
-                      {publisher.description ||
-                        'Maison d’édition présente dans les rayonnages imaginaires de la bibliothèque.'}
+                      {publisher.description || formatGenreSummary(topGenres)}
                     </p>
 
                     {/* Dedicated Labels & Collections Block */}
@@ -413,34 +442,23 @@ export function PublishersPage() {
                         aria-hidden="true"
                       />
                       <span className="tabular-nums">
-                        {count > 0
-                          ? `${count} ${count > 1 ? 'ouvrages disponibles' : 'ouvrage disponible'} dans le catalogue`
-                          : 'Bientôt enrichi dans le catalogue'}
+                        {count}{' '}
+                        {count > 1 ? 'ouvrages disponibles' : 'ouvrage disponible'} dans le
+                        catalogue
                       </span>
                     </div>
 
-                    {count > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => handleExplorePublisher(publisher)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0D1626] bg-[#0D1626] px-4 py-1.5 font-serif text-xs font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span>Explorer le catalogue de cet éditeur</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 text-[#DFC07A]"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DFD6C3] bg-[#F1ECE1] px-4 py-1.5 font-serif text-xs italic text-[#6B5D47] cursor-not-allowed whitespace-nowrap"
-                      >
-                        <span>Prochainement au catalogue</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleExplorePublisher(entry)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0D1626] bg-[#0D1626] px-4 py-1.5 font-serif text-xs font-medium text-[#F8F5EE] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Explorer le catalogue de cet éditeur</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 text-[#DFC07A]"
+                        aria-hidden="true"
+                      />
+                    </button>
                   </div>
                 </article>
               );
