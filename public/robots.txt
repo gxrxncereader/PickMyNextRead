@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /PickMyNextRead/admin
 Disallow: /PickMyNextRead/admin.html
 
 Sitemap: https://gxrxncereader.github.io/PickMyNextRead/sitemap.xml

@@ -3,6 +3,7 @@ import {Heart, Menu, X} from 'lucide-react';
 import {useLibrary} from '../context/LibraryContext';
 import {useReadingList} from '../context/ReadingListContext';
 import {useRouter} from '../context/RouterContext';
+import {FEATURED_TROPES} from '../data/featuredTropes';
 import {PageId} from '../types/library';
 import {BotanicalSideVines} from './ornaments/BotanicalSideVines';
 import {KeyAndVinesDivider} from './ornaments/EngravedDividers';
@@ -31,7 +32,7 @@ export function Layout({children}: {children: React.ReactNode}) {
 
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [route.page, route.bookId]);
+  }, [route.page, route.bookId, route.tropeSlug]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -72,7 +73,8 @@ export function Layout({children}: {children: React.ReactNode}) {
             {NAV_ITEMS.map((item) => {
               const isActive =
                 route.page === item.id ||
-                (item.id === 'catalogue' && route.page === 'livre');
+                (item.id === 'catalogue' &&
+                  (route.page === 'livre' || route.page === 'trope'));
               return (
                 <a
                   key={item.id}
@@ -198,7 +200,8 @@ export function Layout({children}: {children: React.ReactNode}) {
                 {NAV_ITEMS.map((item) => {
                   const isActive =
                     route.page === item.id ||
-                    (item.id === 'catalogue' && route.page === 'livre');
+                    (item.id === 'catalogue' &&
+                      (route.page === 'livre' || route.page === 'trope'));
                   return (
                     <a
                       key={item.id}
@@ -341,7 +344,50 @@ export function Layout({children}: {children: React.ReactNode}) {
             </div>
           </div>
 
-          <div className="mt-10 border-t border-[#C8A252]/20 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#EAE3D2]/60">
+          <div className="mt-10 border-t border-[#C8A252]/20 pt-6">
+            <p className="font-display text-sm font-medium text-[#DFC07A]">
+              Guides par tropes
+            </p>
+            <nav
+              aria-label="Guides des tropes populaires"
+              className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 font-serif text-xs"
+            >
+              {FEATURED_TROPES.map((item) => {
+                const isActive =
+                  route.page === 'trope' && route.tropeSlug === item.slug;
+                return (
+                  <a
+                    key={item.slug}
+                    href={hrefFor('trope', item.slug)}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={(e) => {
+                      if (
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey ||
+                        e.button !== 0
+                      ) {
+                        return;
+                      }
+                      e.preventDefault();
+                      setMobileMenuOpen(false);
+                      navigate('trope', {tropeSlug: item.slug});
+                    }}
+                    className={`py-0.5 transition-colors ${
+                      isActive
+                        ? 'text-[#DFC07A] underline underline-offset-4'
+                        : 'text-[#EAE3D2]/75 hover:text-[#DFC07A]'
+                    }`}
+                  >
+                    {item.trope}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="mt-6 border-t border-[#C8A252]/20 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#EAE3D2]/60">
             <p>© {new Date().getFullYear()} Pick My Next Read</p>
             <nav
               aria-label="Informations légales"

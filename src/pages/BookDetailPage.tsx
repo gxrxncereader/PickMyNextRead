@@ -250,6 +250,13 @@ export function BookDetailPage() {
       schema.genre = genres;
     }
 
+    const keywords = Array.from(
+      new Set([...(livre.tropes ?? []), ...(livre.ambiances ?? [])].filter(Boolean)),
+    );
+    if (keywords.length > 0) {
+      schema.keywords = keywords.join(', ');
+    }
+
     const jsonLdIsbn = livre.isbn?.trim() || extraInfo.isbn?.trim();
     const jsonLdPages = livre.pages ?? extraInfo.pages;
     const jsonLdDate = livre.dateParution?.trim() || extraInfo.anneeParution?.trim();
@@ -269,17 +276,32 @@ export function BookDetailPage() {
     return schema;
   }, [livre, bookSeoPath, normalizedAuthor, effectiveSummary]);
 
+  const bookMetaDescription = useMemo(() => {
+    if (!livre) {
+      return "Cet ouvrage ne figure plus dans le catalogue Pick My Next Read.";
+    }
+    const authorLabel = normalizedAuthor || livre.auteur;
+    const topTropes = (livre.tropes ?? []).filter(Boolean).slice(0, 3);
+    const tropesPrefix =
+      topTropes.length > 0 ? `Tropes : ${topTropes.join(', ')}. ` : '';
+    const summaryText = effectiveSummary.replace(/\s+/g, ' ').trim();
+    if (summaryText) {
+      return truncateMetaDescription(`${tropesPrefix}${summaryText}`, 155);
+    }
+    const ambiances = (livre.ambiances ?? []).filter(Boolean).slice(0, 2);
+    const ambiancePart =
+      ambiances.length > 0 ? ` Ambiance : ${ambiances.join(', ')}.` : '';
+    return truncateMetaDescription(
+      `${livre.titre} de ${authorLabel} (${livre.genrePrincipal}). ${tropesPrefix}${ambiancePart} Avertissements et univers sur Pick My Next Read.`,
+      155,
+    );
+  }, [livre, normalizedAuthor, effectiveSummary]);
+
   useSEO({
     title: livre
-      ? `${livre.titre} (${normalizedAuthor || livre.auteur}) — Résumé, Tropes & Univers | Pick My Next Read`
+      ? `${livre.titre} de ${normalizedAuthor || livre.auteur} — tropes, ambiance, avertissements | Pick My Next Read`
       : 'Ouvrage introuvable | Pick My Next Read',
-    description: livre
-      ? truncateMetaDescription(
-          effectiveSummary ||
-            `Découvrez ${livre.titre} de ${normalizedAuthor || livre.auteur} : résumé, tropes, ambiances et univers sur Pick My Next Read.`,
-          155,
-        )
-      : "Cet ouvrage ne figure plus dans le catalogue Pick My Next Read.",
+    description: bookMetaDescription,
     image: livre?.couverture,
     path: bookSeoPath,
     type: livre ? 'book' : 'website',

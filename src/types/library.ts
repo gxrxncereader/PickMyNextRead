@@ -193,6 +193,7 @@ export type PageId =
   | 'accueil'
   | 'catalogue'
   | 'livre'
+  | 'trope'
   | 'nouveautes'
   | 'grimoire'
   | 'editeurs'

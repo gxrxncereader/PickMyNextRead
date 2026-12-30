@@ -24,6 +24,7 @@ import {MyListPage} from './pages/MyListPage';
 import {NewArrivalsPage} from './pages/NewArrivalsPage';
 import {PublishersPage} from './pages/PublishersPage';
 import {QuizPage} from './pages/QuizPage';
+import {TropePage} from './pages/TropePage';
 
 function LegacyBookHtmlRedirect() {
   const location = useLocation();
@@ -58,6 +59,8 @@ export default function App() {
                 <Route path="/catalogue" element={<CataloguePage />} />
                 <Route path="/livre/:id" element={<BookDetailPage />} />
                 <Route path="/livre" element={<BookDetailPage />} />
+                <Route path="/tropes/:slug" element={<TropePage />} />
+                <Route path="/tropes" element={<Navigate to="/catalogue" replace />} />
                 <Route path="/nouveautes" element={<NewArrivalsPage />} />
                 <Route path="/grimoire" element={<GrimoirePage />} />
                 <Route path="/editeurs" element={<PublishersPage />} />

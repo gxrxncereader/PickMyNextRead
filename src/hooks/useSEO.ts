@@ -24,7 +24,7 @@ export function resolveAbsoluteImageUrl(image?: string): string | undefined {
   const trimmed = image?.trim();
   if (!trimmed) return undefined;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return buildAbsoluteSiteUrl(trimmed.replace(/^\.\//, ''));
+  return buildAbsoluteSiteUrl(trimmed.replace(/^\.?\//, ''));
 }
 
 export function truncateMetaDescription(text: string, maxLength = 155): string {
@@ -142,6 +142,11 @@ export function useSEO({
   }, [title, description, image, path, type, robots]);
 
   useEffect(() => {
+    const existing = document.head.querySelectorAll(
+      'script[type="application/ld+json"][data-seo-jsonld="true"]',
+    );
+    existing.forEach((node) => node.remove());
+
     if (!jsonLdSerialized) return;
 
     const script = document.createElement('script');

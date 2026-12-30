@@ -6,6 +6,7 @@ import {EMPTY_FILTERS} from '../utils/libraryEngine';
 export interface RouteState {
   page: PageId;
   bookId?: string;
+  tropeSlug?: string;
   cataloguePreset?: Partial<CatalogueFilters>;
 }
 
@@ -13,13 +14,17 @@ interface RouterContextValue {
   route: RouteState;
   navigate: (
     page: PageId,
-    options?: {bookId?: string; cataloguePreset?: Partial<CatalogueFilters>},
+    options?: {
+      bookId?: string;
+      tropeSlug?: string;
+      cataloguePreset?: Partial<CatalogueFilters>;
+    },
   ) => void;
   openBook: (bookId: string) => void;
   openCatalogueWith: (preset: Partial<CatalogueFilters>) => void;
   returnToCatalogue: () => void;
   syncCatalogueUrl: (filters: CatalogueFilters) => string;
-  hrefFor: (page: PageId, bookId?: string) => string;
+  hrefFor: (page: PageId, param?: string) => string;
 }
 
 const RouterContext = createContext<RouterContextValue | null>(null);
@@ -148,11 +153,20 @@ export function serializeCatalogueFiltersToSearch(
 
 export function buildCleanPath(
   page: PageId,
-  options?: {bookId?: string; cataloguePreset?: Partial<CatalogueFilters>},
+  options?: {
+    bookId?: string;
+    tropeSlug?: string;
+    cataloguePreset?: Partial<CatalogueFilters>;
+  },
 ): string {
   if (page === 'accueil') return '/';
   if (page === 'livre') {
     return options?.bookId ? `/livre/${encodeURIComponent(options.bookId)}` : '/livre';
+  }
+  if (page === 'trope') {
+    return options?.tropeSlug
+      ? `/tropes/${encodeURIComponent(options.tropeSlug)}`
+      : '/catalogue';
   }
   if (page === 'catalogue') {
     const search = serializeCatalogueFiltersToSearch(options?.cataloguePreset);
@@ -200,6 +214,16 @@ function parseLocationToRoute(
     };
   }
 
+  if (first === 'tropes') {
+    const rawSlug = segments[1]
+      ? decodeURIComponent(segments[1]).replace(/\.html$/i, '')
+      : undefined;
+    return {
+      page: 'trope',
+      tropeSlug: rawSlug,
+    };
+  }
+
   if (first === 'nouveautes') return {page: 'nouveautes'};
   if (first === 'grimoire') return {page: 'grimoire'};
   if (first === 'editeurs') return {page: 'editeurs'};
@@ -243,7 +267,11 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
   const navigate = useCallback(
     (
       page: PageId,
-      options?: {bookId?: string; cataloguePreset?: Partial<CatalogueFilters>},
+      options?: {
+        bookId?: string;
+        tropeSlug?: string;
+        cataloguePreset?: Partial<CatalogueFilters>;
+      },
     ) => {
       const nextPath = buildCleanPath(page, options);
       const nextPathname = nextPath.split('?')[0];
@@ -304,8 +332,11 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
   );
 
   const hrefFor = useCallback(
-    (page: PageId, bookId?: string): string => {
-      const cleanPath = buildCleanPath(page, {bookId});
+    (page: PageId, param?: string): string => {
+      const cleanPath = buildCleanPath(
+        page,
+        page === 'trope' ? {tropeSlug: param} : {bookId: param},
+      );
       if (!basename) return cleanPath;
       return cleanPath === '/' ? `${basename}/` : `${basename}${cleanPath}`;
     },

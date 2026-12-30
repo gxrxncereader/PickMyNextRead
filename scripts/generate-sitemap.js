@@ -8,6 +8,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const SITE_URL = 'https://gxrxncereader.github.io/PickMyNextRead/';
 const LIBRARY_JSON_PATH = path.join(ROOT_DIR, 'public', 'data', 'bibliotheque.json');
+const FEATURED_TROPES_PATH = path.join(ROOT_DIR, 'src', 'data', 'featuredTropes.json');
 const SITEMAP_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'sitemap.xml');
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,12 +53,17 @@ function generateSitemap() {
         ? parsed.books
         : [];
 
+  const featuredTropes = fs.existsSync(FEATURED_TROPES_PATH)
+    ? JSON.parse(fs.readFileSync(FEATURED_TROPES_PATH, 'utf8'))
+    : [];
+
   const todayIso = new Date().toISOString().slice(0, 10);
 
   // URLs HTML5 propres (sans fragment # ni extension .html)
   const staticPages = [
     {path: '', changefreq: 'weekly', priority: '1.0', lastmod: todayIso},
     {path: 'catalogue', changefreq: 'weekly', priority: '0.9', lastmod: todayIso},
+    {path: 'quiz', changefreq: 'monthly', priority: '0.85', lastmod: todayIso},
     {path: 'nouveautes', changefreq: 'weekly', priority: '0.8', lastmod: todayIso},
     {path: 'grimoire', changefreq: 'monthly', priority: '0.8', lastmod: todayIso},
     {path: 'editeurs', changefreq: 'monthly', priority: '0.8', lastmod: todayIso},
@@ -73,6 +79,21 @@ function generateSitemap() {
       priority: page.priority,
     }),
   );
+
+  let tropeCount = 0;
+  for (const item of featuredTropes) {
+    const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
+    if (!slug) continue;
+    entries.push(
+      buildUrlEntry({
+        loc: `${SITE_URL}tropes/${encodeURIComponent(slug)}`,
+        lastmod: todayIso,
+        changefreq: 'weekly',
+        priority: '0.85',
+      }),
+    );
+    tropeCount += 1;
+  }
 
   const seenBookIds = new Set();
   let bookCount = 0;
@@ -110,7 +131,7 @@ function generateSitemap() {
   fs.writeFileSync(SITEMAP_OUTPUT_PATH, xml, 'utf8');
 
   console.log(
-    `[sitemap] public/sitemap.xml généré avec succès (${staticPages.length} pages principales + ${bookCount} fiches livres = ${entries.length} URLs propres HTML5).`,
+    `[sitemap] public/sitemap.xml généré avec succès (${staticPages.length} pages principales + ${tropeCount} pages tropes + ${bookCount} fiches livres = ${entries.length} URLs propres HTML5).`,
   );
 }
 
