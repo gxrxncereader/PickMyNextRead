@@ -26,11 +26,17 @@ import {PublishersPage} from './pages/PublishersPage';
 import {QuizPage} from './pages/QuizPage';
 import {TropePage} from './pages/TropePage';
 
+const LEGACY_BOOK_ID_REDIRECTS: Record<string, string> = {
+  'assistant-to-the-villain-tome-1-assistant-to-the-villain':
+    'assistant-to-the-villain-tome-1',
+};
+
 function LegacyBookHtmlRedirect() {
   const location = useLocation();
   const id = new URLSearchParams(location.search).get('id');
   if (id) {
-    return <Navigate to={`/livre/${encodeURIComponent(id)}`} replace />;
+    const canonicalId = LEGACY_BOOK_ID_REDIRECTS[id] ?? id;
+    return <Navigate to={`/livre/${encodeURIComponent(canonicalId)}`} replace />;
   }
   return <Navigate to="/catalogue" replace />;
 }
@@ -57,6 +63,10 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/catalogue" element={<CataloguePage />} />
+                <Route
+                  path="/livre/assistant-to-the-villain-tome-1-assistant-to-the-villain"
+                  element={<Navigate to="/livre/assistant-to-the-villain-tome-1" replace />}
+                />
                 <Route path="/livre/:id" element={<BookDetailPage />} />
                 <Route path="/livre" element={<BookDetailPage />} />
                 <Route path="/tropes/:slug" element={<TropePage />} />

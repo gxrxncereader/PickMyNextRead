@@ -10,6 +10,11 @@ import {useLibrary} from './LibraryContext';
 
 export const READING_LIST_STORAGE_KEY = 'pmnr_ma_liste_v1';
 
+const LEGACY_BOOK_ID_MAP: Record<string, string> = {
+  'assistant-to-the-villain-tome-1-assistant-to-the-villain':
+    'assistant-to-the-villain-tome-1',
+};
+
 export function sanitizeBookIdList(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -17,9 +22,11 @@ export function sanitizeBookIdList(raw: unknown): string[] {
   for (const item of raw) {
     if (typeof item !== 'string') continue;
     const trimmed = item.trim();
-    if (!trimmed || seen.has(trimmed)) continue;
-    seen.add(trimmed);
-    result.push(trimmed);
+    if (!trimmed) continue;
+    const canonical = LEGACY_BOOK_ID_MAP[trimmed] ?? trimmed;
+    if (seen.has(canonical)) continue;
+    seen.add(canonical);
+    result.push(canonical);
   }
   return result;
 }

@@ -477,9 +477,9 @@ function prerenderStatic() {
     {
       slug: 'nouveautes',
       dataPage: 'nouveautes',
-      title: `Derniers ajouts Fantasy & Romantasy | ${SITE_NAME}`,
+      title: `Derniers ajouts au catalogue | ${SITE_NAME}`,
       description:
-        'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés au cours des 60 derniers jours sur Pick My Next Read.',
+        'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés au catalogue Pick My Next Read au cours des 60 derniers jours.',
     },
     {
       slug: 'grimoire',
@@ -643,8 +643,37 @@ function prerenderStatic() {
     bookPagesCount += 1;
   }
 
+  // 4. Redirections statiques propres pour anciens slugs corrigés (GitHub Pages)
+  const legacyBookRedirects = [
+    {
+      oldId: 'assistant-to-the-villain-tome-1-assistant-to-the-villain',
+      newId: 'assistant-to-the-villain-tome-1',
+    },
+  ];
+
+  for (const {oldId, newId} of legacyBookRedirects) {
+    const targetPath = `${BASE_PATH}livre/${encodeURIComponent(newId)}`;
+    const canonicalUrl = `${SITE_URL}livre/${encodeURIComponent(newId)}`;
+    const redirectHtml = `<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Redirection — ${escapeHtml(SITE_NAME)}</title>
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+    <meta http-equiv="refresh" content="0; url=${escapeHtml(targetPath)}" />
+    <script>window.location.replace(${JSON.stringify(targetPath)});</script>
+  </head>
+  <body style="font-family:Georgia,serif;color:#141A24;background:#F8F5EE;padding:32px 20px;max-width:720px;margin:0 auto;">
+    <p>Cette fiche a été déplacée vers <a href="${escapeHtml(targetPath)}">${escapeHtml(canonicalUrl)}</a>.</p>
+  </body>
+</html>
+`;
+    writeHtmlFile(path.join('livre', oldId, 'index.html'), redirectHtml);
+  }
+
   console.log(
-    `[prerender] Pré-rendu statique terminé : ${mainPages.length} pages principales + ${tropePagesCount} pages tropes + ${bookPagesCount} fiches livres (${relativeCoversResolved} couvertures relatives résolues en URL absolues).`,
+    `[prerender] Pré-rendu statique terminé : ${mainPages.length} pages principales + ${tropePagesCount} pages tropes + ${bookPagesCount} fiches livres + ${legacyBookRedirects.length} redirection(s) (${relativeCoversResolved} couvertures relatives résolues en URL absolues).`,
   );
 }
 

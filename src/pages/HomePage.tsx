@@ -25,6 +25,7 @@ import {useLibrary} from '../context/LibraryContext';
 import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
 import {
+  formatCleanBookTitle,
   getBookGenres,
   getBookPublics,
   isOneShotBook,
@@ -759,37 +760,40 @@ export function HomePage() {
                     </div>
 
                     <div className="grid grid-cols-3 gap-2.5">
-                      {recentFavoriteMosaic.map((livre) => (
-                        <div
-                          key={livre.id}
-                          className="group/tile relative aspect-[2/3] overflow-hidden rounded border border-[#C8A252]/60 bg-[#152238] p-[2px] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.75)] transition-transform duration-200 group-hover/feed:-translate-y-0.5"
-                        >
-                          <div className="relative h-full w-full overflow-hidden rounded-[3px] bg-[#09101D]">
-                            {livre.couverture ? (
-                              <img
-                                src={resolveCoverSrc(livre.couverture)}
-                                alt={`Couverture de ${livre.titre}`}
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/tile:scale-105"
-                              />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1D3050] to-[#09101D] p-2 text-center">
-                                <span className="font-display text-[10px] leading-tight text-[#DFC07A] line-clamp-3">
-                                  {livre.titre}
-                                </span>
+                      {recentFavoriteMosaic.map((livre) => {
+                        const cleanTitle = formatCleanBookTitle(livre.titre);
+                        return (
+                          <div
+                            key={livre.id}
+                            className="group/tile relative aspect-[2/3] overflow-hidden rounded border border-[#C8A252]/60 bg-[#152238] p-[2px] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.75)] transition-transform duration-200 group-hover/feed:-translate-y-0.5"
+                          >
+                            <div className="relative h-full w-full overflow-hidden rounded-[3px] bg-[#EDE7DA]">
+                              {livre.couverture ? (
+                                <img
+                                  src={resolveCoverSrc(livre.couverture)}
+                                  alt={`Couverture de ${cleanTitle}`}
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer"
+                                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/tile:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1D3050] to-[#09101D] p-2 text-center">
+                                  <span className="font-display text-[10px] leading-tight text-[#DFC07A] line-clamp-3">
+                                    {cleanTitle}
+                                  </span>
+                                </div>
+                              )}
+                              {/* Subtle Instagram hover overlay */}
+                              <div
+                                aria-hidden="true"
+                                className="absolute inset-0 flex items-center justify-center bg-[#0D1626]/55 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-hover/feed:opacity-100"
+                              >
+                                <Instagram className="h-5 w-5 text-[#F8F5EE] drop-shadow" />
                               </div>
-                            )}
-                            {/* Subtle Instagram hover overlay */}
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 flex items-center justify-center bg-[#0D1626]/55 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-hover/feed:opacity-100"
-                            >
-                              <Instagram className="h-5 w-5 text-[#F8F5EE] drop-shadow" />
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </a>
                 )}

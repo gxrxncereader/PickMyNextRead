@@ -217,6 +217,7 @@ export function BookCover({
   className = '',
 }: BookCoverProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const grainId = useId();
   const cleanAuthor = formatPublicAuthor(livre.auteur);
   const fullVolumeTitle = normalizeFullTitleForCoverSearch(livre.titre);
@@ -229,12 +230,59 @@ export function BookCover({
     return cached.hit ? cached.url : null;
   });
   const [imageError, setImageError] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [shouldLoadImage, setShouldLoadImage] = useState<boolean>(
+    () => size === 'lg' || typeof IntersectionObserver === 'undefined',
+  );
 
   const effectiveCoverUrl = resolveCoverSrc(explicitCover || autoCoverUrl || '');
 
   useEffect(() => {
     setImageError(false);
+    setImageLoaded(false);
   }, [effectiveCoverUrl]);
+
+  // Preload cover images well before they enter the viewport (~900px ahead)
+  // instead of relying on late native lazy loading that flashes empty boxes.
+  useEffect(() => {
+    if (shouldLoadImage || !effectiveCoverUrl) return;
+    if (size === 'lg' || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadImage(true);
+      return;
+    }
+
+    const el = containerRef.current;
+    if (!el) {
+      setShouldLoadImage(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          setShouldLoadImage(true);
+        }
+      },
+      {rootMargin: '900px 0px'},
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [shouldLoadImage, effectiveCoverUrl, size]);
+
+  // Instant reveal for browser-cached covers that are already complete on mount
+  useEffect(() => {
+    if (!shouldLoadImage || !effectiveCoverUrl) return;
+    const img = imgRef.current;
+    if (img && img.complete) {
+      if (img.naturalWidth >= 10 && img.naturalHeight >= 10) {
+        setImageLoaded(true);
+      } else if (img.naturalWidth > 0) {
+        setImageError(true);
+      }
+    }
+  }, [shouldLoadImage, effectiveCoverUrl]);
 
   const [refreshNonce, setRefreshNonce] = useState(0);
 
@@ -243,6 +291,7 @@ export function BookCover({
       if (!explicitCover) {
         setAutoCoverUrl(null);
         setImageError(false);
+        setImageLoaded(false);
         setRefreshNonce((n) => n + 1);
       }
     };
@@ -300,7 +349,7 @@ export function BookCover({
       });
     };
 
-    // Detail view fetches immediately; grid covers fetch lazily as they approach the viewport
+    // Detail view fetches immediately; grid covers fetch well ahead of entering the viewport
     if (size === 'lg' || typeof IntersectionObserver === 'undefined') {
       triggerLookup();
       return () => {
@@ -323,7 +372,7 @@ export function BookCover({
           triggerLookup();
         }
       },
-      {rootMargin: '260px 0px'},
+      {rootMargin: '900px 0px'},
     );
     observer.observe(el);
 
@@ -350,6 +399,7 @@ export function BookCover({
     if (!explicitCover) {
       removeCoverCacheEntry(fullVolumeTitle, cleanAuthor);
     }
+    setImageLoaded(false);
     setImageError(true);
   };
 
@@ -375,7 +425,9 @@ export function BookCover({
   const coverBody = (
     <div
       ref={containerRef}
-      className={`relative w-full overflow-hidden bg-[#0D1626] ${
+      className={`relative w-full overflow-hidden ${
+        hasRealCover ? 'bg-[#EDE7DA]' : 'bg-[#0D1626]'
+      } ${
         isArch
           ? 'aspect-[100/154] fairy-arch-inner'
           : 'aspect-[2/3] rounded-[6px] border border-[#C8A252]/45 book-spine-shadow'
@@ -383,27 +435,65 @@ export function BookCover({
     >
       {hasRealCover ? (
         <>
-          <img
-            src={effectiveCoverUrl}
-            alt={`Couverture de ${cleanTitle}`}
-            loading={size === 'lg' ? 'eager' : 'lazy'}
-            referrerPolicy="no-referrer"
-            onLoad={(e) => {
-              // Guard against tiny broken/blank placeholder pixels (< 10px wide)
-              if (e.currentTarget.naturalWidth < 10 || e.currentTarget.naturalHeight < 10) {
-                handleImageFailure();
-              }
-            }}
-            onError={handleImageFailure}
-            className={`h-full w-full object-cover transition-transform duration-300 ${
-              isArch
-                ? 'fairy-arch-img object-top group-hover:scale-[1.03]'
-                : 'object-center group-hover:scale-[1.03]'
-            }`}
-          />
+          {/* Warm neutral parchment placeholder with title & author while cover image loads */}
+          {!imageLoaded && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex flex-col items-center justify-center bg-[#EDE7DA] px-3 py-4 text-center"
+            >
+              <div className="pointer-events-none absolute inset-2 rounded-[3px] border border-[#C8A252]/35" />
+              <p
+                className={`relative z-10 font-display font-medium text-[#2B241B] break-words ${
+                  size === 'sm'
+                    ? 'text-[11px] leading-snug'
+                    : size === 'lg'
+                      ? 'text-base sm:text-lg leading-snug'
+                      : 'text-xs sm:text-sm leading-snug'
+                }`}
+              >
+                {cleanTitle}
+              </p>
+              {cleanAuthor && (
+                <p
+                  className={`relative z-10 mt-1.5 font-serif italic text-[#6B5D47] break-words ${
+                    size === 'sm' ? 'text-[10px]' : 'text-[11px]'
+                  }`}
+                >
+                  {cleanAuthor}
+                </p>
+              )}
+            </div>
+          )}
+
+          {shouldLoadImage && (
+            <img
+              ref={imgRef}
+              src={effectiveCoverUrl}
+              alt={`Couverture de ${cleanTitle}`}
+              loading="eager"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onLoad={(e) => {
+                // Guard against tiny broken/blank placeholder pixels (< 10px wide)
+                if (e.currentTarget.naturalWidth < 10 || e.currentTarget.naturalHeight < 10) {
+                  handleImageFailure();
+                  return;
+                }
+                setImageLoaded(true);
+              }}
+              onError={handleImageFailure}
+              className={`h-full w-full object-cover transition-[opacity,transform] duration-300 ${
+                imageLoaded ? 'opacity-100' : 'opacity-0'
+              } ${
+                isArch
+                  ? 'fairy-arch-img object-top group-hover:scale-[1.03]'
+                  : 'object-center group-hover:scale-[1.03]'
+              }`}
+            />
+          )}
           {!isArch && (
             <div
-              className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/45 via-white/10 to-transparent"
+              className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/35 via-white/10 to-transparent"
               aria-hidden="true"
             />
           )}

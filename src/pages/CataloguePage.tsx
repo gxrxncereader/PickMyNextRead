@@ -380,16 +380,63 @@ export function CataloguePage() {
     [filteredBooks, visibleCount],
   );
 
-  const contentWarningOptions = useMemo(
-    () => buildContentWarningOptions(data.livres),
-    [data.livres],
-  );
-
   const excludedWarnings = filters.avertissementsExclus ?? [];
   const excludedWarningNormSet = useMemo(
     () => new Set(excludedWarnings.map(normalizeText)),
     [excludedWarnings],
   );
+
+  const booksWithoutWarningExclusions = useMemo(() => {
+    if (excludedWarnings.length === 0) return filteredBooks;
+    return filterBooks(data.livres, {
+      ...filters,
+      avertissementsExclus: [],
+    });
+  }, [data.livres, filters, excludedWarnings.length, filteredBooks]);
+
+  const contentWarningOptions = useMemo(() => {
+    const displayedOptions = buildContentWarningOptions(filteredBooks);
+    if (excludedWarnings.length === 0) {
+      return displayedOptions;
+    }
+
+    const preExclusionMap = new Map(
+      buildContentWarningOptions(booksWithoutWarningExclusions).map((opt) => [
+        opt.normalized,
+        opt,
+      ]),
+    );
+    const mergedMap = new Map(
+      displayedOptions.map((opt) => [opt.normalized, opt]),
+    );
+
+    for (const label of excludedWarnings) {
+      const normalized = normalizeText(label);
+      if (!normalized || mergedMap.has(normalized)) continue;
+      const preOpt = preExclusionMap.get(normalized);
+      mergedMap.set(
+        normalized,
+        preOpt ?? {
+          label,
+          normalized,
+          count: 0,
+        },
+      );
+    }
+
+    return Array.from(mergedMap.values()).sort((a, b) => {
+      const aSelected = excludedWarningNormSet.has(a.normalized) ? 1 : 0;
+      const bSelected = excludedWarningNormSet.has(b.normalized) ? 1 : 0;
+      if (bSelected !== aSelected) return bSelected - aSelected;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.label.localeCompare(b.label, 'fr', {sensitivity: 'base'});
+    });
+  }, [
+    filteredBooks,
+    excludedWarnings,
+    booksWithoutWarningExclusions,
+    excludedWarningNormSet,
+  ]);
 
   const hasPublisherFilter = Boolean(filters.editeurs && filters.editeurs.length > 0);
   const activeFormat: BookFormatFilter = filters.format ?? 'tous';

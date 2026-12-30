@@ -782,8 +782,18 @@ export function QuizPage() {
                                 />
                               </div>
 
-                              <p className="mt-1 font-serif text-xs font-medium text-[#4E1D2B] truncate">
+                              <p className="mt-1 font-serif text-xs font-medium text-[#4E1D2B] leading-snug break-words">
                                 {livre.genrePrincipal}
+                                {livre.editeur && (
+                                  <>
+                                    <span aria-hidden="true" className="mx-1 text-[#C8A252]">
+                                      ·
+                                    </span>
+                                    <span className="font-normal text-[#4A5362]">
+                                      {livre.editeur}
+                                    </span>
+                                  </>
+                                )}
                               </p>
 
                               <a
@@ -794,17 +804,17 @@ export function QuizPage() {
                                 }}
                                 className="mt-1 block"
                               >
-                                <h2 className="font-display text-lg font-semibold leading-snug text-[#141A24] group-hover:text-[#4E1D2B] transition-colors line-clamp-2">
+                                <h2 className="font-display text-lg font-semibold leading-snug text-[#141A24] group-hover:text-[#4E1D2B] transition-colors break-words">
                                   {displayTitle.title}
                                 </h2>
                                 {displayTitle.subtitle && (
-                                  <p className="mt-0.5 font-serif text-xs text-[#7A6B4F] line-clamp-1">
+                                  <p className="mt-0.5 font-serif text-xs text-[#7A6B4F] break-words">
                                     {displayTitle.subtitle}
                                   </p>
                                 )}
                               </a>
 
-                              <p className="mt-1 font-serif text-xs italic text-[#4A5362] truncate">
+                              <p className="mt-1 font-serif text-xs italic text-[#4A5362] break-words">
                                 {publicAuthor}
                               </p>
                             </div>

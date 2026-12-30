@@ -939,7 +939,7 @@ export function BookDetailPage() {
                               }}
                               className="text-[#152238] underline decoration-[#C8A252]/65 underline-offset-4 hover:text-[#4E1D2B] hover:decoration-[#4E1D2B] transition-colors"
                             >
-                              {vol.tomeLabel} — {vol.livre.titre}
+                              {vol.tomeLabel} — {formatCleanBookTitle(vol.livre.titre)}
                             </a>
                           </React.Fragment>
                         ))}

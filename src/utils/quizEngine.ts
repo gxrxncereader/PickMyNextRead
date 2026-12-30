@@ -422,6 +422,79 @@ function scoreBookForQuiz(
   return {score, reasons: finalReasons, explanation};
 }
 
+/**
+ * Strict AND predicate matching the Catalogue's filtering philosophy:
+ * a book counts in "Voir tous les résultats" ONLY if it genuinely matches
+ * every answer selected by the user (mood AND romance AND spicy ceiling
+ * AND format AND zero excluded content warnings).
+ */
+function matchesQuizCriteriaStrict(
+  livre: Livre,
+  answers: QuizAnswers,
+  moodCfg: MoodConfig,
+): boolean {
+  // 1. Excluded content warnings (already filtered in eligible, kept for safety)
+  if (
+    answers.excludedWarnings.length > 0 &&
+    hasExcludedContentWarning(livre, answers.excludedWarnings)
+  ) {
+    return false;
+  }
+
+  // 2. Spicy ceiling
+  const bookSpicy = normalizeSpicyLevel(livre.spicy ?? 0);
+  if (answers.maxSpicy !== null && bookSpicy > answers.maxSpicy) {
+    return false;
+  }
+
+  // 3. Format (one-shot vs saga)
+  const oneShot = isOneShotBook(livre);
+  if (answers.format === 'oneshot' && !oneShot) return false;
+  if (answers.format === 'saga' && oneShot) return false;
+
+  // 4. Mood (strict alignment with catalogue genre/ambiance tags)
+  const bookGenreNorms = new Set(getBookGenres(livre).map(normalizeText));
+  const bookAmbianceNorms = new Set((livre.ambiances ?? []).map(normalizeText));
+
+  if (answers.mood === 'cosy') {
+    const isCozy =
+      bookGenreNorms.has('cozy fantasy') || bookAmbianceNorms.has('cozy');
+    if (!isCozy) return false;
+  } else if (answers.mood === 'romantique') {
+    if (bookGenreNorms.has('dark fantasy') || bookAmbianceNorms.has('gothique')) {
+      return false;
+    }
+    const matchesMood =
+      moodCfg.genres.some((g) => bookGenreNorms.has(normalizeText(g))) ||
+      moodCfg.primaryAmbiances.some((a) => bookAmbianceNorms.has(normalizeText(a)));
+    if (!matchesMood) return false;
+  } else {
+    const matchesMood =
+      moodCfg.genres.some((g) => bookGenreNorms.has(normalizeText(g))) ||
+      moodCfg.primaryAmbiances.some((a) => bookAmbianceNorms.has(normalizeText(a)));
+    if (!matchesMood) return false;
+  }
+
+  // 5. Romance preference
+  const isPrimaryRomantasy = normalizeText(livre.genrePrincipal) === 'romantasy';
+  const hasRomantasyTag = bookGenreNorms.has('romantasy');
+  const hasRomanceTrope = (livre.tropes ?? []).some((t) =>
+    ROMANCE_FOCUSED_TROPES.has(normalizeText(t)),
+  );
+
+  if (answers.romance === 'centrale') {
+    if (!hasRomantasyTag && !hasRomanceTrope) return false;
+  } else if (answers.romance === 'presente') {
+    if (isPrimaryRomantasy && bookSpicy >= 3) return false;
+    if (!hasRomantasyTag && !hasRomanceTrope && bookSpicy === 0) return false;
+  } else {
+    // 'peu'
+    if (hasRomantasyTag || bookSpicy > 0) return false;
+  }
+
+  return true;
+}
+
 export interface QuizEvaluationResult {
   recommendations: QuizRecommendation[];
   allMatches: QuizRecommendation[];
@@ -434,7 +507,8 @@ export interface QuizEvaluationResult {
  *  1. Zero books containing any excluded content warning.
  *  2. Zero books with spicy > answers.maxSpicy (when maxSpicy !== null).
  *  3. Deduplicated strictly by book ID (totalMatching is ALWAYS <= livres.length).
- * Returns top `limit` (default 6) diverse books plus the full ranked matching set.
+ * `allMatches` & `totalMatching` strictly apply AND logic across every answer.
+ * `recommendations` (Top 6) are ranked by relevance score.
  */
 export function evaluateQuizBooks(
   livres: Livre[],
@@ -474,7 +548,7 @@ export function evaluateQuizBooks(
     return {recommendations: [], allMatches: [], totalMatching: 0};
   }
 
-  // Stage 2: Score every eligible book
+  // Stage 2: Score every eligible book for relevance ranking
   const scored: QuizRecommendation[] = eligible.map((livre) => {
     const result = scoreBookForQuiz(livre, answers, moodCfg);
     return {
@@ -492,70 +566,60 @@ export function evaluateQuizBooks(
       a.livre.titre.localeCompare(b.livre.titre, 'fr', {sensitivity: 'base'}),
   );
 
-  // Stage 2b: Real matching books for the user's answers (strict format + positive quiz match)
-  const strictMatches = scored.filter(({livre, score}) => {
-    if (answers.format === 'oneshot' && !isOneShotBook(livre)) return false;
-    if (answers.format === 'saga' && isOneShotBook(livre)) return false;
-    return score > 0;
-  });
+  // Stage 2b: Strict AND matching books (exact count for "Voir tous les résultats")
+  const allMatches = scored.filter(({livre}) =>
+    matchesQuizCriteriaStrict(livre, answers, moodCfg),
+  );
 
-  const formatOnlyMatches = scored.filter(({livre}) => {
-    if (answers.format === 'oneshot' && !isOneShotBook(livre)) return false;
-    if (answers.format === 'saga' && isOneShotBook(livre)) return false;
-    return true;
-  });
-
-  const allMatches =
-    strictMatches.length > 0
-      ? strictMatches
-      : formatOnlyMatches.length > 0
-        ? formatOnlyMatches
-        : scored;
-
-  // Stage 3: Pick top `limit` with author & series diversity from the best matches
-  const poolForTopPicks = allMatches.length >= limit ? allMatches : scored;
+  // Stage 3: Pick top `limit` (ranked by relevance, preferring strict matches first)
+  const poolForTopPicks = allMatches.length > 0 ? allMatches : scored;
   const picked: QuizRecommendation[] = [];
   const usedIds = new Set<string>();
   const usedSeries = new Set<string>();
   const usedAuthors = new Set<string>();
 
-  // Pass 1: unique author AND unique series
-  for (const item of poolForTopPicks) {
-    if (picked.length >= limit) break;
-    const serieKey = normalizeText(getBookExplicitSerie(item.livre) ?? '');
-    const authorKey = normalizeText(formatPublicAuthor(item.livre.auteur));
-
-    if (serieKey && usedSeries.has(serieKey)) continue;
-    if (authorKey && usedAuthors.has(authorKey)) continue;
-
-    picked.push(item);
-    usedIds.add(item.livre.id);
-    if (serieKey) usedSeries.add(serieKey);
-    if (authorKey) usedAuthors.add(authorKey);
-  }
-
-  // Pass 2: unique series (if fewer than `limit` unique authors exist)
-  if (picked.length < limit) {
-    for (const item of poolForTopPicks) {
+  const pickFromPool = (pool: QuizRecommendation[]) => {
+    // Pass 1: unique author AND unique series
+    for (const item of pool) {
       if (picked.length >= limit) break;
       if (usedIds.has(item.livre.id)) continue;
       const serieKey = normalizeText(getBookExplicitSerie(item.livre) ?? '');
+      const authorKey = normalizeText(formatPublicAuthor(item.livre.auteur));
+
       if (serieKey && usedSeries.has(serieKey)) continue;
+      if (authorKey && usedAuthors.has(authorKey)) continue;
+
       picked.push(item);
       usedIds.add(item.livre.id);
       if (serieKey) usedSeries.add(serieKey);
+      if (authorKey) usedAuthors.add(authorKey);
     }
-  }
 
-  // Pass 3: fill remaining slots with best remaining eligible books
-  if (picked.length < limit) {
-    for (const item of poolForTopPicks) {
-      if (picked.length >= limit) break;
-      if (usedIds.has(item.livre.id)) continue;
-      picked.push(item);
-      usedIds.add(item.livre.id);
+    // Pass 2: unique series (if fewer than `limit` unique authors exist)
+    if (picked.length < limit) {
+      for (const item of pool) {
+        if (picked.length >= limit) break;
+        if (usedIds.has(item.livre.id)) continue;
+        const serieKey = normalizeText(getBookExplicitSerie(item.livre) ?? '');
+        if (serieKey && usedSeries.has(serieKey)) continue;
+        picked.push(item);
+        usedIds.add(item.livre.id);
+        if (serieKey) usedSeries.add(serieKey);
+      }
     }
-  }
+
+    // Pass 3: fill remaining slots with best remaining books from pool
+    if (picked.length < limit) {
+      for (const item of pool) {
+        if (picked.length >= limit) break;
+        if (usedIds.has(item.livre.id)) continue;
+        picked.push(item);
+        usedIds.add(item.livre.id);
+      }
+    }
+  };
+
+  pickFromPool(poolForTopPicks);
 
   return {
     recommendations: picked,

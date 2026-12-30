@@ -833,21 +833,28 @@ export function buildCatalogPublishers(
     }
     usedIds.add(house.id);
 
-    const labelEntries: CatalogPublisherLabelEntry[] = house.labels.map((label) => {
-      const labelTerms = getLabelMatchTerms(label.nom);
-      let labelCount = 0;
-      for (const book of matchedBooks) {
-        if (matchesAnyPublisherTerm(book.editeur, labelTerms)) {
-          labelCount += 1;
+    const labelEntries: CatalogPublisherLabelEntry[] = house.labels
+      .map((label) => {
+        const labelTerms = getLabelMatchTerms(label.nom);
+        let labelCount = 0;
+        for (const book of matchedBooks) {
+          if (matchesAnyPublisherTerm(book.editeur, labelTerms)) {
+            labelCount += 1;
+          }
         }
-      }
-      return {
-        nom: label.nom,
-        description: label.description,
-        count: labelCount,
-        matchTerms: labelTerms,
-      };
-    });
+        return {
+          nom: label.nom,
+          description: label.description,
+          count: labelCount,
+          matchTerms: labelTerms,
+        };
+      })
+      .filter((label) => label.count > 0)
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          a.nom.localeCompare(b.nom, 'fr', {sensitivity: 'base'}),
+      );
 
     entries.push({
       publisher: house,

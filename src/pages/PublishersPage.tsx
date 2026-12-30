@@ -33,6 +33,23 @@ function formatGenreSummary(genres: string[]): string {
   return `Maison d’édition présente au catalogue, notamment en ${head} et ${tail}.`;
 }
 
+function formatPublisherTotalSummary(
+  total: number,
+  labels: CatalogPublisherLabelEntry[],
+): string {
+  const base = `${total} ${total > 1 ? 'livres' : 'livre'}`;
+  if (labels.length === 0) return base;
+  if (labels.length === 1) {
+    return `${base} dont ${labels[0].nom} ${labels[0].count}`;
+  }
+  const head = labels
+    .slice(0, -1)
+    .map((label) => `${label.nom} ${label.count}`)
+    .join(', ');
+  const tail = labels[labels.length - 1];
+  return `${base} dont ${head} et ${tail.nom} ${tail.count}`;
+}
+
 function estimateCardWeight(entry: CatalogPublisherEntry): number {
   const descLen = (entry.publisher.description || '').length || 80;
   const labelsWeight = entry.labelEntries.reduce(
@@ -327,15 +344,13 @@ export function PublishersPage() {
 
         {/* Card Footer: Snug Directly Below Content (No Forced Whitespace) */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD6C3]/90 pt-4">
-          <div className="inline-flex items-center gap-2 font-serif text-xs text-[#4A5362]">
+          <div className="inline-flex items-start gap-2 font-serif text-xs text-[#4A5362] leading-snug">
             <BookOpen
-              className="h-3.5 w-3.5 text-[#735217]"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#735217]"
               aria-hidden="true"
             />
             <span className="tabular-nums">
-              {count}{' '}
-              {count > 1 ? 'ouvrages disponibles' : 'ouvrage disponible'}
-              {hasLabels ? ' (labels compris)' : ''}
+              {formatPublisherTotalSummary(count, labelEntries)}
             </span>
           </div>
 

@@ -6,10 +6,18 @@ import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransi
 import {useLibrary} from '../context/LibraryContext';
 import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
-import {formatFrenchDate, getBookGenres, normalizeText} from '../utils/libraryEngine';
+import {
+  formatFrenchDate,
+  formatPublicAuthor,
+  getBookExplicitSerie,
+  getBookGenres,
+  getBookTomeNumber,
+  normalizeText,
+} from '../utils/libraryEngine';
 
 const RECENT_DAYS_WINDOW = 60;
-const NEW_ARRIVALS_BATCH_SIZE = 60;
+const MAX_RECENT_BOOKS = 120;
+const NEW_ARRIVALS_BATCH_SIZE = 48;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function formatLocalDateIso(date: Date): string {
@@ -37,6 +45,14 @@ function subtractDaysIso(isoDate: string, days: number): string {
   return formatLocalDateIso(dt);
 }
 
+function getNormalizedAuthorKey(auteur: string): string {
+  return normalizeText(
+    formatPublicAuthor(auteur)
+      .replace(/\b([A-Za-zÀ-ÖØ-öø-ÿ])\.(?=[A-Za-zÀ-ÖØ-öø-ÿ])/g, '$1. ')
+      .replace(/\s+/g, ' '),
+  );
+}
+
 export function NewArrivalsPage() {
   const {data, taxonomy} = useLibrary();
   const {navigate, hrefFor} = useRouter();
@@ -45,16 +61,22 @@ export function NewArrivalsPage() {
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   useSEO({
-    title: 'Derniers ajouts Fantasy & Romantasy | Pick My Next Read',
+    title: 'Derniers ajouts au catalogue | Pick My Next Read',
     description:
-      'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés au cours des 60 derniers jours sur Pick My Next Read.',
+      'Découvrez les derniers romans Fantasy, Romantasy, Dark Fantasy, Cozy Fantasy et Young Adult ajoutés au catalogue Pick My Next Read, du plus récent au plus ancien.',
     path: 'nouveautes',
   });
 
   const {recentBooks, oldestDateIso, newestDateIso} = useMemo(() => {
     const todayIso = formatLocalDateIso(new Date());
     let latestCatalogDateIso = '';
-    const datedEntries: {livre: (typeof data.livres)[number]; added: string; index: number}[] = [];
+    const datedEntries: {
+      livre: (typeof data.livres)[number];
+      added: string;
+      index: number;
+      sagaKey: string;
+      tomeNum: number;
+    }[] = [];
 
     for (let index = 0; index < data.livres.length; index += 1) {
       const livre = data.livres[index];
@@ -63,29 +85,58 @@ export function NewArrivalsPage() {
       if (!latestCatalogDateIso || added > latestCatalogDateIso) {
         latestCatalogDateIso = added;
       }
-      datedEntries.push({livre, added, index});
+      const explicitSerie = getBookExplicitSerie(livre);
+      const sagaKey = explicitSerie
+        ? `${added}::${getNormalizedAuthorKey(livre.auteur)}::${normalizeText(explicitSerie)}`
+        : `${added}::oneshot::${index}`;
+      const rawTome = getBookTomeNumber(livre);
+      const tomeNum =
+        rawTome !== undefined && Number.isFinite(Number(rawTome))
+          ? Number(rawTome)
+          : Number.POSITIVE_INFINITY;
+      datedEntries.push({livre, added, index, sagaKey, tomeNum});
     }
 
-    // Anchor the 60-day window to today (or to the latest dated catalog entry if the visitor clock is behind)
     const referenceIso =
       latestCatalogDateIso && todayIso < latestCatalogDateIso
         ? latestCatalogDateIso
         : todayIso;
     const cutoffIso = subtractDaysIso(referenceIso, RECENT_DAYS_WINDOW);
 
-    const filtered = datedEntries
-      .filter(({added}) => added >= cutoffIso && added <= referenceIso)
-      .sort(
-        (a, b) =>
-          b.added.localeCompare(a.added) ||
-          b.index - a.index,
-      );
+    const withinWindow = datedEntries.filter(
+      ({added}) => added >= cutoffIso && added <= referenceIso,
+    );
 
-    const newest = filtered.length > 0 ? filtered[0].added : null;
-    const oldest = filtered.length > 0 ? filtered[filtered.length - 1].added : null;
+    // Group same-date saga volumes by the most recent addition index of their saga
+    // so newest sagas appear first while volumes inside each saga stay in ascending tome order
+    const sagaLatestIndex = new Map<string, number>();
+    for (const entry of withinWindow) {
+      const prev = sagaLatestIndex.get(entry.sagaKey) ?? -1;
+      if (entry.index > prev) {
+        sagaLatestIndex.set(entry.sagaKey, entry.index);
+      }
+    }
+
+    const sorted = [...withinWindow].sort((a, b) => {
+      const dateCmp = b.added.localeCompare(a.added);
+      if (dateCmp !== 0) return dateCmp;
+
+      const groupDiff =
+        (sagaLatestIndex.get(b.sagaKey) ?? b.index) -
+        (sagaLatestIndex.get(a.sagaKey) ?? a.index);
+      if (groupDiff !== 0) return groupDiff;
+
+      if (a.tomeNum !== b.tomeNum) return a.tomeNum - b.tomeNum;
+
+      return a.livre.titre.localeCompare(b.livre.titre, 'fr', {sensitivity: 'base'});
+    });
+
+    const capped = sorted.slice(0, MAX_RECENT_BOOKS);
+    const newest = capped.length > 0 ? capped[0].added : null;
+    const oldest = capped.length > 0 ? capped[capped.length - 1].added : null;
 
     return {
-      recentBooks: filtered.map((entry) => entry.livre),
+      recentBooks: capped.map((entry) => entry.livre),
       oldestDateIso: oldest,
       newestDateIso: newest,
     };
@@ -134,7 +185,7 @@ export function NewArrivalsPage() {
           );
         }
       },
-      {rootMargin: '420px 0px'},
+      {rootMargin: '500px 0px'},
     );
 
     observer.observe(target);
@@ -146,16 +197,19 @@ export function NewArrivalsPage() {
       {/* Elegant Editorial Midnight Header Band with Sculpted Golden Arch */}
       <section className="midnight-header-surface relative overflow-hidden pt-12 sm:pt-16 text-[#F8F5EE]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 text-center">
-          <p className="font-serif text-xs italic tracking-[0.16em] text-[#DFC07A]">
-            Ajouts des {RECENT_DAYS_WINDOW} derniers jours
+          <p className="font-serif text-xs italic tracking-[0.16em] text-[#DFC07A] tabular-nums">
+            {recentBooks.length > 0
+              ? `${recentBooks.length.toLocaleString('fr-FR')} derniers romans ajoutés`
+              : `Ajouts des ${RECENT_DAYS_WINDOW} derniers jours`}
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#F8F5EE]">
-            Nouveautés{' '}
-            <span className="italic font-normal text-[#DFC07A]">de la bibliothèque</span>
+            Derniers ajouts{' '}
+            <span className="italic font-normal text-[#DFC07A]">au catalogue</span>
           </h1>
           <p className="mx-auto mt-3 max-w-2xl font-serif text-sm sm:text-base text-[#EAE3D2]/85">
-            Les romans ajoutés aux rayonnages au cours des {RECENT_DAYS_WINDOW} derniers
-            jours, présentés du plus récent au plus ancien.
+            Les {recentBooks.length.toLocaleString('fr-FR')} derniers romans ajoutés aux
+            rayonnages (dans la limite des {RECENT_DAYS_WINDOW} derniers jours), classés
+            du plus récent au plus ancien.
           </p>
 
           <div className="mt-5">
@@ -174,12 +228,12 @@ export function NewArrivalsPage() {
 
           <DragonCrestDivider tone="gold" className="mt-7" />
 
-          {/* Functional Genre Filter Bar (60-day window counts only) */}
+          {/* Functional Genre Filter Bar */}
           {recentBooks.length > 0 && (
             <div
               className="mt-8 flex flex-wrap items-center justify-center gap-2"
               role="group"
-              aria-label="Filtrer les nouveautés par genre"
+              aria-label="Filtrer les derniers ajouts par genre"
             >
               <button
                 type="button"
@@ -219,7 +273,7 @@ export function NewArrivalsPage() {
         <MidnightArchTransition bottomFill="#F8F5EE" />
       </section>
 
-      {/* Continuous Harmonious Grid (Last 60 Days, Newest to Oldest) */}
+      {/* Continuous Harmonious Grid (Newest to Oldest, Saga Volumes Ascending on Same Date) */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {latestBooks.length === 0 ? (
           <div className="folio-frame-light bg-[#FAF7F0] px-6 py-14 text-center max-w-xl mx-auto">
@@ -240,7 +294,7 @@ export function NewArrivalsPage() {
                   onClick={() => setSelectedGenre('')}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#C8A252]/70 bg-[#FCFBF7] px-5 py-2 font-serif text-sm text-[#141A24] hover:border-[#4E1D2B] hover:text-[#4E1D2B] transition-colors cursor-pointer"
                 >
-                  Afficher toutes les nouveautés
+                  Afficher tous les derniers ajouts
                 </button>
               )}
               <a
@@ -264,22 +318,20 @@ export function NewArrivalsPage() {
                   <>
                     <span className="italic text-[#4E1D2B]">Sélection :</span>{' '}
                     <span className="font-semibold text-[#141A24]">{selectedGenre}</span>{' '}
-                    · {latestBooks.length}{' '}
-                    {latestBooks.length > 1 ? 'nouveautés' : 'nouveauté'} sur les{' '}
-                    {RECENT_DAYS_WINDOW} derniers jours
+                    · {latestBooks.length.toLocaleString('fr-FR')}{' '}
+                    {latestBooks.length > 1 ? 'derniers ajouts' : 'dernier ajout'}
                   </>
                 ) : (
                   <>
                     <span className="font-semibold text-[#141A24]">
                       {latestBooks.length.toLocaleString('fr-FR')}
                     </span>{' '}
-                    {latestBooks.length > 1 ? 'ouvrages ajoutés' : 'ouvrage ajouté'} au
-                    cours des {RECENT_DAYS_WINDOW} derniers jours
+                    {latestBooks.length > 1 ? 'derniers ajouts au catalogue' : 'dernier ajout au catalogue'}
                     {oldestDateIso && newestDateIso && (
                       <span className="text-[#7A6B4F]">
                         {' '}
                         ({oldestDateIso === newestDateIso
-                          ? `le ${formatFrenchDate(newestDateIso)}`
+                          ? `ajoutés le ${formatFrenchDate(newestDateIso)}`
                           : `du ${formatFrenchDate(oldestDateIso)} au ${formatFrenchDate(newestDateIso)}`}
                         )
                       </span>
@@ -310,7 +362,7 @@ export function NewArrivalsPage() {
             {hasMoreBooks && (
               <div ref={loadMoreRef} className="mt-10 flex flex-col items-center gap-3 text-center">
                 <p className="font-serif text-xs text-[#4A5362] tabular-nums">
-                  {visibleBooks.length} sur {latestBooks.length} nouveautés affichées
+                  {visibleBooks.length} sur {latestBooks.length} derniers ajouts affichés
                 </p>
                 <button
                   type="button"
@@ -321,7 +373,7 @@ export function NewArrivalsPage() {
                   }
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#C8A252]/75 bg-[#FCFBF7] px-6 py-2 font-serif text-sm text-[#141A24] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer"
                 >
-                  Charger plus de nouveautés
+                  Charger plus de romans
                 </button>
               </div>
             )}

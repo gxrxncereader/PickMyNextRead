@@ -487,6 +487,70 @@ function countMatchingBooks(livres: Livre[], filters: CatalogueFilters): number 
   return count;
 }
 
+function getSearchRelevanceScore(livre: Livre, normalizedQuery: string): number {
+  if (!normalizedQuery) return 0;
+
+  const normTitle = normalizeText(livre.titre || '');
+  const normCleanTitle = normalizeText(formatCleanBookTitle(livre.titre || ''));
+  const normSerie = normalizeText(getBookExplicitSerie(livre) ?? '');
+  const normAuthor = normalizeText(formatPublicAuthor(livre.auteur || ''));
+  const normEditeur = normalizeText(livre.editeur || '');
+  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+
+  // 1. Exact title match (highest priority)
+  if (normTitle === normalizedQuery || normCleanTitle === normalizedQuery) {
+    return 1000;
+  }
+
+  // 2. Title starts with the exact phrase (e.g. "Le Sang et la Cendre, tome 5.5")
+  if (
+    normTitle.startsWith(normalizedQuery) ||
+    normCleanTitle.startsWith(normalizedQuery)
+  ) {
+    return 850;
+  }
+
+  // 3. Title contains the exact phrase (e.g. "Née du sang et de la cendre")
+  if (normTitle.includes(normalizedQuery)) {
+    return 720;
+  }
+
+  // 4. Exact series match (e.g. other volumes of "Le Sang et la Cendre")
+  if (normSerie && normSerie === normalizedQuery) {
+    return 650;
+  }
+
+  // 5. Series contains the exact phrase
+  if (normSerie && normSerie.includes(normalizedQuery)) {
+    return 560;
+  }
+
+  // 6. Author or publisher exact / phrase match
+  if (normAuthor === normalizedQuery || normEditeur === normalizedQuery) {
+    return 500;
+  }
+  if (normAuthor.includes(normalizedQuery) || normEditeur.includes(normalizedQuery)) {
+    return 420;
+  }
+
+  // 7. All query tokens present in the title (different word order)
+  if (tokens.length > 0 && tokens.every((token) => normTitle.includes(token))) {
+    return 300;
+  }
+
+  // 8. All query tokens present in series or author
+  if (
+    tokens.length > 0 &&
+    (tokens.every((token) => normSerie.includes(token)) ||
+      tokens.every((token) => normAuthor.includes(token)))
+  ) {
+    return 200;
+  }
+
+  // 9. Split-word matches across synopsis / tags / other fields
+  return 0;
+}
+
 /**
  * Strict cumulative AND filtering everywhere (within and across sections):
  * every added filter reduces or maintains the result set, except excluded
@@ -494,6 +558,7 @@ function countMatchingBooks(livres: Livre[], filters: CatalogueFilters): number 
  */
 export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[] {
   const filtered = livres.filter((livre) => matchesCatalogueFilters(livre, filters));
+  const normalizedQuery = normalizeText(filters.recherche || '');
 
   const sorted = [...filtered];
   sorted.sort((a, b) => {
@@ -525,6 +590,14 @@ export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[]
         normalizeSpicyLevel(b.spicy ?? 0) - normalizeSpicyLevel(a.spicy ?? 0);
       return spicyDiff !== 0 ? spicyDiff : compareBooksByAuthorSagaTome(a, b);
     }
+
+    if (normalizedQuery) {
+      const relDiff =
+        getSearchRelevanceScore(b, normalizedQuery) -
+        getSearchRelevanceScore(a, normalizedQuery);
+      if (relDiff !== 0) return relDiff;
+    }
+
     return compareBooksByAuthorSagaTome(a, b);
   });
   return sorted;

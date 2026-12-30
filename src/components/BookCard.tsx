@@ -187,10 +187,10 @@ export function BookCard({
             compact ? 'mt-2.5' : 'mt-4'
           }`}
         >
-          <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-start justify-between gap-1.5">
             <p
-              className={`font-serif text-[#4E1D2B] truncate ${
-                compact ? 'text-[11px] leading-tight' : 'text-xs'
+              className={`font-serif text-[#4E1D2B] leading-snug break-words ${
+                compact ? 'text-[11px]' : 'text-xs'
               }`}
             >
               <span className="font-medium">{livre.genrePrincipal}</span>
@@ -204,12 +204,12 @@ export function BookCard({
               )}
             </p>
             {spicyLevel > 0 && (
-              <SpicyIndicator level={spicyLevel} size="xs" className="shrink-0" />
+              <SpicyIndicator level={spicyLevel} size="xs" className="mt-0.5 shrink-0" />
             )}
           </div>
 
           <h3
-            className={`font-display font-semibold leading-[1.28] text-[#141A24] group-hover:text-[#4E1D2B] transition-colors line-clamp-2 ${
+            className={`font-display font-semibold leading-[1.28] text-[#141A24] group-hover:text-[#4E1D2B] transition-colors break-words ${
               compact ? 'mt-1 text-[14.5px] sm:text-[15px]' : 'mt-1.5 text-lg sm:text-[19px]'
             }`}
           >
@@ -218,7 +218,7 @@ export function BookCard({
 
           {displayTitle.subtitle && (
             <p
-              className={`font-serif font-medium text-[#7A6B4F] ${
+              className={`font-serif font-medium text-[#7A6B4F] break-words ${
                 compact ? 'mt-0.5 text-[11px] leading-tight' : 'mt-0.5 text-xs'
               }`}
             >
@@ -227,7 +227,7 @@ export function BookCard({
           )}
 
           <p
-            className={`font-serif italic text-[#4A5362] line-clamp-1 ${
+            className={`font-serif italic text-[#4A5362] break-words ${
               compact ? 'mt-0.5 text-xs' : 'mt-1 text-sm'
             }`}
           >
@@ -236,7 +236,7 @@ export function BookCard({
 
           {subtitleNote ? (
             <p
-              className={`border-t border-[#DFD6C3] font-serif text-[#4E1D2B]/90 line-clamp-3 ${
+              className={`border-t border-[#DFD6C3] font-serif text-[#4E1D2B]/90 ${
                 compact ? 'mt-2 pt-1.5 text-[11px] leading-snug' : 'mt-2.5 pt-2 text-xs'
               }`}
             >
@@ -256,7 +256,7 @@ export function BookCard({
                         ·
                       </span>
                     )}
-                    <span className="truncate max-w-full">{tag}</span>
+                    <span className="break-words">{tag}</span>
                   </React.Fragment>
                 ))}
               </div>
