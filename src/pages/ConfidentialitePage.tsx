@@ -6,30 +6,91 @@ import {
 import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransition';
 import {useSEO} from '../hooks/useSEO';
 
-const SECTIONS = [
+const LINK_CLASS =
+  'text-[#4E1D2B] underline decoration-[#C8A252] underline-offset-4 hover:text-[#152238] transition-colors';
+
+const EMAIL = 'garance.sanchezd@gmail.com';
+
+interface PrivacySection {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  body: React.ReactNode;
+}
+
+const SECTIONS: PrivacySection[] = [
   {
     eyebrow: 'Section I · Collecte des données',
     title: 'Données personnelles',
     accent: 'text-[#4E1D2B]',
-    body: '[TEXTE À REMPLACER] Informations sur les données éventuellement collectées ou l’absence de collecte lors de la navigation sur Pick My Next Read.',
+    body: (
+      <>
+        Le site ne demande aucune inscription, ne crée aucun compte et ne collecte
+        aucune donnée personnelle lors de la navigation : pas de nom, pas d&apos;adresse
+        e-mail, pas de profil. Si vous écrivez à l&apos;éditrice par e-mail ou via
+        Instagram, les informations que vous transmettez volontairement sont utilisées
+        uniquement pour répondre à votre message.
+      </>
+    ),
   },
   {
     eyebrow: 'Section II · Cookies & stockage local',
     title: 'Cookies et préférences navigateur',
     accent: 'text-[#1B3B2B]',
-    body: '[TEXTE À REMPLACER] Politique relative aux cookies, traceurs et stockage local du navigateur.',
+    body: (
+      <>
+        Le site n&apos;utilise aucun cookie publicitaire ni traceur de mesure
+        d&apos;audience. La fonction « Ma liste » (favoris) utilise le stockage local de
+        votre navigateur (localStorage) : vos livres favoris restent sur votre appareil,
+        ne sont jamais transmis à l&apos;éditrice ni à des tiers, et peuvent être
+        effacés à tout moment en vidant les données du site dans les réglages de votre
+        navigateur. Si des services publicitaires ou de mesure devaient être ajoutés à
+        l&apos;avenir, cette page serait mise à jour et votre consentement demandé
+        lorsque la loi l&apos;exige.
+      </>
+    ),
   },
   {
     eyebrow: 'Section III · Services tiers',
     title: 'Liens et ressources externes',
     accent: 'text-[#4E1D2B]',
-    body: '[TEXTE À REMPLACER] Informations concernant les éventuels services tiers ou liens externes présents sur le site.',
+    body: (
+      <>
+        Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis) : comme tout
+        hébergeur, GitHub enregistre des journaux techniques, dont l&apos;adresse IP des
+        visiteurs, à des fins de sécurité et de fonctionnement du service, selon sa
+        propre politique de confidentialité. Les liens externes (Instagram, librairies,
+        éditeurs) mènent à des sites tiers soumis à leurs propres politiques de
+        confidentialité.
+      </>
+    ),
   },
   {
-    eyebrow: 'Section IV · Vos droits',
+    eyebrow: 'Section IV · Vos droits (RGPD)',
     title: 'Exercice de vos droits (RGPD)',
     accent: 'text-[#1B3B2B]',
-    body: '[TEXTE À REMPLACER] Modalités d’accès, de rectification ou de suppression de vos données personnelles.',
+    body: (
+      <>
+        Conformément au Règlement général sur la protection des données, vous disposez
+        d&apos;un droit d&apos;accès, de rectification, d&apos;effacement et
+        d&apos;opposition concernant vos données personnelles. Le site ne collectant pas
+        de données personnelles, ces droits concernent principalement les messages que
+        vous auriez envoyés à l&apos;éditrice : pour les exercer, écrivez à{' '}
+        <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
+          {EMAIL}
+        </a>
+        . Vous pouvez également introduire une réclamation auprès de la CNIL (
+        <a
+          href="https://www.cnil.fr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={LINK_CLASS}
+        >
+          cnil.fr
+        </a>
+        ).
+      </>
+    ),
   },
 ];
 
@@ -54,7 +115,8 @@ export function ConfidentialitePage() {
             <span className="italic font-normal text-[#DFC07A]">confidentialité</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl font-serif text-base text-[#EAE3D2]/85">
-            [TEXTE À REMPLACER] Présentation synthétique de la politique de confidentialité.
+            Pick My Next Read est conçu pour fonctionner sans compte utilisateur et sans
+            collecte de données personnelles.
           </p>
           <CrownFolioDivider tone="gold" className="mt-7" />
         </div>

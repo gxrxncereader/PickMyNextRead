@@ -6,24 +6,79 @@ import {
 import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransition';
 import {useSEO} from '../hooks/useSEO';
 
-const SECTIONS = [
+const LINK_CLASS =
+  'text-[#4E1D2B] underline decoration-[#C8A252] underline-offset-4 hover:text-[#152238] transition-colors';
+
+const EMAIL = 'garance.sanchezd@gmail.com';
+const INSTAGRAM_URL = 'https://www.instagram.com/gxrxnce_reader/';
+const INSTAGRAM_HANDLE = '@gxrxnce_reader';
+
+interface ContactSection {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  body: React.ReactNode;
+}
+
+const SECTIONS: ContactSection[] = [
   {
     eyebrow: 'Section I · Écrire à la bibliothèque',
     title: 'Nous contacter',
     accent: 'text-[#4E1D2B]',
-    body: '[TEXTE À REMPLACER] Moyens de contact pour toute question, suggestion de lecture ou signalement sur une fiche du catalogue.',
+    body: (
+      <>
+        Par e-mail :{' '}
+        <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
+          {EMAIL}
+        </a>
+        {'\n'}
+        Sur Instagram :{' '}
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={LINK_CLASS}
+        >
+          {INSTAGRAM_HANDLE}
+        </a>{' '}
+        (messages privés ouverts aux lectrices et lecteurs).
+        {'\n'}
+        Pour signaler une erreur sur une fiche (trope, avertissement de contenu,
+        couverture, tome), précisez le titre du livre et la correction suggérée : chaque
+        retour aide à améliorer le catalogue.
+      </>
+    ),
   },
   {
-    eyebrow: 'Section II · Maisons d’édition & auteurs',
+    eyebrow: "Section II · Maisons d'édition & auteurs",
     title: 'Échanges éditoriaux et presse',
     accent: 'text-[#1B3B2B]',
-    body: '[TEXTE À REMPLACER] Informations de contact dédiées aux maisons d’édition, auteurs, autrices et demandes de partenariats.',
+    body: (
+      <>
+        Maisons d&apos;édition, auteurs, autrices et attachés de presse : pour un
+        service de presse, une nouveauté à référencer dans le catalogue, une correction
+        de fiche ou une proposition de partenariat, écrivez à{' '}
+        <a href={`mailto:${EMAIL}`} className={LINK_CLASS}>
+          {EMAIL}
+        </a>{' '}
+        en précisant la maison, le titre et la date de parution. Le référencement dans
+        le catalogue reste éditorial et gratuit ; aucun classement n&apos;est vendu.
+      </>
+    ),
   },
   {
     eyebrow: 'Section III · Délai de réponse',
     title: 'Suivi des messages',
     accent: 'text-[#4E1D2B]',
-    body: '[TEXTE À REMPLACER] Précisions sur les modalités et délais de réponse.',
+    body: (
+      <>
+        Pick My Next Read est un projet personnel tenu en parallèle d&apos;autres
+        activités : les réponses peuvent prendre quelques jours, notamment pendant les
+        périodes de voyage. Les demandes des maisons d&apos;édition liées à une parution
+        imminente sont traitées en priorité si la date est précisée dans l&apos;objet du
+        message.
+      </>
+    ),
   },
 ];
 
@@ -47,7 +102,8 @@ export function ContactPage() {
             Prendre <span className="italic font-normal text-[#DFC07A]">contact</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl font-serif text-base text-[#EAE3D2]/85">
-            [TEXTE À REMPLACER] Introduction de la page de contact.
+            Une question, une suggestion de lecture, une erreur repérée sur une fiche,
+            une envie de partenariat ? La bibliothèque vous répond.
           </p>
           <CrownFolioDivider tone="gold" className="mt-7" />
         </div>
