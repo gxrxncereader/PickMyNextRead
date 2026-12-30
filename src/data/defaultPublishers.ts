@@ -69,8 +69,21 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
         description:
           'Label jeunesse et young adult consacré aux romans d’aventure, aux mondes magiques et aux récits initiatiques.',
       },
+      {
+        nom: 'Hauteville',
+        description:
+          'Label du groupe Bragelonne dédié à la fiction contemporaine, aux récits d’imaginaire, au feel-good et à la romance.',
+      },
     ],
-    editeursAssocies: ['Bragelonne', 'Milady', 'Big Bang', 'Castelmore', 'Bragelonne Poche'],
+    editeursAssocies: [
+      'Bragelonne',
+      'Milady',
+      'Big Bang',
+      'Castelmore',
+      'Hauteville',
+      'Éditions Hauteville',
+      'Bragelonne Poche',
+    ],
   },
   {
     id: 'de-saxus',
@@ -85,11 +98,6 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
           'Label de fantasy adulte consacré aux réécritures, aux récits mythologiques ainsi qu’aux contes et légendes revisités.',
       },
       {
-        nom: 'PAL',
-        description:
-          'Label de format poche rééditant les titres phares du catalogue d’imaginaire et de romantasy.',
-      },
-      {
         nom: 'Ellipsis',
         description:
           'Label associé à De Saxus dédié aux récits de fiction contemporaine, young adult et d’imaginaire.',
@@ -100,9 +108,6 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       'Éditions De Saxus',
       'Sabran',
       'Éditions Sabran',
-      'PAL',
-      'Pal',
-      'Éditions Pal',
       'Ellipsis',
       'Éditions Ellipsis',
     ],
@@ -227,19 +232,14 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       'Acteur majeur de la romance et de l’imaginaire contemporain, Hugo Publishing publie à travers ses différents labels des titres de romantasy, de fantasy Young Adult et de littérature contemporaine.',
     labels: [
       {
-        nom: 'Hugo Roman',
+        nom: 'Hugo Romantasy',
         description:
-          'Catalogue accueillant de la littérature contemporaine, de la romance et des récits teintés de fantastique.',
+          'Label adulte et New Adult consacré à la romantasy et aux univers de fantasy où la romance occupe une place centrale.',
       },
       {
         nom: 'Stardust',
         description:
           'Label Young Adult de Hugo Publishing consacré à la fantasy et au fantastique.',
-      },
-      {
-        nom: 'Hugo Romantasy',
-        description:
-          'Label adulte et New Adult consacré à la romantasy et aux univers de fantasy où la romance occupe une place centrale.',
       },
     ],
     editeursAssocies: [
@@ -331,7 +331,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       {
         nom: 'Ito',
         description:
-          'Label de BMR consacré à la romance et aux récits contemporains ou d’imaginaire.',
+          'Label poche de BMR, qui réédite en format poche des romances et des récits d’imaginaire.',
       },
     ],
     editeursAssocies: [
@@ -538,6 +538,21 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     ],
     editeursAssocies: ['Pocket', 'Pocket Jeunesse', 'PKJ'],
   },
+  {
+    id: 'le-livre-de-poche',
+    nom: 'Le Livre de Poche',
+    categorie: 'generaliste',
+    description:
+      'Maison de poche historique de référence, qui publie en format poche des œuvres de fantasy, de fantastique et de littératures de l’imaginaire, aux côtés de son label jeunesse Le Livre de Poche Jeunesse.',
+    labels: [
+      {
+        nom: 'Le Livre de Poche Jeunesse',
+        description:
+          'Collection jeunesse et young adult du Livre de Poche consacrée aux sagas de fantasy, aux récits d’aventure et aux romans d’imaginaire.',
+      },
+    ],
+    editeursAssocies: ['Le Livre de Poche', 'Le Livre de Poche Jeunesse'],
+  },
 ];
 
 function normalizePublisherString(raw: string): string {
@@ -664,6 +679,7 @@ const CANONICAL_HOUSE_BY_ID = new Map<string, MaisonEdition>(
 );
 
 const CANONICAL_OVERRIDES: {id: string; matchNorms: string[]}[] = [
+  {id: 'bragelonne', matchNorms: ['bragelonne']},
   {id: 'de-saxus', matchNorms: ['de saxus']},
   {id: 'ronciere', matchNorms: ['ronciere']},
   {id: 'bmr', matchNorms: ['bmr', 'yra bmr', 'bmr yra']},
@@ -681,11 +697,14 @@ const CANONICAL_OVERRIDES: {id: string; matchNorms: string[]}[] = [
   {id: 'harpercollins', matchNorms: ['harpercollins']},
   {id: 'albin-michel', matchNorms: ['albin michel']},
   {id: 'pocket', matchNorms: ['pocket']},
+  {id: 'le-livre-de-poche', matchNorms: ['le livre de poche']},
   {id: 'gallimard', matchNorms: ['gallimard', 'gallimard folio fantasy']},
   {id: 'korrigan', matchNorms: ['korrigan']},
 ];
 
 const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
+  'hauteville',
+  'editions hauteville',
   'yra',
   'ito',
   'bmr yra',
@@ -696,11 +715,13 @@ const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
   'albin michel jeunesse',
   'pocket jeunesse',
   'pkj',
+  'le livre de poche jeunesse',
   'ellipsis',
   'la martiniere jeunesse',
   'la martiniere fiction',
   'folio fantasy',
   'gallimard folio fantasy',
+  'hugo roman',
 ]);
 
 /**
@@ -713,6 +734,9 @@ export const HIDDEN_PUBLISHER_PAGE_NORMS = new Set([
   'komogi',
   'happily ever after',
   'elder craft',
+  'luzerne rousse',
+  'pal',
+  'editions pal',
 ]);
 
 /**
@@ -769,14 +793,15 @@ export function normalizePublisherHierarchy(
 }
 
 const LABEL_EXTRA_ALIASES: Record<string, string[]> = {
+  hauteville: ['Hauteville', 'Éditions Hauteville'],
   yra: ['Yra', 'Éditions Yra', 'Yra (BMR)', 'BMR (Yra)'],
   ito: ['Ito', 'Éditions Ito'],
   'hachette heroes': ['Hachette Heroes'],
   sabran: ['Sabran', 'Éditions Sabran'],
-  pal: ['PAL', 'Pal', 'Éditions Pal'],
   ellipsis: ['Ellipsis', 'Éditions Ellipsis'],
   ronciere: ['Roncière', 'Éditions Roncière'],
   stardust: ['Stardust', 'Hugo Stardust'],
+  'hugo romantasy': ['Hugo Romantasy', 'Hugo Roman'],
   infinity: ['Infinity', 'Collection Infinity'],
   'collection r': [
     'Collection R',
@@ -787,6 +812,7 @@ const LABEL_EXTRA_ALIASES: Record<string, string[]> = {
   '&h': ['=&H'],
   'albin michel jeunesse': ['Albin Michel Jeunesse'],
   'pocket jeunesse': ['Pocket Jeunesse', 'PKJ'],
+  'le livre de poche jeunesse': ['Le Livre de Poche Jeunesse'],
   'la martiniere fiction': ['La Martinière Fiction'],
   'folio fantasy': ['Folio Fantasy', 'Gallimard, Folio Fantasy'],
 };
