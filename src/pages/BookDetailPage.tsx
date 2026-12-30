@@ -40,7 +40,8 @@ import {
 
 export function BookDetailPage() {
   const {data} = useLibrary();
-  const {route, navigate, openBook, openCatalogueWith, hrefFor} = useRouter();
+  const {route, navigate, openBook, openCatalogueWith, returnToCatalogue, hrefFor} =
+    useRouter();
 
   const livre = useMemo(() => {
     if (!route.bookId) return data.livres[0] ?? null;
@@ -253,7 +254,7 @@ export function BookDetailPage() {
             href={hrefFor('catalogue')}
             onClick={(e) => {
               e.preventDefault();
-              navigate('catalogue');
+              returnToCatalogue();
             }}
             className="inline-flex items-center gap-1.5 text-[#DFC07A] hover:text-[#F8F5EE] transition-colors"
           >

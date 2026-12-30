@@ -1,12 +1,15 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useLocation, useNavigationType} from 'react-router-dom';
 import {
   BookMarked,
   Building2,
+  Check,
   ChevronDown,
   ChevronRight,
   Feather,
   RotateCcw,
   Search,
+  Share2,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -16,7 +19,10 @@ import {GrimoireAstrolabeDivider} from '../components/ornaments/EngravedDividers
 import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransition';
 import {getSpicyMeta, SpicyIndicator} from '../components/SpicyIndicator';
 import {useLibrary} from '../context/LibraryContext';
-import {useRouter} from '../context/RouterContext';
+import {
+  serializeCatalogueFiltersToSearch,
+  useRouter,
+} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
 import {SPICY_LEVELS} from '../data/defaultLibrary';
 import {getPublisherMatchTerms} from '../data/defaultPublishers';
@@ -82,7 +88,9 @@ function computeInitialOpenSections(
 
 export function CataloguePage() {
   const {data, taxonomy, maisonsEdition} = useLibrary();
-  const {route} = useRouter();
+  const {route, syncCatalogueUrl, hrefFor} = useRouter();
+  const location = useLocation();
+  const navigationType = useNavigationType();
 
   useSEO({
     title:
@@ -92,26 +100,29 @@ export function CataloguePage() {
     path: 'catalogue',
   });
 
-  const resolvePreset = (preset?: Partial<CatalogueFilters>): CatalogueFilters => {
-    const merged: CatalogueFilters = {
-      ...EMPTY_FILTERS,
-      ...preset,
-    };
-    if (merged.editeurNom && (!merged.editeurs || merged.editeurs.length === 0)) {
-      const matched = maisonsEdition.find(
-        (m) =>
-          normalizeText(m.id) === normalizeText(merged.editeurNom!) ||
-          normalizeText(m.nom) === normalizeText(merged.editeurNom!),
-      );
-      if (matched) {
-        merged.editeurNom = matched.nom;
-        merged.editeurs = getPublisherMatchTerms(matched);
-      } else {
-        merged.editeurs = [merged.editeurNom];
+  const resolvePreset = useCallback(
+    (preset?: Partial<CatalogueFilters>): CatalogueFilters => {
+      const merged: CatalogueFilters = {
+        ...EMPTY_FILTERS,
+        ...preset,
+      };
+      if (merged.editeurNom && (!merged.editeurs || merged.editeurs.length === 0)) {
+        const matched = maisonsEdition.find(
+          (m) =>
+            normalizeText(m.id) === normalizeText(merged.editeurNom!) ||
+            normalizeText(m.nom) === normalizeText(merged.editeurNom!),
+        );
+        if (matched) {
+          merged.editeurNom = matched.nom;
+          merged.editeurs = getPublisherMatchTerms(matched);
+        } else {
+          merged.editeurs = [merged.editeurNom];
+        }
       }
-    }
-    return merged;
-  };
+      return merged;
+    },
+    [maisonsEdition],
+  );
 
   const [filters, setFilters] = useState<CatalogueFilters>(() =>
     resolvePreset(route.cataloguePreset),
@@ -120,16 +131,184 @@ export function CataloguePage() {
   const [filterSearch, setFilterSearch] = useState('');
   const [warningSearch, setWarningSearch] = useState('');
   const [showAllWarnings, setShowAllWarnings] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'error'>('idle');
   const [openSections, setOpenSections] = useState<Record<AccordionSectionKey, boolean>>(
     () => computeInitialOpenSections(route.cataloguePreset),
   );
 
+  const lastSyncedSearchRef = useRef<string>(location.search);
+  const shareTimerRef = useRef<number | null>(null);
+
+  // Sync filter / search / sort changes to the browser URL without reloading or polluting history
   useEffect(() => {
-    if (route.cataloguePreset) {
-      setFilters(resolvePreset(route.cataloguePreset));
-      setOpenSections(computeInitialOpenSections(route.cataloguePreset));
+    const nextSearch = syncCatalogueUrl(filters);
+    lastSyncedSearchRef.current = nextSearch;
+  }, [filters, syncCatalogueUrl]);
+
+  // Apply external URL changes (Back/Forward, nav links, tag links) back into local filter state
+  useEffect(() => {
+    if (location.search === lastSyncedSearchRef.current) return;
+    lastSyncedSearchRef.current = location.search;
+    setFilters(resolvePreset(route.cataloguePreset));
+    setOpenSections(computeInitialOpenSections(route.cataloguePreset));
+  }, [location.search, route.cataloguePreset, resolvePreset]);
+
+  // Resolve publisher aliases if maisonsEdition finishes loading while ?editeur= is active
+  useEffect(() => {
+    if (!filters.editeurNom || maisonsEdition.length === 0) return;
+    const matched = maisonsEdition.find(
+      (m) =>
+        normalizeText(m.id) === normalizeText(filters.editeurNom!) ||
+        normalizeText(m.nom) === normalizeText(filters.editeurNom!),
+    );
+    if (!matched) return;
+    const expectedTerms = getPublisherMatchTerms(matched);
+    const currentTerms = filters.editeurs ?? [];
+    const same =
+      filters.editeurNom === matched.nom &&
+      currentTerms.length === expectedTerms.length &&
+      currentTerms.every((term, idx) => term === expectedTerms[idx]);
+    if (!same) {
+      setFilters((prev) => ({
+        ...prev,
+        editeurNom: matched.nom,
+        editeurs: expectedTerms,
+      }));
     }
-  }, [route.cataloguePreset, maisonsEdition]);
+  }, [maisonsEdition, filters.editeurNom, filters.editeurs]);
+
+  // Persist scroll position per filtered URL and restore it on browser Back (POP)
+  const canonicalSearch = useMemo(
+    () => serializeCatalogueFiltersToSearch(filters),
+    [filters],
+  );
+  const scrollStorageKey = `pmnr_catalogue_scroll:${canonicalSearch}`;
+  const scrollStorageKeyRef = useRef<string>(scrollStorageKey);
+  scrollStorageKeyRef.current = scrollStorageKey;
+
+  const isRestoringScrollRef = useRef<boolean>(navigationType === 'POP');
+  const restoredScrollRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    let rafId: number | null = null;
+    const saveScroll = () => {
+      if (isRestoringScrollRef.current) return;
+      try {
+        window.sessionStorage.setItem(
+          scrollStorageKeyRef.current,
+          String(Math.max(0, Math.round(window.scrollY))),
+        );
+      } catch {
+        // Ignore storage errors in restricted private browsing modes
+      }
+    };
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        saveScroll();
+      });
+    };
+    window.addEventListener('scroll', handleScroll, {passive: true});
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      saveScroll();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (navigationType !== 'POP' || restoredScrollRef.current) {
+      isRestoringScrollRef.current = false;
+      return;
+    }
+    if (data.livres.length === 0) return;
+
+    restoredScrollRef.current = true;
+    let savedY = 0;
+    try {
+      const raw = window.sessionStorage.getItem(scrollStorageKeyRef.current);
+      const parsed = raw !== null ? Number(raw) : NaN;
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        savedY = parsed;
+      }
+    } catch {
+      savedY = 0;
+    }
+
+    if (savedY <= 0) {
+      isRestoringScrollRef.current = false;
+      return;
+    }
+
+    let timerId: number | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo({top: savedY, behavior: 'instant' as ScrollBehavior});
+      timerId = window.setTimeout(() => {
+        if (Math.abs(window.scrollY - savedY) > 24) {
+          window.scrollTo({top: savedY, behavior: 'instant' as ScrollBehavior});
+        }
+        isRestoringScrollRef.current = false;
+      }, 90);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId !== null) window.clearTimeout(timerId);
+      isRestoringScrollRef.current = false;
+    };
+  }, [navigationType, data.livres.length]);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShareSelection = useCallback(async () => {
+    const baseHref = hrefFor('catalogue');
+    const search = serializeCatalogueFiltersToSearch(filters);
+    const shareUrl = `${window.location.origin}${baseHref}${search}`;
+
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, shareUrl.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    setShareFeedback(copied ? 'copied' : 'error');
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareFeedback('idle');
+      shareTimerRef.current = null;
+    }, 2800);
+  }, [filters, hrefFor]);
 
   const toggleSection = (key: AccordionSectionKey) => {
     setOpenSections((prev) => ({...prev, [key]: !prev[key]}));
@@ -989,6 +1168,33 @@ export function CataloguePage() {
                     </span>
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={handleShareSelection}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      shareFeedback === 'copied'
+                        ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE]'
+                        : 'border-[#C8A252] bg-[#FAF7F0] text-[#141A24] hover:bg-[#152238] hover:text-[#F8F5EE]'
+                    }`}
+                  >
+                    {shareFeedback === 'copied' ? (
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Share2
+                        className="h-3.5 w-3.5 shrink-0 text-[#9E7D38]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {shareFeedback === 'copied'
+                        ? 'Lien copié !'
+                        : 'Partager cette sélection'}
+                    </span>
+                  </button>
+
                   {hasActiveFilters && (
                     <button
                       type="button"
@@ -1000,6 +1206,26 @@ export function CataloguePage() {
                     </button>
                   )}
                 </div>
+              </div>
+
+              <div
+                role="status"
+                aria-live="polite"
+                className={shareFeedback === 'idle' ? 'sr-only' : ''}
+              >
+                {shareFeedback === 'copied' && (
+                  <p className="inline-flex items-center gap-1.5 font-serif text-xs text-[#1B3B2B]">
+                    <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Lien de la sélection copié dans le presse-papiers — prêt à être partagé.
+                    </span>
+                  </p>
+                )}
+                {shareFeedback === 'error' && (
+                  <p className="font-serif text-xs text-[#4E1D2B]">
+                    Impossible de copier automatiquement. Copiez directement l’adresse dans la barre de votre navigateur.
+                  </p>
+                )}
               </div>
 
               {hasActiveFilters && (

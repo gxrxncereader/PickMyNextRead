@@ -1,5 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import {useLocation, useNavigate, useNavigationType} from 'react-router-dom';
 import {CatalogueFilters, PageId} from '../types/library';
 import {EMPTY_FILTERS} from '../utils/libraryEngine';
 
@@ -17,6 +17,8 @@ interface RouterContextValue {
   ) => void;
   openBook: (bookId: string) => void;
   openCatalogueWith: (preset: Partial<CatalogueFilters>) => void;
+  returnToCatalogue: () => void;
+  syncCatalogueUrl: (filters: CatalogueFilters) => string;
   hrefFor: (page: PageId, bookId?: string) => string;
 }
 
@@ -38,34 +40,49 @@ export function getRouterBasename(): string {
   return '';
 }
 
-function parseFiltersFromParams(params: URLSearchParams): Partial<CatalogueFilters> {
+function readMultiParam(params: URLSearchParams, key: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of params.getAll(key)) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const norm = trimmed.toLowerCase();
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    result.push(trimmed);
+  }
+  return result;
+}
+
+export function parseCatalogueSearchParams(
+  search: string,
+): Partial<CatalogueFilters> {
+  const params = new URLSearchParams(search);
   const preset: Partial<CatalogueFilters> = {};
+
   const q = params.get('q');
-  const genre = params.get('genre');
-  const pub = params.get('public');
-  const trope = params.get('trope');
-  const ambiance = params.get('ambiance');
-  const geographie = params.get('geographie');
-  const creature = params.get('creature');
+  const genres = readMultiParam(params, 'genre');
+  const publics = readMultiParam(params, 'public');
+  const tropes = readMultiParam(params, 'trope');
+  const ambiances = readMultiParam(params, 'ambiance');
+  const geographie = readMultiParam(params, 'geographie');
+  const creatures = readMultiParam(params, 'creature');
   const spicyRaw = params.get('spicy');
   const coupsDeCoeurRaw = params.get('coupsdecoeur');
   const francophoneRaw = params.get('francophone');
   const editeurParam = params.get('editeur');
   const formatParam = params.get('format');
-  const tag = params.get('tag');
-  const exclureParams = params
-    .getAll('exclure')
-    .flatMap((v) => v.split(','))
-    .map((v) => v.trim())
-    .filter(Boolean);
+  const tags = readMultiParam(params, 'tag');
+  const exclureParams = readMultiParam(params, 'exclure');
+  const triParam = params.get('tri');
 
-  if (q) preset.recherche = q;
-  if (genre) preset.genres = [genre];
-  if (pub) preset.publics = [pub];
-  if (trope) preset.tropes = [trope];
-  if (ambiance) preset.ambiances = [ambiance];
-  if (geographie) preset.geographie = [geographie];
-  if (creature) preset.creatures = [creature];
+  if (q && q.trim()) preset.recherche = q;
+  if (genres.length > 0) preset.genres = genres;
+  if (publics.length > 0) preset.publics = publics;
+  if (tropes.length > 0) preset.tropes = tropes;
+  if (ambiances.length > 0) preset.ambiances = ambiances;
+  if (geographie.length > 0) preset.geographie = geographie;
+  if (creatures.length > 0) preset.creatures = creatures;
   if (spicyRaw !== null && spicyRaw !== '') {
     const n = Number(spicyRaw);
     if (!Number.isNaN(n) && n >= 0 && n <= 3) preset.spicy = Math.round(n);
@@ -76,15 +93,55 @@ function parseFiltersFromParams(params: URLSearchParams): Partial<CatalogueFilte
   if (francophoneRaw === '1' || francophoneRaw === 'true') {
     preset.fantasyFrancophoneUniquement = true;
   }
-  if (editeurParam) {
-    preset.editeurNom = editeurParam;
+  if (editeurParam && editeurParam.trim()) {
+    preset.editeurNom = editeurParam.trim();
   }
   if (formatParam === 'oneshot' || formatParam === 'saga') {
     preset.format = formatParam;
   }
-  if (tag) preset.tags = [tag];
+  if (tags.length > 0) preset.tags = tags;
   if (exclureParams.length > 0) preset.avertissementsExclus = exclureParams;
+  if (
+    triParam === 'auteur' ||
+    triParam === 'recent' ||
+    triParam === 'ancien' ||
+    triParam === 'titre'
+  ) {
+    preset.tri = triParam;
+  }
   return preset;
+}
+
+export function serializeCatalogueFiltersToSearch(
+  p?: Partial<CatalogueFilters>,
+): string {
+  if (!p) return '';
+  const params = new URLSearchParams();
+  if (p.recherche?.trim()) params.set('q', p.recherche.trim());
+  for (const item of p.genres ?? []) params.append('genre', item);
+  for (const item of p.publics ?? []) params.append('public', item);
+  for (const item of p.tropes ?? []) params.append('trope', item);
+  for (const item of p.ambiances ?? []) params.append('ambiance', item);
+  for (const item of p.geographie ?? []) params.append('geographie', item);
+  for (const item of p.creatures ?? []) params.append('creature', item);
+  if (p.spicy !== undefined && p.spicy !== null) params.set('spicy', String(p.spicy));
+  if (p.coupDeCoeurUniquement) params.set('coupsdecoeur', '1');
+  if (p.fantasyFrancophoneUniquement) params.set('francophone', '1');
+  if (p.editeurNom) {
+    params.set('editeur', p.editeurNom);
+  } else if (p.editeurs?.[0]) {
+    params.set('editeur', p.editeurs[0]);
+  }
+  if (p.format === 'oneshot' || p.format === 'saga') {
+    params.set('format', p.format);
+  }
+  for (const item of p.tags ?? []) params.append('tag', item);
+  for (const item of p.avertissementsExclus ?? []) params.append('exclure', item);
+  if (p.tri && p.tri !== 'auteur') {
+    params.set('tri', p.tri);
+  }
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
 }
 
 export function buildCleanPath(
@@ -96,34 +153,8 @@ export function buildCleanPath(
     return options?.bookId ? `/livre/${encodeURIComponent(options.bookId)}` : '/livre';
   }
   if (page === 'catalogue') {
-    const params = new URLSearchParams();
-    const p = options?.cataloguePreset;
-    if (p?.recherche) params.set('q', p.recherche);
-    if (p?.genres?.[0]) params.set('genre', p.genres[0]);
-    if (p?.publics?.[0]) params.set('public', p.publics[0]);
-    if (p?.tropes?.[0]) params.set('trope', p.tropes[0]);
-    if (p?.ambiances?.[0]) params.set('ambiance', p.ambiances[0]);
-    if (p?.geographie?.[0]) params.set('geographie', p.geographie[0]);
-    if (p?.creatures?.[0]) params.set('creature', p.creatures[0]);
-    if (p?.spicy !== undefined && p?.spicy !== null) params.set('spicy', String(p.spicy));
-    if (p?.coupDeCoeurUniquement) params.set('coupsdecoeur', '1');
-    if (p?.fantasyFrancophoneUniquement) params.set('francophone', '1');
-    if (p?.editeurNom) {
-      params.set('editeur', p.editeurNom);
-    } else if (p?.editeurs?.[0]) {
-      params.set('editeur', p.editeurs[0]);
-    }
-    if (p?.format === 'oneshot' || p?.format === 'saga') {
-      params.set('format', p.format);
-    }
-    if (p?.tags?.[0]) params.set('tag', p.tags[0]);
-    if (p?.avertissementsExclus && p.avertissementsExclus.length > 0) {
-      for (const item of p.avertissementsExclus) {
-        params.append('exclure', item);
-      }
-    }
-    const qs = params.toString();
-    return qs ? `/catalogue?${qs}` : '/catalogue';
+    const search = serializeCatalogueFiltersToSearch(options?.cataloguePreset);
+    return `/catalogue${search}`;
   }
   return `/${page}`;
 }
@@ -144,7 +175,7 @@ function parseLocationToRoute(
       : undefined;
 
   if (first === 'catalogue') {
-    const fromParams = parseFiltersFromParams(params);
+    const fromParams = parseCatalogueSearchParams(search);
     const hasQueryParams = Object.keys(fromParams).length > 0;
     const mergedPreset = statePreset
       ? {...EMPTY_FILTERS, ...fromParams, ...statePreset}
@@ -182,6 +213,7 @@ function parseLocationToRoute(
 export function RouterProvider({children}: {children: React.ReactNode}) {
   const location = useLocation();
   const rrNavigate = useNavigate();
+  const navigationType = useNavigationType();
   const basename = useMemo(() => getRouterBasename(), []);
 
   // Automatically upgrade legacy hash URLs (#/livre/..., #/catalogue?...) to clean HTML5 URLs
@@ -193,10 +225,11 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
     rrNavigate(target, {replace: true});
   }, [location.hash, rrNavigate]);
 
-  // Scroll cleanly to top on pathname change
+  // Scroll cleanly to top on forward navigation, while preserving scroll restoration on Back/Forward (POP)
   useEffect(() => {
+    if (navigationType === 'POP') return;
     window.scrollTo({top: 0, behavior: 'instant' as ScrollBehavior});
-  }, [location.pathname]);
+  }, [location.pathname, navigationType]);
 
   const route = useMemo(
     () => parseLocationToRoute(location.pathname, location.search, location.state),
@@ -209,13 +242,20 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
       options?: {bookId?: string; cataloguePreset?: Partial<CatalogueFilters>},
     ) => {
       const nextPath = buildCleanPath(page, options);
+      const nextPathname = nextPath.split('?')[0];
+      const currentNormalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+      const isComingFromCatalogue = currentNormalizedPath === '/catalogue';
       const nextState = options?.cataloguePreset
         ? {cataloguePreset: {...EMPTY_FILTERS, ...options.cataloguePreset}}
-        : undefined;
+        : page === 'livre' && isComingFromCatalogue
+          ? {fromCatalogue: true}
+          : undefined;
       rrNavigate(nextPath, {state: nextState});
-      window.scrollTo({top: 0, behavior: 'smooth'});
+      if (nextPathname === location.pathname) {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
     },
-    [rrNavigate],
+    [location.pathname, rrNavigate],
   );
 
   const openBook = useCallback(
@@ -232,6 +272,33 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
     [navigate],
   );
 
+  const returnToCatalogue = useCallback(() => {
+    const fromCatalogue = Boolean(
+      location.state &&
+        typeof location.state === 'object' &&
+        'fromCatalogue' in location.state &&
+        (location.state as {fromCatalogue?: boolean}).fromCatalogue,
+    );
+    if (fromCatalogue) {
+      rrNavigate(-1);
+    } else {
+      navigate('catalogue');
+    }
+  }, [location.state, rrNavigate, navigate]);
+
+  const syncCatalogueUrl = useCallback(
+    (filters: CatalogueFilters): string => {
+      const nextSearch = serializeCatalogueFiltersToSearch(filters);
+      const nextPath = `/catalogue${nextSearch}`;
+      const normalizedPath = location.pathname.replace(/\/+$/, '');
+      if (normalizedPath === '/catalogue' && location.search !== nextSearch) {
+        rrNavigate(nextPath, {replace: true});
+      }
+      return nextSearch;
+    },
+    [location.pathname, location.search, rrNavigate],
+  );
+
   const hrefFor = useCallback(
     (page: PageId, bookId?: string): string => {
       const cleanPath = buildCleanPath(page, {bookId});
@@ -243,7 +310,15 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
 
   return (
     <RouterContext.Provider
-      value={{route, navigate, openBook, openCatalogueWith, hrefFor}}
+      value={{
+        route,
+        navigate,
+        openBook,
+        openCatalogueWith,
+        returnToCatalogue,
+        syncCatalogueUrl,
+        hrefFor,
+      }}
     >
       {children}
     </RouterContext.Provider>
