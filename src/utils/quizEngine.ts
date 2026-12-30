@@ -422,23 +422,39 @@ function scoreBookForQuiz(
   return {score, reasons: finalReasons, explanation};
 }
 
+export interface QuizEvaluationResult {
+  recommendations: QuizRecommendation[];
+  allMatches: QuizRecommendation[];
+  totalMatching: number;
+}
+
 /**
  * Pure, offline recommendation engine strictly using bibliotheque.json fields.
  * Hard constraints (NEVER violated):
  *  1. Zero books containing any excluded content warning.
  *  2. Zero books with spicy > answers.maxSpicy (when maxSpicy !== null).
- * Returns up to `limit` (default 6) diverse books with transparent explanations.
+ *  3. Deduplicated strictly by book ID (totalMatching is ALWAYS <= livres.length).
+ * Returns top `limit` (default 6) diverse books plus the full ranked matching set.
  */
-export function recommendQuizBooks(
+export function evaluateQuizBooks(
   livres: Livre[],
   answers: QuizAnswers,
   limit = 6,
-): QuizRecommendation[] {
+): QuizEvaluationResult {
   const moodCfg =
     QUIZ_MOOD_OPTIONS.find((m) => m.id === answers.mood) ?? QUIZ_MOOD_OPTIONS[0];
 
+  // Deduplicate input by book ID so no book can ever be counted twice
+  const uniqueBooks: Livre[] = [];
+  const seenInputIds = new Set<string>();
+  for (const livre of livres) {
+    if (!livre.id || seenInputIds.has(livre.id)) continue;
+    seenInputIds.add(livre.id);
+    uniqueBooks.push(livre);
+  }
+
   // Stage 1: Hard filters (content warnings & spicy ceiling)
-  const eligible = livres.filter((livre) => {
+  const eligible = uniqueBooks.filter((livre) => {
     if (
       answers.excludedWarnings.length > 0 &&
       hasExcludedContentWarning(livre, answers.excludedWarnings)
@@ -454,7 +470,9 @@ export function recommendQuizBooks(
     return true;
   });
 
-  if (eligible.length === 0) return [];
+  if (eligible.length === 0) {
+    return {recommendations: [], allMatches: [], totalMatching: 0};
+  }
 
   // Stage 2: Score every eligible book
   const scored: QuizRecommendation[] = eligible.map((livre) => {
@@ -474,14 +492,35 @@ export function recommendQuizBooks(
       a.livre.titre.localeCompare(b.livre.titre, 'fr', {sensitivity: 'base'}),
   );
 
-  // Stage 3: Pick top `limit` with author & series diversity so results feel curated
+  // Stage 2b: Real matching books for the user's answers (strict format + positive quiz match)
+  const strictMatches = scored.filter(({livre, score}) => {
+    if (answers.format === 'oneshot' && !isOneShotBook(livre)) return false;
+    if (answers.format === 'saga' && isOneShotBook(livre)) return false;
+    return score > 0;
+  });
+
+  const formatOnlyMatches = scored.filter(({livre}) => {
+    if (answers.format === 'oneshot' && !isOneShotBook(livre)) return false;
+    if (answers.format === 'saga' && isOneShotBook(livre)) return false;
+    return true;
+  });
+
+  const allMatches =
+    strictMatches.length > 0
+      ? strictMatches
+      : formatOnlyMatches.length > 0
+        ? formatOnlyMatches
+        : scored;
+
+  // Stage 3: Pick top `limit` with author & series diversity from the best matches
+  const poolForTopPicks = allMatches.length >= limit ? allMatches : scored;
   const picked: QuizRecommendation[] = [];
   const usedIds = new Set<string>();
   const usedSeries = new Set<string>();
   const usedAuthors = new Set<string>();
 
   // Pass 1: unique author AND unique series
-  for (const item of scored) {
+  for (const item of poolForTopPicks) {
     if (picked.length >= limit) break;
     const serieKey = normalizeText(getBookExplicitSerie(item.livre) ?? '');
     const authorKey = normalizeText(formatPublicAuthor(item.livre.auteur));
@@ -497,7 +536,7 @@ export function recommendQuizBooks(
 
   // Pass 2: unique series (if fewer than `limit` unique authors exist)
   if (picked.length < limit) {
-    for (const item of scored) {
+    for (const item of poolForTopPicks) {
       if (picked.length >= limit) break;
       if (usedIds.has(item.livre.id)) continue;
       const serieKey = normalizeText(getBookExplicitSerie(item.livre) ?? '');
@@ -510,7 +549,7 @@ export function recommendQuizBooks(
 
   // Pass 3: fill remaining slots with best remaining eligible books
   if (picked.length < limit) {
-    for (const item of scored) {
+    for (const item of poolForTopPicks) {
       if (picked.length >= limit) break;
       if (usedIds.has(item.livre.id)) continue;
       picked.push(item);
@@ -518,5 +557,17 @@ export function recommendQuizBooks(
     }
   }
 
-  return picked;
+  return {
+    recommendations: picked,
+    allMatches,
+    totalMatching: allMatches.length,
+  };
+}
+
+export function recommendQuizBooks(
+  livres: Livre[],
+  answers: QuizAnswers,
+  limit = 6,
+): QuizRecommendation[] {
+  return evaluateQuizBooks(livres, answers, limit).recommendations;
 }

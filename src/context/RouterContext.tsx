@@ -8,6 +8,7 @@ export interface RouteState {
   bookId?: string;
   tropeSlug?: string;
   cataloguePreset?: Partial<CatalogueFilters>;
+  fromRandom?: boolean;
 }
 
 interface RouterContextValue {
@@ -18,9 +19,10 @@ interface RouterContextValue {
       bookId?: string;
       tropeSlug?: string;
       cataloguePreset?: Partial<CatalogueFilters>;
+      fromRandom?: boolean;
     },
   ) => void;
-  openBook: (bookId: string) => void;
+  openBook: (bookId: string, options?: {fromRandom?: boolean}) => void;
   openCatalogueWith: (preset: Partial<CatalogueFilters>) => void;
   returnToCatalogue: () => void;
   syncCatalogueUrl: (filters: CatalogueFilters) => string;
@@ -208,9 +210,16 @@ function parseLocationToRoute(
     const rawId = segments[1]
       ? decodeURIComponent(segments.slice(1).join('/'))
       : params.get('id') ?? undefined;
+    const fromRandom = Boolean(
+      locationState &&
+        typeof locationState === 'object' &&
+        'fromRandom' in locationState &&
+        (locationState as {fromRandom?: boolean}).fromRandom,
+    );
     return {
       page: 'livre',
       bookId: rawId,
+      fromRandom,
     };
   }
 
@@ -271,6 +280,7 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
         bookId?: string;
         tropeSlug?: string;
         cataloguePreset?: Partial<CatalogueFilters>;
+        fromRandom?: boolean;
       },
     ) => {
       const nextPath = buildCleanPath(page, options);
@@ -279,8 +289,11 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
       const isComingFromCatalogue = currentNormalizedPath === '/catalogue';
       const nextState = options?.cataloguePreset
         ? {cataloguePreset: {...EMPTY_FILTERS, ...options.cataloguePreset}}
-        : page === 'livre' && isComingFromCatalogue
-          ? {fromCatalogue: true}
+        : page === 'livre' && (isComingFromCatalogue || options?.fromRandom)
+          ? {
+              ...(isComingFromCatalogue ? {fromCatalogue: true} : {}),
+              ...(options?.fromRandom ? {fromRandom: true} : {}),
+            }
           : undefined;
       rrNavigate(nextPath, {state: nextState});
       if (nextPathname === location.pathname) {
@@ -291,8 +304,8 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
   );
 
   const openBook = useCallback(
-    (bookId: string) => {
-      navigate('livre', {bookId});
+    (bookId: string, options?: {fromRandom?: boolean}) => {
+      navigate('livre', {bookId, fromRandom: options?.fromRandom});
     },
     [navigate],
   );

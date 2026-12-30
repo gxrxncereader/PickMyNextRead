@@ -6,19 +6,35 @@ import {MidnightArchTransition} from '../components/ornaments/MidnightArchTransi
 import {useLibrary} from '../context/LibraryContext';
 import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
-import {getBookGenres, normalizeText} from '../utils/libraryEngine';
+import {formatFrenchDate, getBookGenres, normalizeText} from '../utils/libraryEngine';
 
 const RECENT_DAYS_WINDOW = 60;
 const NEW_ARRIVALS_BATCH_SIZE = 60;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function getRecentCutoffDateIso(days: number): string {
-  const cutoff = new Date();
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - days);
-  const year = cutoff.getFullYear();
-  const month = String(cutoff.getMonth() + 1).padStart(2, '0');
-  const day = String(cutoff.getDate()).padStart(2, '0');
+function formatLocalDateIso(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return (
+    dt.getFullYear() === y &&
+    dt.getMonth() === m - 1 &&
+    dt.getDate() === d
+  );
+}
+
+function subtractDaysIso(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - days);
+  return formatLocalDateIso(dt);
 }
 
 export function NewArrivalsPage() {
@@ -35,23 +51,45 @@ export function NewArrivalsPage() {
     path: 'nouveautes',
   });
 
-  const cutoffDateIso = useMemo(
-    () => getRecentCutoffDateIso(RECENT_DAYS_WINDOW),
-    [],
-  );
+  const {recentBooks, oldestDateIso, newestDateIso} = useMemo(() => {
+    const todayIso = formatLocalDateIso(new Date());
+    let latestCatalogDateIso = '';
+    const datedEntries: {livre: (typeof data.livres)[number]; added: string; index: number}[] = [];
 
-  const recentBooks = useMemo(() => {
-    return data.livres
-      .filter((livre) => {
-        const added = (livre.dateAjout || '').trim();
-        return /^\d{4}-\d{2}-\d{2}$/.test(added) && added >= cutoffDateIso;
-      })
+    for (let index = 0; index < data.livres.length; index += 1) {
+      const livre = data.livres[index];
+      const added = (livre.dateAjout || '').trim();
+      if (!isValidIsoDate(added)) continue;
+      if (!latestCatalogDateIso || added > latestCatalogDateIso) {
+        latestCatalogDateIso = added;
+      }
+      datedEntries.push({livre, added, index});
+    }
+
+    // Anchor the 60-day window to today (or to the latest dated catalog entry if the visitor clock is behind)
+    const referenceIso =
+      latestCatalogDateIso && todayIso < latestCatalogDateIso
+        ? latestCatalogDateIso
+        : todayIso;
+    const cutoffIso = subtractDaysIso(referenceIso, RECENT_DAYS_WINDOW);
+
+    const filtered = datedEntries
+      .filter(({added}) => added >= cutoffIso && added <= referenceIso)
       .sort(
         (a, b) =>
-          (b.dateAjout || '').localeCompare(a.dateAjout || '') ||
-          a.titre.localeCompare(b.titre, 'fr', {sensitivity: 'base'}),
+          b.added.localeCompare(a.added) ||
+          b.index - a.index,
       );
-  }, [data.livres, cutoffDateIso]);
+
+    const newest = filtered.length > 0 ? filtered[0].added : null;
+    const oldest = filtered.length > 0 ? filtered[filtered.length - 1].added : null;
+
+    return {
+      recentBooks: filtered.map((entry) => entry.livre),
+      oldestDateIso: oldest,
+      newestDateIso: newest,
+    };
+  }, [data.livres]);
 
   const availableGenres = useMemo(() => {
     return taxonomy.genres
@@ -233,10 +271,19 @@ export function NewArrivalsPage() {
                 ) : (
                   <>
                     <span className="font-semibold text-[#141A24]">
-                      {latestBooks.length}
+                      {latestBooks.length.toLocaleString('fr-FR')}
                     </span>{' '}
                     {latestBooks.length > 1 ? 'ouvrages ajoutés' : 'ouvrage ajouté'} au
                     cours des {RECENT_DAYS_WINDOW} derniers jours
+                    {oldestDateIso && newestDateIso && (
+                      <span className="text-[#7A6B4F]">
+                        {' '}
+                        ({oldestDateIso === newestDateIso
+                          ? `le ${formatFrenchDate(newestDateIso)}`
+                          : `du ${formatFrenchDate(oldestDateIso)} au ${formatFrenchDate(newestDateIso)}`}
+                        )
+                      </span>
+                    )}
                   </>
                 )}
               </p>
@@ -256,7 +303,7 @@ export function NewArrivalsPage() {
 
             <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
               {visibleBooks.map((livre) => (
-                <BookCard key={livre.id} livre={livre} compact />
+                <BookCard key={livre.id} livre={livre} compact showDate />
               ))}
             </div>
 

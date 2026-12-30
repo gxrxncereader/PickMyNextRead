@@ -89,11 +89,6 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
         description:
           'Label de format poche rééditant les titres phares du catalogue d’imaginaire et de romantasy.',
       },
-      {
-        nom: 'Roncière',
-        description:
-          'Label consacré aux univers sombres, au folklore, à la dark fantasy et aux récits aux accents mythologiques.',
-      },
     ],
     editeursAssocies: [
       'De Saxus',
@@ -103,9 +98,16 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
       'PAL',
       'Pal',
       'Éditions Pal',
-      'Roncière',
-      'Éditions Roncière',
     ],
+  },
+  {
+    id: 'ronciere',
+    nom: 'Roncière',
+    categorie: 'romantasy',
+    description:
+      'Maison consacrée aux univers sombres, au folklore, à la dark fantasy, à la romantasy et aux récits aux accents mythologiques.',
+    labels: [],
+    editeursAssocies: ['Roncière', 'Éditions Roncière'],
   },
   {
     id: 'editions-bookmark',
@@ -580,6 +582,10 @@ export interface CatalogPublisherEntry {
   topGenres: string[];
 }
 
+const CANONICAL_DE_SAXUS_HOUSE: MaisonEdition =
+  DEFAULT_PUBLISHERS.find((p) => p.id === 'de-saxus')!;
+const CANONICAL_RONCIERE_HOUSE: MaisonEdition =
+  DEFAULT_PUBLISHERS.find((p) => p.id === 'ronciere')!;
 const CANONICAL_BMR_HOUSE: MaisonEdition =
   DEFAULT_PUBLISHERS.find((p) => p.id === 'bmr')!;
 const CANONICAL_HACHETTE_ROMANS_HOUSE: MaisonEdition =
@@ -595,6 +601,7 @@ const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
 
 /**
  * Front-end publisher hierarchy normalization (without touching bibliotheque.json):
+ * - Ensures Roncière has its own standalone house card (separated from De Saxus).
  * - Ensures BMR is the parent house grouping labels Yra and Ito.
  * - Ensures Hachette Romans is the parent house grouping label Hachette Heroes.
  * - Prevents absorbed labels from appearing as separate standalone houses.
@@ -603,12 +610,30 @@ export function normalizePublisherHierarchy(
   publishers: MaisonEdition[],
 ): MaisonEdition[] {
   const result: MaisonEdition[] = [];
+  let hasDeSaxus = false;
+  let hasRonciere = false;
   let hasBmr = false;
   let hasHachetteRomans = false;
 
   for (const house of publishers) {
     const normId = normalizePublisherString(house.id);
     const normName = normalizePublisherString(house.nom);
+
+    if (normId === 'de saxus' || normName === 'de saxus') {
+      if (!hasDeSaxus) {
+        result.push(CANONICAL_DE_SAXUS_HOUSE);
+        hasDeSaxus = true;
+      }
+      continue;
+    }
+
+    if (normId === 'ronciere' || normName === 'ronciere') {
+      if (!hasRonciere) {
+        result.push(CANONICAL_RONCIERE_HOUSE);
+        hasRonciere = true;
+      }
+      continue;
+    }
 
     if (
       normId === 'yra bmr' ||
@@ -638,6 +663,12 @@ export function normalizePublisherHierarchy(
     result.push(house);
   }
 
+  if (!hasDeSaxus) {
+    result.push(CANONICAL_DE_SAXUS_HOUSE);
+  }
+  if (!hasRonciere) {
+    result.push(CANONICAL_RONCIERE_HOUSE);
+  }
   if (!hasBmr) {
     result.push(CANONICAL_BMR_HOUSE);
   }

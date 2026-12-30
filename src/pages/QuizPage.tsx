@@ -12,6 +12,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {BookCard} from '../components/BookCard';
 import {BookCover} from '../components/BookCover';
 import {SpicyIndicator} from '../components/SpicyIndicator';
 import {CrownFolioDivider} from '../components/ornaments/EngravedDividers';
@@ -28,6 +29,7 @@ import {
   normalizeText,
 } from '../utils/libraryEngine';
 import {
+  evaluateQuizBooks,
   QUIZ_FORMAT_OPTIONS,
   QUIZ_MOOD_OPTIONS,
   QUIZ_ROMANCE_OPTIONS,
@@ -37,11 +39,12 @@ import {
   QuizMaxSpicy,
   QuizMood,
   QuizRomance,
-  recommendQuizBooks,
 } from '../utils/quizEngine';
 
 const TOTAL_STEPS = 5;
 const INITIAL_WARNINGS_VISIBLE = 16;
+const RECURRING_WARNING_MIN_BOOKS = 3;
+const ALL_RESULTS_BATCH_SIZE = 24;
 
 interface DraftAnswers {
   mood: QuizMood | null;
@@ -69,6 +72,10 @@ export function QuizPage() {
   const [showResults, setShowResults] = useState<boolean>(false);
   const [warningQuery, setWarningQuery] = useState<string>('');
   const [showAllWarnings, setShowAllWarnings] = useState<boolean>(false);
+  const [showAllMatchingResults, setShowAllMatchingResults] = useState<boolean>(false);
+  const [visibleAllResultsCount, setVisibleAllResultsCount] = useState<number>(
+    ALL_RESULTS_BATCH_SIZE,
+  );
 
   useSEO({
     title: 'Quiz : Trouve ta prochaine lecture en 1 minute | Pick My Next Read',
@@ -82,11 +89,16 @@ export function QuizPage() {
     [data.livres],
   );
 
+  const recurringWarnings = useMemo(
+    () => warningOptions.filter((opt) => opt.count >= RECURRING_WARNING_MIN_BOOKS),
+    [warningOptions],
+  );
+
   const filteredWarnings = useMemo(() => {
     const q = normalizeText(warningQuery);
-    if (!q) return warningOptions;
+    if (!q) return recurringWarnings;
     return warningOptions.filter((opt) => opt.normalized.includes(q));
-  }, [warningOptions, warningQuery]);
+  }, [warningOptions, recurringWarnings, warningQuery]);
 
   const visibleWarnings =
     warningQuery.trim() || showAllWarnings
@@ -112,10 +124,16 @@ export function QuizPage() {
     };
   }, [showResults, draft]);
 
-  const recommendations = useMemo(() => {
-    if (!finalizedAnswers) return [];
-    return recommendQuizBooks(data.livres, finalizedAnswers, 6);
+  const quizEvaluation = useMemo(() => {
+    if (!finalizedAnswers) {
+      return {recommendations: [], allMatches: [], totalMatching: 0};
+    }
+    return evaluateQuizBooks(data.livres, finalizedAnswers, 6);
   }, [data.livres, finalizedAnswers]);
+
+  const recommendations = quizEvaluation.recommendations;
+  const allMatches = quizEvaluation.allMatches;
+  const totalMatching = quizEvaluation.totalMatching;
 
   const progressPercent = showResults
     ? 100
@@ -164,11 +182,15 @@ export function QuizPage() {
 
   const finishWithNothingToAvoid = () => {
     setDraft((prev) => ({...prev, excludedWarnings: []}));
+    setShowAllMatchingResults(false);
+    setVisibleAllResultsCount(ALL_RESULTS_BATCH_SIZE);
     setShowResults(true);
     scrollTopSoft();
   };
 
   const finishQuiz = () => {
+    setShowAllMatchingResults(false);
+    setVisibleAllResultsCount(ALL_RESULTS_BATCH_SIZE);
     setShowResults(true);
     scrollTopSoft();
   };
@@ -177,6 +199,8 @@ export function QuizPage() {
     setDraft(EMPTY_DRAFT);
     setStep(1);
     setShowResults(false);
+    setShowAllMatchingResults(false);
+    setVisibleAllResultsCount(ALL_RESULTS_BATCH_SIZE);
     setWarningQuery('');
     setShowAllWarnings(false);
     scrollTopSoft();
@@ -591,8 +615,8 @@ export function QuizPage() {
                             className="mt-3 font-serif text-xs italic text-[#4E1D2B] underline underline-offset-4 hover:text-[#141A24] cursor-pointer"
                           >
                             {showAllWarnings
-                              ? 'Afficher moins d’avertissements'
-                              : `Voir tous les avertissements (${filteredWarnings.length})`}
+                              ? 'Afficher moins de thèmes d’avertissement'
+                              : `Afficher plus de thèmes fréquents (${filteredWarnings.length})`}
                           </button>
                         )}
                     </div>
@@ -840,6 +864,83 @@ export function QuizPage() {
                     );
                   })}
                 </div>
+
+                {/* Exact real matching results counter & expandable full list */}
+                {totalMatching > recommendations.length && (
+                  <div className="mt-8 text-center">
+                    <p className="font-serif text-sm text-[#4A5362] tabular-nums">
+                      Top {recommendations.length} affiché sur{' '}
+                      <span className="font-semibold text-[#141A24]">
+                        {totalMatching.toLocaleString('fr-FR')}
+                      </span>{' '}
+                      {totalMatching > 1
+                        ? 'romans correspondant à tes réponses'
+                        : 'roman correspondant à tes réponses'}{' '}
+                      (sur {data.livres.length.toLocaleString('fr-FR')} au catalogue).
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAllMatchingResults((prev) => !prev);
+                        setVisibleAllResultsCount(ALL_RESULTS_BATCH_SIZE);
+                      }}
+                      className="mt-3 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#4E1D2B] bg-[#FCFBF7] px-6 py-2 font-serif text-sm font-medium text-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer tabular-nums"
+                    >
+                      <span>
+                        {showAllMatchingResults
+                          ? 'Masquer la liste complète'
+                          : `Voir tous les résultats (${totalMatching.toLocaleString('fr-FR')})`}
+                      </span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                {showAllMatchingResults && allMatches.length > 0 && (
+                  <div className="mt-10 border-t border-[#DFD6C3] pt-8">
+                    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 className="font-display text-2xl font-semibold text-[#141A24]">
+                        Tous les romans correspondants{' '}
+                        <span className="italic font-normal text-[#4E1D2B] tabular-nums">
+                          ({totalMatching.toLocaleString('fr-FR')})
+                        </span>
+                      </h2>
+                      <p className="font-serif text-xs text-[#4A5362]">
+                        Classés par pertinence selon tes réponses
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                      {allMatches
+                        .slice(0, visibleAllResultsCount)
+                        .map(({livre}) => (
+                          <BookCard key={livre.id} livre={livre} compact />
+                        ))}
+                    </div>
+
+                    {visibleAllResultsCount < allMatches.length && (
+                      <div className="mt-8 flex flex-col items-center gap-2.5 text-center">
+                        <p className="font-serif text-xs text-[#4A5362] tabular-nums">
+                          {Math.min(visibleAllResultsCount, allMatches.length).toLocaleString(
+                            'fr-FR',
+                          )}{' '}
+                          sur {allMatches.length.toLocaleString('fr-FR')} résultats affichés
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVisibleAllResultsCount((prev) =>
+                              Math.min(prev + ALL_RESULTS_BATCH_SIZE, allMatches.length),
+                            )
+                          }
+                          className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#C8A252]/75 bg-[#FCFBF7] px-6 py-2 font-serif text-sm text-[#141A24] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer"
+                        >
+                          Charger plus de résultats
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <CrownFolioDivider tone="burgundy" className="my-10" />
 

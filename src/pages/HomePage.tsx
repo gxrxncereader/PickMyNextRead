@@ -246,7 +246,7 @@ export function HomePage() {
     const randomIndex = Math.floor(Math.random() * data.livres.length);
     const chosen = data.livres[randomIndex];
     if (chosen) {
-      openBook(chosen.id);
+      openBook(chosen.id, {fromRandom: true});
     }
   };
 

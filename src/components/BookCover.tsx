@@ -8,7 +8,11 @@ import {
   normalizeFullTitleForCoverSearch,
   removeCoverCacheEntry,
 } from '../utils/coverLookup';
-import {formatPublicAuthor, normalizeText} from '../utils/libraryEngine';
+import {
+  formatCleanBookTitle,
+  formatPublicAuthor,
+  normalizeText,
+} from '../utils/libraryEngine';
 import {WaxSealBadge} from './WaxSealBadge';
 
 interface BookCoverProps {
@@ -352,6 +356,7 @@ export function BookCover({
   const hasRealCover = Boolean(effectiveCoverUrl) && !imageError;
   const motif: BindingMotif = livre.motifReliure ?? 'grimoire';
   const theme = pickBindingTheme(livre.genrePrincipal, livre.titre);
+  const cleanTitle = formatCleanBookTitle(livre.titre);
 
   const titleSize =
     size === 'lg'
@@ -380,7 +385,7 @@ export function BookCover({
         <>
           <img
             src={effectiveCoverUrl}
-            alt={`Couverture de ${livre.titre}`}
+            alt={`Couverture de ${cleanTitle}`}
             loading={size === 'lg' ? 'eager' : 'lazy'}
             referrerPolicy="no-referrer"
             onLoad={(e) => {
@@ -486,7 +491,7 @@ export function BookCover({
             <h4
               className={`font-display font-medium text-[#F8F5EE] line-clamp-3 px-1.5 ${titleSize}`}
             >
-              {livre.titre}
+              {cleanTitle}
             </h4>
             {size !== 'sm' && (
               <p className="mt-1.5 font-serif text-[11px] italic text-[#E9DFC9]/80 line-clamp-1 px-1">

@@ -127,6 +127,18 @@ export function formatBookDisplayTitle(rawTitle: string): BookDisplayTitle {
   return {title: trimmed};
 }
 
+/**
+ * Single-string deduplicated display title (for <title>, img alt, JSON-LD, etc.).
+ * Example: "Assistant to the Villain, tome 1 : Assistant to the Villain"
+ *       -> "Assistant to the Villain — Tome 1"
+ */
+export function formatCleanBookTitle(rawTitle: string): string {
+  const formatted = formatBookDisplayTitle(rawTitle);
+  return formatted.subtitle
+    ? `${formatted.title} — ${formatted.subtitle}`
+    : formatted.title;
+}
+
 export function getSafeExternalUrl(raw?: string): string | null {
   if (!raw || typeof raw !== 'string') return null;
   const trimmed = raw.trim();
@@ -525,9 +537,16 @@ export function filterBooks(livres: Livre[], filters: CatalogueFilters): Livre[]
  * 3. Volume number (ascending numeric: 0, 0.5, 1, 2, ..., 9, 10)
  * 4. Title (alphabetical tie-breaker)
  */
+function normalizeAuthorForSort(auteur: string): string {
+  return formatPublicAuthor(auteur)
+    .replace(/\b([A-Za-zÀ-ÖØ-öø-ÿ])\.(?=[A-Za-zÀ-ÖØ-öø-ÿ])/g, '$1. ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function compareBooksByAuthorSagaTome(a: Livre, b: Livre): number {
-  const authorA = formatPublicAuthor(a.auteur || '');
-  const authorB = formatPublicAuthor(b.auteur || '');
+  const authorA = normalizeAuthorForSort(a.auteur || '');
+  const authorB = normalizeAuthorForSort(b.auteur || '');
   const authorCmp = authorA.localeCompare(authorB, 'fr', {sensitivity: 'base'});
   if (authorCmp !== 0) return authorCmp;
 

@@ -37,6 +37,7 @@ import {
 } from '../hooks/useSEO';
 import {
   formatBookDisplayTitle,
+  formatCleanBookTitle,
   formatFrenchDate,
   formatIndicativePrice,
   formatPublicAuthor,
@@ -137,12 +138,24 @@ export function BookDetailPage() {
     return (officialSummary || livre.resume || '').trim();
   }, [livre, officialSummary]);
 
+  const cleanBookTitle = livre ? formatCleanBookTitle(livre.titre) : '';
+  const isFromRandom = Boolean(route.fromRandom);
+
+  const handleAnotherRandomBook = useCallback(() => {
+    if (data.livres.length === 0) return;
+    const pool =
+      livre && data.livres.length > 1
+        ? data.livres.filter((item) => item.id !== livre.id)
+        : data.livres;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (chosen) {
+      openBook(chosen.id, {fromRandom: true});
+    }
+  }, [data.livres, livre, openBook]);
+
   const handleShareBook = useCallback(async () => {
     if (!livre) return;
-    const formatted = formatBookDisplayTitle(livre.titre);
-    const cleanTitle = formatted.subtitle
-      ? `${formatted.title} — ${formatted.subtitle}`
-      : formatted.title;
+    const cleanTitle = formatCleanBookTitle(livre.titre);
     const authorLabel = formatPublicAuthor(livre.auteur);
     const shareUrl = `${window.location.origin}${hrefFor('livre', livre.id)}`;
     const shareText = `Découvre « ${cleanTitle} » de ${authorLabel} sur Pick My Next Read`;
@@ -222,7 +235,7 @@ export function BookDetailPage() {
     const schema: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': 'Book',
-      name: livre.titre,
+      name: cleanBookTitle || livre.titre,
       url: bookUrl,
       inLanguage: extraInfo.langue || 'fr',
       author: {
@@ -274,7 +287,7 @@ export function BookDetailPage() {
     }
 
     return schema;
-  }, [livre, bookSeoPath, normalizedAuthor, effectiveSummary]);
+  }, [livre, cleanBookTitle, bookSeoPath, normalizedAuthor, effectiveSummary]);
 
   const bookMetaDescription = useMemo(() => {
     if (!livre) {
@@ -292,14 +305,14 @@ export function BookDetailPage() {
     const ambiancePart =
       ambiances.length > 0 ? ` Ambiance : ${ambiances.join(', ')}.` : '';
     return truncateMetaDescription(
-      `${livre.titre} de ${authorLabel} (${livre.genrePrincipal}). ${tropesPrefix}${ambiancePart} Avertissements et univers sur Pick My Next Read.`,
+      `${cleanBookTitle || livre.titre} de ${authorLabel} (${livre.genrePrincipal}). ${tropesPrefix}${ambiancePart} Avertissements et univers sur Pick My Next Read.`,
       155,
     );
-  }, [livre, normalizedAuthor, effectiveSummary]);
+  }, [livre, cleanBookTitle, normalizedAuthor, effectiveSummary]);
 
   useSEO({
     title: livre
-      ? `${livre.titre} de ${normalizedAuthor || livre.auteur} — tropes, ambiance, avertissements | Pick My Next Read`
+      ? `${cleanBookTitle || livre.titre} de ${normalizedAuthor || livre.auteur} — tropes, ambiance, avertissements | Pick My Next Read`
       : 'Ouvrage introuvable | Pick My Next Read',
     description: bookMetaDescription,
     image: livre?.couverture,
@@ -431,36 +444,47 @@ export function BookDetailPage() {
     <div className="min-h-screen parchment-paper-surface text-[#141A24]">
       {/* Breadcrumb Bar in Midnight Blue */}
       <div className="border-b border-[#C8A252]/30 bg-[#152238] text-[#EAE3D2]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center gap-2 font-serif text-xs">
-          <a
-            href={hrefFor('catalogue')}
-            onClick={(e) => {
-              e.preventDefault();
-              returnToCatalogue();
-            }}
-            className="inline-flex items-center gap-1.5 text-[#DFC07A] hover:text-[#F8F5EE] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Catalogue</span>
-          </a>
-          <span aria-hidden="true" className="text-[#C8A252]/55">
-            /
-          </span>
-          <button
-            type="button"
-            onClick={() => openCatalogueWith({genres: [livre.genrePrincipal]})}
-            className="hover:text-[#DFC07A] transition-colors cursor-pointer"
-          >
-            {livre.genrePrincipal}
-          </button>
-          <span aria-hidden="true" className="text-[#C8A252]/55">
-            /
-          </span>
-          <span className="text-[#F8F5EE] truncate max-w-xs sm:max-w-md">
-            {displayTitle.subtitle
-              ? `${displayTitle.title} — ${displayTitle.subtitle}`
-              : displayTitle.title}
-          </span>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 font-serif text-xs">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <a
+              href={hrefFor('catalogue')}
+              onClick={(e) => {
+                e.preventDefault();
+                returnToCatalogue();
+              }}
+              className="inline-flex items-center gap-1.5 text-[#DFC07A] hover:text-[#F8F5EE] transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Catalogue</span>
+            </a>
+            <span aria-hidden="true" className="text-[#C8A252]/55">
+              /
+            </span>
+            <button
+              type="button"
+              onClick={() => openCatalogueWith({genres: [livre.genrePrincipal]})}
+              className="hover:text-[#DFC07A] transition-colors cursor-pointer"
+            >
+              {livre.genrePrincipal}
+            </button>
+            <span aria-hidden="true" className="text-[#C8A252]/55">
+              /
+            </span>
+            <span className="text-[#F8F5EE] truncate max-w-xs sm:max-w-md">
+              {cleanBookTitle}
+            </span>
+          </div>
+
+          {isFromRandom && data.livres.length > 1 && (
+            <button
+              type="button"
+              onClick={handleAnotherRandomBook}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#DFC07A]/80 bg-gradient-to-r from-[#1B3B2B] via-[#224A36] to-[#1B3B2B] px-4 py-1 font-serif text-xs font-medium text-[#F5E1A8] hover:border-[#F2DCA2] hover:from-[#244D39] hover:to-[#244D39] hover:text-[#FFF8E4] transition-all whitespace-nowrap cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#DFC07A]" aria-hidden="true" />
+              <span>Un autre au hasard</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -675,6 +699,17 @@ export function BookDetailPage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                {isFromRandom && data.livres.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleAnotherRandomBook}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DFC07A] bg-gradient-to-r from-[#1B3B2B] via-[#224A36] to-[#1B3B2B] px-4 py-1.5 font-serif text-xs font-medium text-[#F5E1A8] hover:border-[#C8A252] hover:from-[#244D39] hover:to-[#244D39] hover:text-[#FFF8E4] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]" aria-hidden="true" />
+                    <span>Un autre au hasard</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => toggleBook(livre.id)}

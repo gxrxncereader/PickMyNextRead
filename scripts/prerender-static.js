@@ -40,6 +40,59 @@ function formatPublicAuthor(auteur) {
   return String(auteur ?? '').replace(/\s*\(exemple\)\s*/gi, '').trim();
 }
 
+function normalizeAuthorForSort(auteur) {
+  return formatPublicAuthor(auteur)
+    .replace(/\b([A-Za-zÀ-ÖØ-öø-ÿ])\.(?=[A-Za-zÀ-ÖØ-öø-ÿ])/g, '$1. ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeForTitleCompare(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[\u2019\u2018']/g, "'")
+    .replace(/[^a-z0-9']+/g, ' ')
+    .trim();
+}
+
+function formatCleanBookTitle(rawTitle) {
+  const trimmed = String(rawTitle ?? '').trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(
+    /^(.+?)(?:,\s*|\s+[–—-]\s+|\s+)(tome|livre|volume|vol\.?|t\.?)\s*([0-9]+(?:[.,][0-9]+)?|[ivxlcdm]+)\s*[:–—-]\s*(.+)$/i,
+  );
+  if (!match) return trimmed;
+  const prefix = match[1].trim();
+  const markerRaw = match[2].toLowerCase();
+  const numRaw = match[3].trim().replace(',', '.');
+  const suffix = match[4].trim();
+  const normPrefix = normalizeForTitleCompare(prefix);
+  const normSuffix = normalizeForTitleCompare(suffix);
+  const suffixWithoutTrailingVol = suffix
+    .replace(
+      /\s+(?:(?:tome|livre|volume|vol\.?|t\.?)\s*)?(?:[0-9]+(?:[.,][0-9]+)?|[ivxlcdm]+)$/i,
+      '',
+    )
+    .trim();
+  const normSuffixStripped = normalizeForTitleCompare(suffixWithoutTrailingVol);
+
+  if (
+    normPrefix &&
+    (normPrefix === normSuffix || (normSuffixStripped && normPrefix === normSuffixStripped))
+  ) {
+    const markerLabel = markerRaw.startsWith('livre')
+      ? 'Livre'
+      : markerRaw.startsWith('vol')
+        ? 'Volume'
+        : 'Tome';
+    const displayNum = /^[ivxlcdm]+$/i.test(numRaw) ? numRaw.toUpperCase() : numRaw;
+    return `${prefix} — ${markerLabel} ${displayNum}`;
+  }
+  return trimmed;
+}
+
 function truncateMetaDescription(text, maxLength = 155) {
   const normalized = String(text ?? '').replace(/\s+/g, ' ').trim();
   if (!normalized) return '';
@@ -82,8 +135,8 @@ function getBookTomeNumber(livre) {
 }
 
 function compareBooksByAuthorSagaTome(a, b) {
-  const authorCmp = formatPublicAuthor(a.auteur).localeCompare(
-    formatPublicAuthor(b.auteur),
+  const authorCmp = normalizeAuthorForSort(a.auteur).localeCompare(
+    normalizeAuthorForSort(b.auteur),
     'fr',
     {sensitivity: 'base'},
   );
@@ -108,6 +161,7 @@ function compareBooksByAuthorSagaTome(a, b) {
 }
 
 function buildBookMetaDescription(livre) {
+  const cleanTitle = formatCleanBookTitle(livre.titre);
   const authorLabel = formatPublicAuthor(livre.auteur);
   const topTropes = (Array.isArray(livre.tropes) ? livre.tropes : [])
     .filter(Boolean)
@@ -124,12 +178,13 @@ function buildBookMetaDescription(livre) {
   const ambiancePart =
     ambiances.length > 0 ? ` Ambiance : ${ambiances.join(', ')}.` : '';
   return truncateMetaDescription(
-    `${livre.titre} de ${authorLabel} (${livre.genrePrincipal || 'Fantasy'}). ${tropesPrefix}${ambiancePart} Avertissements et univers sur ${SITE_NAME}.`,
+    `${cleanTitle} de ${authorLabel} (${livre.genrePrincipal || 'Fantasy'}). ${tropesPrefix}${ambiancePart} Avertissements et univers sur ${SITE_NAME}.`,
     155,
   );
 }
 
 function buildBookJsonLd(livre, canonicalUrl, coverUrl) {
+  const cleanTitle = formatCleanBookTitle(livre.titre);
   const authorLabel = formatPublicAuthor(livre.auteur);
   const extraInfo = livre.infosComplementaires ?? {};
   const genres = Array.from(
@@ -142,7 +197,7 @@ function buildBookJsonLd(livre, canonicalUrl, coverUrl) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Book',
-    name: livre.titre,
+    name: cleanTitle,
     url: canonicalUrl,
     inLanguage: extraInfo.langue || 'fr',
     author: {
@@ -309,6 +364,7 @@ function renderHtmlPage(
 }
 
 function buildBookFallbackHtml(livre, coverUrl) {
+  const cleanTitle = formatCleanBookTitle(livre.titre);
   const author = formatPublicAuthor(livre.auteur);
   const tropes = (livre.tropes ?? []).filter(Boolean);
   const ambiances = (livre.ambiances ?? []).filter(Boolean);
@@ -318,10 +374,10 @@ function buildBookFallbackHtml(livre, coverUrl) {
   return [
     '<main style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:Georgia,serif;color:#141A24;">',
     `<p><a href="${BASE_PATH}catalogue">← Retour au catalogue ${escapeHtml(SITE_NAME)}</a></p>`,
-    `<h1>${escapeHtml(livre.titre)}</h1>`,
+    `<h1>${escapeHtml(cleanTitle)}</h1>`,
     `<p><strong>Auteur :</strong> ${escapeHtml(author)}${livre.editeur ? ` · <strong>Éditeur :</strong> ${escapeHtml(livre.editeur)}` : ''}${livre.genrePrincipal ? ` · <strong>Genre :</strong> ${escapeHtml(livre.genrePrincipal)}` : ''}</p>`,
     coverUrl
-      ? `<p><img src="${escapeHtml(coverUrl)}" alt="Couverture de ${escapeHtml(livre.titre)}" referrerpolicy="no-referrer" style="max-width:220px;height:auto;" /></p>`
+      ? `<p><img src="${escapeHtml(coverUrl)}" alt="Couverture de ${escapeHtml(cleanTitle)}" referrerpolicy="no-referrer" style="max-width:220px;height:auto;" /></p>`
       : '',
     resume ? `<section><h2>Résumé</h2><p>${escapeHtml(resume)}</p></section>` : '',
     tropes.length > 0
@@ -344,7 +400,7 @@ function buildTropeFallbackHtml(tropeConfig, books, featuredTropesMap) {
   const bookItems = topBooks
     .map(
       (b) =>
-        `<li><a href="${BASE_PATH}livre/${encodeURIComponent(b.id)}">${escapeHtml(b.titre)}</a> — ${escapeHtml(formatPublicAuthor(b.auteur))}</li>`,
+        `<li><a href="${BASE_PATH}livre/${encodeURIComponent(b.id)}">${escapeHtml(formatCleanBookTitle(b.titre))}</a> — ${escapeHtml(formatPublicAuthor(b.auteur))}</li>`,
     )
     .join('');
 
@@ -559,8 +615,9 @@ function prerenderStatic() {
     }
     seenIds.add(id);
 
+    const cleanTitle = formatCleanBookTitle(livre.titre);
     const author = formatPublicAuthor(livre.auteur);
-    const title = `${livre.titre} de ${author} — tropes, ambiance, avertissements | ${SITE_NAME}`;
+    const title = `${cleanTitle} de ${author} — tropes, ambiance, avertissements | ${SITE_NAME}`;
     const description = buildBookMetaDescription(livre);
     const canonicalUrl = `${SITE_URL}livre/${encodeURIComponent(id)}`;
     const rawCover = typeof livre.couverture === 'string' ? livre.couverture.trim() : '';
@@ -576,7 +633,7 @@ function prerenderStatic() {
       canonicalUrl,
       ogType: 'book',
       imageUrl: coverUrl,
-      imageAlt: `Couverture du roman ${livre.titre} de ${author}`,
+      imageAlt: `Couverture de ${cleanTitle} de ${author}`,
       jsonLd: bookJsonLd,
       dataPage: 'livre',
       rootInnerHtml: buildBookFallbackHtml(livre, coverUrl),
