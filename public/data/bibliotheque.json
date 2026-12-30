@@ -1,6 +1,6 @@
 {
   "version": "3.0",
-  "misAJourLe": "2026-12-19",
+  "misAJourLe": "2026-12-30",
   "taxonomie": {
     "genres": [
       "High Fantasy",
@@ -67663,6 +67663,1300 @@
       "selection": false,
       "exemple": false,
       "motifReliure": "grimoire"
+    },
+    {
+      "id": "deadly-divine-tome-1-le-nectar-du-mal",
+      "titre": "Deadly Divine, tome 1 : Le Nectar du mal",
+      "auteur": "Ella Fields",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/b6/32/38/b6323859-b058-dbbc-69e5-1c6d36c5eae7/9791033920830-001-x.jpeg/600x900bb.jpg",
+      "resume": "Elle aurait dû avoir peur… mais il est trop tard pour renoncer.\n\nElle, elle n’a pas de nom, pas de famille, rien. Échangée dès la naissance avec un autre enfant, elle n’a jamais trouvé sa place. Mais tout cela est bientôt terminé. À vingt ans, elle a enfin l’âge pour partir à la recherche de ses origines. Hélas, à la mort de sa tutrice, elle se voit condamnée à travailler dans une maison close pour régler ses dettes. Son premier client, un homme d’une irrésistible beauté à la stature imposante et au regard glacial, la terrifie. Et, lorsqu’elle apprend qu’il s’agit de Florian, le roi fae du royaume voisin et propriétaire de l’établissement dans lequel elle est employée, et qu’il a une proposition à lui faire, elle se doit d’accepter. Car en échange de devenir sa fiancée, Florian lui promet de l’aider à retrouver sa famille. Son rêve est sur le point de se réaliser. Mais, si pactiser avec un fae pour atteindre ses objectifs lui semblait être une bonne idée, c’en est une autre de tomber amoureuse d’un tyran sans cœur…",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Arranged Marriage",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Deadly Divine",
+        "tome": "1",
+        "pages": 414,
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Exploitation / Maison close, Trahison, Manipulation, Violences, Contenu sexuel explicite",
+        "isbn": "9782280508858"
+      },
+      "serie": "Deadly Divine",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 414,
+      "dateParution": "2025-03-05",
+      "isbn": "9782280508858"
+    },
+    {
+      "id": "deadly-divine-tome-2-la-furie-des-damnes",
+      "titre": "Deadly Divine, tome 2 : La Furie des damnés",
+      "auteur": "Ella Fields",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/04/04/8a/04048ab3-92dd-a9ca-ec8d-78582528b2ac/9791033921905-001-x.jpeg/600x900bb.jpg",
+      "resume": "Trahie par l’amour, condamnée par le sang…\n\nTullia n’aspirait qu’à une seule chose, retrouver sa famille et sa liberté. Elle voulait découvrir qui elle était, pourquoi on l’avait abandonnée. Mais il est des secrets qu’il vaut mieux laisser enfouis, et Tullia l’a appris à ses dépens. Son père, Molkan, l’a rejetée et torturée, la condamnant à porter la marque de la traîtresse. À présent, elle est plus seule que jamais, et, lorsque Florian remet la main sur elle, elle sait que sa liberté n’est plus qu’un lointain mirage. Pourtant, son époux n’est plus tout à fait celui qu’elle a connu. Derrière sa froideur et ses manigances se cache un homme prêt à risquer l’impossible pour l’aider à détruire Molkan. Tullia sait qu’elle ne doit pas tomber une seconde fois dans le piège, qu’elle doit garder ses sentiments à distance. Mais elle ne peut ignorer cette vérité troublante : même les êtres les plus impitoyables ont un cœur. Et parfois il faut un monstre pour en anéantir un autre.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Second Chance",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Deadly Divine",
+        "tome": "2",
+        "pages": 520,
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Torture, Trahison, Violence, Captivité, Contenu sexuel explicite",
+        "isbn": "9791033922254"
+      },
+      "serie": "Deadly Divine",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "epee",
+      "pages": 520,
+      "dateParution": "2025-05-07",
+      "isbn": "9791033922254"
+    },
+    {
+      "id": "la-couronne-d-emeraude-tome-1-la-derniere-heritiere",
+      "titre": "La Couronne d'émeraude, tome 1 : La Dernière Héritière",
+      "auteur": "Emilia Robinst",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/6d/fd/7c/6dfd7c2f-af2f-2e30-f761-727fc43225b5/9791033927259-001-x.jpeg/600x900bb.jpg",
+      "resume": "« — Est-ce condamnable de… vouloir vous embrasser, lady de Ravel ?\n\n— Moins que de vous y autoriser. »\n\nLe royaume de Valerhia est un pays enchanteur où les fées, dans leur bienveillance capricieuse, offrent à certains humains des dons spectaculaires… tandis que d’autres sont voués à vivre loin des éclats de la magie. Charlotte de Ravel, princesse héritière, s’apprête à entamer sa septième année à l’Akadémie de Magie, où elle apprend à forger sa maîtrise de la Terre. Mais sur ordre de sa mère, la reine douairière, elle se voit contrainte de subir un défilé de prétendants aux titres ronflants et aux ambitions soigneusement dissimulées. En effet, depuis la mort du roi dix ans plus tôt, le royaume se fracture sous la concupiscence des nobles et les manipulations d’un Haut-Conseil corrompu. Dans cette poudrière politique, un mariage arrangé pourrait apaiser les tensions… et qu’importe s’il faille sacrifier les désirs de la princesse. Car le devoir ne se choisit pas : il s’impose. Déchirée entre ses obligations royales et ce que son cœur réclame, Charlotte vacille ; d’autant que son attirance interdite pour Rhyens Darkhelm, un Magelame d’origine modeste en charge de protéger la couronne, ne cesse de se renforcer. Et lorsque le destin s’en mêle, cette passion défendue pourrait bien faire vaciller tout un royaume…",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love",
+        "Arranged Marriage",
+        "Slow Burn"
+      ],
+      "ambiances": [
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Sorcières & Mages"
+      ],
+      "spicy": 1,
+      "infosComplementaires": {
+        "serie": "La Couronne d'émeraude",
+        "tome": "1",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Intrigues politiques, Mariage arrangé",
+        "isbn": "9791033927259"
+      },
+      "serie": "La Couronne d'émeraude",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "dateParution": "2026-03-04",
+      "isbn": "9791033927259"
+    },
+    {
+      "id": "la-couronne-d-emeraude-tome-2-les-cendres-de-la-royaute",
+      "titre": "La Couronne d'émeraude, tome 2 : Les Cendres de la royauté",
+      "auteur": "Emilia Robinst",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/64/cc/04/64cc0408-ea2d-d7c6-9d46-410c7840cc50/9791033927266-001-x.jpeg/600x900bb.jpg",
+      "resume": "« Si quelqu’un peut me sauver, c’est elle. »\n\nAprès l’arrestation pour haute trahison du sergent Rhyens Darkhelm, la princesse Charlotte de Ravel n’a plus qu’un seul objectif : sauver l’homme qu’elle aime, quitte à braver le Haut-Conseil, défier l’autorité des Gouverneurs et compromettre un mariage arrangé censé garantir la paix du royaume. Certaines promesses valent davantage qu’une couronne.\n\nCependant, tandis que son destin se resserre autour d’elle, la Valerhia bascule dans une guerre politique et occulte. Dans l’ombre, l’Ordre des Malestigmas, ennemi ancestral de la couronne, œuvre telle une araignée, étendant fil après fil sa toile d’intrigues, de complots et de trahisons où chaque décision précipite davantage la princesse au cœur d’un jeu de pouvoir dont nul ne ressortira indemne.\n\nPrise entre devoir, amour et ténèbres grandissantes, elle devra bientôt affronter le choix le plus cruel : préserver son royaume… ou écouter son cœur.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love",
+        "Arranged Marriage"
+      ],
+      "ambiances": [
+        "Féerique",
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Sorcières & Mages"
+      ],
+      "spicy": 1,
+      "infosComplementaires": {
+        "serie": "La Couronne d'émeraude",
+        "tome": "2",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Complots politiques, Trahison, Guerre",
+        "isbn": "9791033927266"
+      },
+      "serie": "La Couronne d'émeraude",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "dateParution": "2026-04-01",
+      "isbn": "9791033927266"
+    },
+    {
+      "id": "la-couronne-d-emeraude-tome-3-la-guerre-des-couronnes",
+      "titre": "La Couronne d'émeraude, tome 3 : La Guerre des couronnes",
+      "auteur": "Emilia Robinst",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/3e/92/c0/3e92c0b4-404f-1610-9585-0807d68dec10/9791033927273-001-x.jpeg/600x900bb.jpg",
+      "resume": "« Je suis la reine. L’unique. »\n\nLe royaume de Valerhia est plongé dans le chaos, la guerre civile ravage le pays. Charlotte de Ravel, destituée et en fuite, trouve refuge aux Côtes d’Obsidienne tandis que Rhyens Darkhelm, devenu Commandant de la compagnie des Magelames, mène ses propres batailles pour le compte de celle qu’il considère comme la seule et unique reine de la Valerhia. À travers la poussière de la guerre, ils espèrent sauver leur peuple, protéger la magie des fées et, finalement, récupérer la couronne d’Émeraude. Mais le chemin vers la victoire est semé d’embûches : Charlotte pourra-t-elle reprendre ce qui lui revient de droit, ou le destin du royaume est-il désormais scellé ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Féerique",
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Sorcières & Mages"
+      ],
+      "spicy": 1,
+      "infosComplementaires": {
+        "serie": "La Couronne d'émeraude",
+        "tome": "3",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Guerre civile, Violence, Exil",
+        "isbn": "9791033927273"
+      },
+      "serie": "La Couronne d'émeraude",
+      "tome": 3,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "dateParution": "2026-06-03",
+      "isbn": "9791033927273"
+    },
+    {
+      "id": "les-ombres-de-nos-ames-tome-1-le-premier-sorcier",
+      "titre": "Les Ombres de nos Âmes, tome 1 : Le Premier Sorcier",
+      "auteur": "Jace Sailor",
+      "couverture": "https://leslibraires.b-cdn.net/D3eTPjjmAwHSpNI8DT5FTciG65I8ndTzSG_Dj-fXoI4/s:800:800/MTMxMDQyNDE.webp",
+      "resume": "Une âme brisée est dangereuse. Elle n’a plus rien à perdre.\n\nAstoria n’a jamais eu aucun contrôle sur sa vie. Son futur est tracé, son mariage arrangé scellé. Condamnée à épouser un homme qu’elle n’aime pas, Astoria est submergée par une rage dévastatrice et un besoin vital de libérer ses pouvoirs. Mais c’est impossible. Dans l’empire de Midlands, les hommes sont aux commandes, et les Gouverneurs dirigent et tirent les ficelles pour atteindre leurs ambitions politiques. Les femmes n’ont pas voix au chapitre et doivent restreindre leur utilisation de la magie.\n\nEnfin, c’était le cas… jusqu’à ce qu’elle fasse un pacte avec lui. Cet homme – ou plutôt cette ombre ténébreuse – sorti du puits. Si ses traits sont invisibles, sa voix grave a le don d’apaiser l’âme d’Astoria. Malgré son arrogance exaspérante, il semble en savoir beaucoup sur la manière de faire tomber les Gouverneurs. Afin de prendre sa revanche sur cette société inégalitaire et pourrie jusqu’à la moelle, Astoria va devoir lui faire confiance. Quitte à ce que cela se retourne contre elle et l’expose à des dangers bien plus mortels…",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Arranged Marriage",
+        "Morally Grey",
+        "Slow Burn"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sorcières & Mages"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Les Ombres de nos Âmes",
+        "tome": "1",
+        "pages": 912,
+        "anneeParution": "2024",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Mariage arrangé, Oppression, Violence, Manipulation",
+        "isbn": "9782280500500"
+      },
+      "serie": "Les Ombres de nos Âmes",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "grimoire",
+      "pages": 912,
+      "dateParution": "2024-09-04",
+      "isbn": "9782280500500"
+    },
+    {
+      "id": "les-ombres-de-nos-ames-tome-2-le-livre-de-verite",
+      "titre": "Les Ombres de nos Âmes, tome 2 : Le Livre de vérité",
+      "auteur": "Jace Sailor",
+      "couverture": "https://leslibraires.b-cdn.net/-2A5WiAnVVy_xEUIdl69unpjkmXtDMF7sM58CagYoQw/s:800:800/MTM0MDI4NjA.webp",
+      "resume": "Une âme amoureuse est indomptable. Elle se condamne pour protéger.\n\nAstoria n’a pas eu le choix : elle devait s’emparer du pouvoir par la force et condamner ses ennemis. À présent Gouverneuse de la Justice, elle est bien décidée à corriger les erreurs du passé et à rétablir justice et équité dans l’empire de Midlands. Elle n’a pas droit à l’erreur et ne doit en aucun cas montrer ses faiblesses aux Gouverneurs qui veulent la faire tomber. Seule contre tous, Astoria pourrait bien regretter sa décision concernant le Premier Sorcier. Pourtant, elle le sait, elle ne peut plus se fier à personne, et encore moins à un homme qui lui a menti. Il n’y a que ses ombres, noires et menaçantes, qui ont su la défendre, la protéger. Mais, si elle veut sauver Midlands de la guerre qui se prépare, Astoria doit faire la différence entre alliés et ennemis… Et savoir dans quelle catégorie placer Fehnyr.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sorcières & Mages"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Les Ombres de nos Âmes",
+        "tome": "2",
+        "pages": 864,
+        "anneeParution": "2024",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Guerre, Trahison, Violence, Intrigues politiques",
+        "isbn": "9782280500517"
+      },
+      "serie": "Les Ombres de nos Âmes",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "grimoire",
+      "pages": 864,
+      "dateParution": "2024-11-20",
+      "isbn": "9782280500517"
+    },
+    {
+      "id": "chronique-d-un-royaume-en-feu-tome-1",
+      "titre": "Chronique d'un royaume en feu, tome 1",
+      "auteur": "R. C. Lacroix",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/35/7a/96/357a9647-51a8-c234-895e-0611451ebd39/9791033924623-001-x.jpeg/600x900bb.jpg",
+      "resume": "À Nélénor, le pouvoir se transmet par le sang. Et celui de Sena Davenmore n’a jamais été assez pur.\n\nExilée du pays de Yapthar, Sena croyait trouver à Nélénor la plus prestigieuse université du royaume des faes, et un nouveau départ. À la place, elle découvre un monde gangrené par l’arrogance et la cruauté, où la magie sert à dominer plutôt qu’à guérir. Méprisée pour ses origines, surveillée à cause de ses pouvoirs instables, Sena apprend vite que la moindre erreur peut lui coûter sa place, voire la vie. Mais, parmi tous ces visages qui la toisent avec dédain, il y a l’héritier du trône, Ashille Constantinos. Élevé dans une cage dorée, éduqué selon les traditions cruelles de sa lignée, Ashille est froid, calculateur, façonné pour régner… et pourtant, une multitude d’émotions semblent déstabiliser le jeune homme à son contact. Or, cette attirance qu’ils éprouvent est aussi dévastatrice qu’interdite. Non seulement parce que, en tant que membre de la famille royale, le prince ne doit en aucun cas laisser son masque d’indifférence se fissurer, mais surtout parce que les Yaptharii sont tout en bas de l’échelle sociale. Le simple fait de poser son regard sur elle est une insulte à son rang… mais éveille pourtant un désir immense, qui le consume tant il le sait impossible.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Dark Academia",
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "serie": "Chronique d'un royaume en feu",
+        "tome": "1",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Discrimination / Caste, Cruauté, Harcèlement, Violences",
+        "isbn": "9791033924623"
+      },
+      "serie": "Chronique d'un royaume en feu",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "dateParution": "2026-01-07",
+      "isbn": "9791033924623"
+    },
+    {
+      "id": "chronique-d-un-royaume-en-feu-tome-2",
+      "titre": "Chronique d'un royaume en feu, tome 2",
+      "auteur": "R. C. Lacroix",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b8/cd/42/b8cd4252-3d82-4d6e-7c23-cfa12ad606ca/9791033924630-001-x.jpeg/600x900bb.jpg",
+      "resume": "S’aimer pourrait les sauver… ou les détruire.\n\nArrachée au monde humain et aux siens contre son gré, brisée par la cruauté des faes et la captivité… Sena Davenmore porte désormais les marques d’un traumatisme que personne ne peut comprendre, et d’un pouvoir qu’elle ne maîtrise plus. Sa magie, autrefois instable, se déchaîne à présent – et Ashille Constantinos est le seul capable d’apaiser la tempête qui bouillonne en elle. Pourtant, après avoir défié son sang, sa caste et le royaume entier pour elle, le prince n’est plus cet héritier glacial et arrogant : il vacille, rongé par la culpabilité, la colère… et un désir qu’il n’a plus la force de taire. Mais, alors que le continent sombre dans la guerre et que le roi-dragon étend son emprise, ils doivent faire face à une vérité impossible : leur attirance interdite est toujours une faiblesse dont leurs ennemis comptent bien se servir. Mais comment sauver un royaume quand on peine encore à se sauver soi-même ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Épique",
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Dragons"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Chronique d'un royaume en feu",
+        "tome": "2",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Captivité, Traumatisme, Guerre, Violences",
+        "isbn": "9791033924630"
+      },
+      "serie": "Chronique d'un royaume en feu",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "dragon",
+      "dateParution": "2026-02-04",
+      "isbn": "9791033924630"
+    },
+    {
+      "id": "the-coven-tome-1-the-coven",
+      "titre": "The Coven, tome 1 : The Coven",
+      "auteur": "Harper L. Woods",
+      "couverture": "https://leslibraires.b-cdn.net/cYURZYrudtjBhl-9QQgiLoylYNuuVrlP8BOUBh2bpK8/s:800:800/MTI5MzMwMTU.webp",
+      "resume": "Le Cercle lui avait tout pris. Et un jour il le regretterait.\n\nWillow est née dans le seul but d’accomplir son destin et la mission confiée par son père. Sous les terres de Crystal Hollow sont enfouis les ossements de son ancêtre assassinée par le Cercle, l’organisation de sorcières et de sorciers qu’elle a toujours appris à haïr. Ce n’est qu’en récupérant ces reliques qu’elle accédera à toute la puissance de son pouvoir et sera en mesure de frapper le Cercle en plein cœur. Ses objectifs sont simples : 1. Séduire Gray, le directeur de l’université de Hollow’s Grave ; 2. Découvrir tout ce qu’il sait ; 3. Trouver les ossements ; 4. Venger sa lignée. Mais comment Willow pourrait-elle parvenir à ses fins alors que le regard bleu acier de Gray la fait osciller entre une féroce envie de lui arracher la tête et une attirance malsaine qui consume son cœur ? Il a le don de la détourner de ses priorités, tout en étant peut-être le pire danger de tous. Mais Willow est née pour détruire le Cercle, et elle ne mourra pas tant qu’ils ne seront pas tous anéantis.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Forbidden Love",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Dark Academia"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sorcières & Mages"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "The Coven",
+        "tome": "1",
+        "pages": 380,
+        "anneeParution": "2024",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Manipulation, Violence, Meurtre, Vengeance, Contenu sexuel explicite",
+        "isbn": "9782280497145"
+      },
+      "serie": "The Coven",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "grimoire",
+      "pages": 380,
+      "dateParution": "2024-04-03",
+      "isbn": "9782280497145"
+    },
+    {
+      "id": "the-coven-tome-2-the-cursed",
+      "titre": "The Coven, tome 2 : The Cursed",
+      "auteur": "Harper L. Woods",
+      "couverture": "https://leslibraires.b-cdn.net/x5t8k3VLj0L_t8_acVeR49WQx1IBglJ1TN_hLSVaxdk/s:800:800/MTI5MzE1NjI.webp",
+      "resume": "La vie m’avait brisée. Gray, lui, m’a détruite.\n\nIl l’a trahie. Chaque caresse, chaque baiser, chaque murmure n’était en réalité que mensonge et manipulation. Gray lui a affirmé qu’elle n’était pas qu’un simple pion à ses yeux, et Willow y a cru. Mais la vérité est tout autre, aussi tranchante et assassine qu’une lame empoisonnée : elle n’est qu’une marionnette entre les mains d’un homme dangereux. Mais cela va cesser. Après tout, Gray est son ennemi, il l’a toujours été, et ce n’est pas parce que le cœur de Willow s’enflamme et brûle de désir chaque fois qu’il pose les yeux sur elle que cela va changer quoi que ce soit. À présent, le temps n’est plus à la vengeance, mais à la rédemption. Et Willow est bien déterminée à faire tout ce qui est en son pouvoir pour rectifier les tords qu’elle a causés et protéger son Cercle contre la fureur de Gray. Quel qu’en soit le prix.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Dark Academia"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sorcières & Mages"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "The Coven",
+        "tome": "2",
+        "pages": 464,
+        "anneeParution": "2024",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Trahison, Manipulation, Violence, Contenu sexuel explicite",
+        "isbn": "9782280497152"
+      },
+      "serie": "The Coven",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "grimoire",
+      "pages": 464,
+      "dateParution": "2024-05-02",
+      "isbn": "9782280497152"
+    },
+    {
+      "id": "the-hunt-jace-sailor",
+      "titre": "The Hunt",
+      "auteur": "Jace Sailor",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ae/b1/3e/aeb13e46-b50f-6189-4383-c3e71e45333b/9791033923329-001-x.jpeg/600x900bb.jpg",
+      "resume": "Après notre premier baiser, je lui avais déjà vendu mon âme.\n\n3… 2… 1…\n\nCOUREZ !\n\n« The Hunt », ce jeu de traque humaine organisé pour la période d’Halloween vient de commencer, et Olivia trépigne d’impatience. Dissimulée derrière son masque, elle se sent invincible. Plus de pression liée à son travail, plus de rivalité avec son insupportable collègue pour remporter le projet architectural le plus ambitieux de l’université de Cambridge. Mais ce qu’elle n’avait pas prévu, c’est que ses nuits d’octobre seraient hantées par un autre type de rivalité. Dans la pénombre, Olivia croise le chemin d’un mystérieux inconnu. Sous son masque de Ghostface, il lui offre une échappatoire, une chance de laisser derrière elle ses peurs, sa colère, ses sombres secrets. Olivia ne devrait pas céder à l’attirance qu’elle ressent envers cet homme, tout comme elle sait que dévoiler sa véritable identité pourrait tout détruire. Non, le mieux c’est qu’ils ignorent tout l’un de l’autre. Car, si les masques tombaient, Ghostface voudrait-il toujours d’elle ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Dark Academia",
+        "Automnale"
+      ],
+      "geographie": [],
+      "creatures": [],
+      "spicy": 2,
+      "infosComplementaires": {
+        "pages": 500,
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Traque, Jeu dangereux, Rivalité",
+        "isbn": "9791033923312"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "cle",
+      "pages": 500,
+      "dateParution": "2025-09-17",
+      "isbn": "9791033923312"
+    },
+    {
+      "id": "le-loup-et-la-chasseuse",
+      "titre": "Le Loup et la Chasseuse",
+      "auteur": "Quentin Touillon",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/37/93/7c/37937c93-c86f-f61e-4323-5d2fa03936a2/9791033925415-001-x.jpeg/600x900bb.jpg",
+      "resume": "Promenons-nous dans les rues,\n\nPendant que les monstres y tuent…\n\nEt si vous découvriez que les princes charmants des contes de fées sont en réalité des tueurs impitoyables qui ont longtemps persécuté les créatures surnaturelles ? Au point où elle en est, Emma y croit sans difficulté. Après tout, elle a l’impression de perdre la boule depuis des semaines à force de voir des visages monstrueux se superposer furtivement à ceux des gens qu'elle croise ou d’enquêter sur des meurtres mis en scène telles des versions macabres des histoires. Et cerise sur le gâteau, un loup-garou beaucoup trop sexy pour être fiable lui apprend qu’elle descend d’une lignée de Chasseurs… et qu’elle devra choisir : céder à sa nature de Chasseuse ou réécrire les règles d'un monde où monstres et humains pourraient coexister. Sa décision pourrait bien changer le cours de l'histoire... et peut-être même donner une nouvelle fin aux contes de fées !",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Urban Fantasy",
+      "tags": [
+        "Romantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Réécriture de conte"
+      ],
+      "ambiances": [],
+      "geographie": [],
+      "creatures": [
+        "Loups-garous",
+        "Monstres"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Meurtres, Violence, Enquête criminelle",
+        "isbn": "9791033925415"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "epee",
+      "dateParution": "2026-09-02",
+      "isbn": "9791033925415"
+    },
+    {
+      "id": "heliopolis-hortense-sambre",
+      "titre": "Héliopolis",
+      "auteur": "Hortense Sambre",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/47/49/20/47492010-e87c-070a-45a6-4f6bc21f5211/9791033925712-001-x.jpeg/600x900bb.jpg",
+      "resume": "Il veut tout d’elle : son âme, sa magie et son cœur.\n\n2500 après J.-C.\n\nRavagé par la Grande Catastrophe, le monde n’est plus qu’un désert où subsistent quelques millions d’hommes. Pour sauver la Terre et ne pas disparaître, les dieux égyptiens doivent à tout prix couronner un nouveau pharaon. Seth, le dieu des ténèbres, et Bastet, la puissante fille de Rê, sont choisis pour cette mission. Leur quête les mène vers Séléné et Hélios, des jumeaux aux pouvoirs mystérieux, qui pourraient changer le destin du monde. Intrigué puis fasciné, Seth tente de résister à l’attraction magnétique qu’il ressent pour Séléné. Une telle union, contraire aux lois divines, est-elle seulement possible ? Et comment Séléné pourrait-elle accepter son désir de possession totale ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dystopie",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Mythologie égyptienne"
+      ],
+      "geographie": [
+        "Afrique du Nord & Égypte"
+      ],
+      "creatures": [
+        "Dieux & Créatures mythiques"
+      ],
+      "spicy": 1,
+      "infosComplementaires": {
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Monde post-apocalyptique, Relation de pouvoir / Possession",
+        "isbn": "9791033925712"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "astrolabe",
+      "dateParution": "2026-06-03",
+      "isbn": "9791033925712"
+    },
+    {
+      "id": "le-prince-n-embrassera-pas-la-princesse",
+      "titre": "Le Prince n'embrassera pas la princesse",
+      "auteur": "Claire Barret",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ce/5d/32/ce5d32c2-794b-c353-a097-8fe45bf1c1c7/9791033925088-001-x.jpeg/600x900bb.jpg",
+      "resume": "Deux royaumes en guerre, deux princes, deux princesses… et bien des complications !\n\nJaspe et Béryl, prince et princesse du royaume de l’Aube, ont toujours su que leur destin de ne leur appartenait pas. Cependant, ils ne s’attendaient pas à une telle nouvelle ! Pour mettre fin au conflit séculaire qui oppose leur royaume à celui du Crépuscule, ils vont devoir épouser les héritiers de ce dernier et séjourner à leur cour. Ils n’espéraient certes pas un mariage d’amour cependant, au fil des semaines, une vérité s’impose : les fiancés sont bien mal assortis et s’ennuient ensemble. Jaspe est bien plus à l’aise avec Saule, facétieux et décidé à bousculer sa morale trop rigide ; Béryl est éblouie par Acacia et sa joie de vivre. Alors que des voix s’élèvent contre la paix et que la guerre menace de reprendre, chacun devra choisir quelle voie suivre : celle du devoir… ou celle du cœur ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Arranged Marriage",
+        "Forbidden Love",
+        "Réécriture de conte"
+      ],
+      "ambiances": [
+        "Féerique",
+        "Humoristique"
+      ],
+      "geographie": [],
+      "creatures": [],
+      "spicy": 1,
+      "infosComplementaires": {
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Mariage arrangé, Conflit entre royaumes",
+        "isbn": "9791033925088"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "dateParution": "2025-12-03",
+      "isbn": "9791033925088"
+    },
+    {
+      "id": "la-petite-pension-magique-des-coeurs-cabosses",
+      "titre": "La Petite Pension magique des cœurs cabossés",
+      "auteur": "Daphné Lourette",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f4/b2/06/f4b206b3-47b1-7706-d25d-c093babfaeb6/9791033925323-001-x.jpeg/600x900bb.jpg",
+      "resume": "Entre tartes aux pommes et enchantements au coin du feu, le cœur de deux êtres que tout oppose pourrait bien s’emballer…\n\nDans une campagne paisible peuplée de créatures magiques, il existe une demeure bien particulière : la résidence des Tilleuls enchantés. Des fenêtres de cette maison s’échappe le doux fumet de pâtisseries sucrées et de chocolats chauds fumants, et, si l’on tend l’oreille, on peut entendre une satyre débonnaire siffloter en cuisinant, un grand-père facétieux bricoler, un petit garçon féru de bêtises piquer une part de gâteau, ou encore un joueur invétéré de cartes se chamailler avec de petites fées malicieuses… Ce lieu cosy et hors du temps, Ellie-Rose l'a construit de ses propres mains et elle le protège farouchement. Alors, lorsque Liam se présente devant leur porte, elle se cabre immédiatement. Car Liam n’est autre que le fils du général Luxus, un militaire haut gradé qui fait rage dans tout le pays et a brisé, un à un, chacun de ses précieux pensionnaires. Et qu’importe si le jeune homme au regard doré se montre aussi doux que sympathique, s’attirant toutes les bonnes grâces de ses amis… elle ne se laissera pas berner par son petit jeu d’acteur !",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Cozy Fantasy",
+      "tags": [
+        "Romantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Found Family",
+        "Enemies to Lovers",
+        "Grumpy / Sunshine"
+      ],
+      "ambiances": [
+        "Cozy",
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Dieux & Créatures mythiques"
+      ],
+      "spicy": 1,
+      "infosComplementaires": {
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Traumatismes de guerre, Deuil",
+        "isbn": "9791033925323"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "lanterne",
+      "dateParution": "2025-11-05",
+      "isbn": "9791033925323"
+    },
+    {
+      "id": "d-ecailles-et-de-flammes",
+      "titre": "D'écailles et de flammes",
+      "auteur": "Cherylin A. Nash et Lou Jazz",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8d/33/43/8d33435b-4929-09f2-c430-22ea8e17ffd0/9791033922988-001-x.jpeg/600x900bb.jpg",
+      "resume": "Deux dragons. Deux femmes au destin exceptionnel. Et un désir brûlant qui couve.\n\nSur l’île de Dorfar, chaque année, les dragons choisissent leur protecteur. Eden Walksilver, princesse fougueuse au sang noble, attend son Inferno, persuadée qu’un dragon de feu lui est destiné. Slash, bergère rebelle venue des plaines, n’attend rien – et surtout pas d’être celle que le feu élit. Mais, quand les œufs éclosent, le destin se moque des certitudes : Eden reçoit Kryos, un dragon d’eau, et Slash, à la surprise de tous, hérite d’Ashen, un redoutable et rare Inferno. Propulsées dans un monde d’entraînement intense et de menaces grandissantes, les deux jeunes filles devront apprendre à apprivoiser leur dragon… et leurs émotions. Car, si la guerre couve à l’horizon, un autre brasier grandit en silence : celui du désir.\n\nElles n’étaient pas censées s’aimer. Elles n’étaient même pas censées se supporter. Mais parfois, le feu et l’eau ne s’éteignent pas – ils se transforment.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Forced Proximity",
+        "Forbidden Love"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Dragons"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Entraînement brutal, Menace de guerre",
+        "isbn": "9791033922988"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "dragon",
+      "dateParution": "2025-08-06",
+      "isbn": "9791033922988"
+    },
+    {
+      "id": "gothikana-runyx",
+      "titre": "Gothikana",
+      "auteur": "RuNyx",
+      "couverture": "https://leslibraires.b-cdn.net/0KCorhZNpnaBKCL1Mi6hdaLmodl4SDrHGLQdn8f0c_c/s:800:800/MTM1MjY4OTc.webp",
+      "resume": "Il est le diable. Son interdit. Sa folie.\n\nVerenmore n’a rien d’une université ordinaire. Corvina l’a su dès qu’elle a aperçu les tours gothiques se dresser à travers le brouillard. Ici, elle a enfin une chance de trouver sa place. Alors rien ne la fera fuir. Ni la forêt interdite, dans laquelle elle aime s’aventurer seule, ni les voix étranges qu’elle entend depuis son arrivée, ni même les rumeurs effroyables qui hantent les couloirs de l’école. En revanche, les regards appuyés de Vad Deverell, son professeur de littérature, ont le don de la mettre dans tous ses états. Est-ce parce que Corvina rêve que celui qu’on surnomme le diable aux yeux d’argent soit le premier à poser les mains sur elle ? Ou est-ce dû à ce pressentiment qu’il est étroitement lié aux secrets macabres de Verenmore ? Des secrets que Corvina compte bien découvrir, au risque d’y perdre son cœur… ou la raison.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love",
+        "Age Gap",
+        "Morally Grey",
+        "Grumpy / Sunshine"
+      ],
+      "ambiances": [
+        "Gothique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Fantômes & Esprits"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "pages": 414,
+        "anneeParution": "2023",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Relation professeur-étudiante, Disparitions / Meurtres, Contenu sexuel explicite",
+        "isbn": "9782280494526"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "lanterne",
+      "pages": 414,
+      "dateParution": "2023-09-06",
+      "isbn": "9782280494526"
+    },
+    {
+      "id": "le-prince-des-abysses",
+      "titre": "Le Prince des abysses",
+      "auteur": "Morgane Plich",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/74/97/dd/7497dd85-8701-ad6b-7c8e-05ebd71be2b0/9791033926603-001-x.jpeg/600x900bb.jpg",
+      "resume": "Il est le dieu de l'Océan... et le pirate le plus insupportable de tout l'archipel !\n\nPrête à tout pour sauver son frère Nalu, enlevé par une bande de pirates, Mahina embarque sur un navire aux voiles noircies par les tempêtes, se jurant qu'elle traversera des océans entiers pour le retrouver, quitte à se faire passer pour un homme ! Mais à bord, chacun semble prêt à lui planter un couteau dans le dos, les flots renferment des créatures terrifiantes, et le capitaine du navire... est d'une arrogance et d'un charisme sans pareils. On dit d'Arion, qu'on surnomme « Le Prince des Abysses », qu'il est immortel, sans pitié... maudit. Et il recherche les mêmes perles magiques que celle qui détient Nalu. Leurs destins se mêlent étroitement sur les flots déchaînés du Pacifique et, alors que leurs joutes verbales rivalisent de violence avec les vagues, Mahina découvre qu'il n'est autre que le dieu de l'Océan en personne... Or, on ne défie pas la mer sans y laisser son coeur.",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Slow Burn",
+        "Found Family",
+        "Forced Proximity"
+      ],
+      "ambiances": [
+        "Maritime"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Dieux & Créatures mythiques",
+        "Monstres"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "pages": 480,
+        "anneeParution": "2027",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Enlèvement, Piraterie, Violence en mer",
+        "isbn": "9791033930792"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "astrolabe",
+      "pages": 480,
+      "dateParution": "2027-01-13",
+      "isbn": "9791033930792"
+    },
+    {
+      "id": "jeu-de-vilains-tome-1-la-reine-de-denae",
+      "titre": "Jeu de Vilains, tome 1 : La Reine de Dénæ",
+      "auteur": "Mélody L. Janvoie",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/bd/b5/1b/bdb51be6-0625-2118-a3b1-acacd79b87b9/9791033923237-001-x.jpeg/600x900bb.jpg",
+      "resume": "Tatianna, princesse de Dénae, n'a qu'un seul but : détruire Eleazar, héritier des Terres Déchues. Ennemis mortels, ils s'affrontent sans relâche depuis l'enfance, laissant derrière eux des cicatrices et attisant leur obsession grandissante de prendre le dessus sur l'autre. Tatianna est sûre d'une chose : elle le hait.\n\nAlors lorsque Eleazar débarque dans sa tente sur le front pour lui faire une offre, elle est stupéfaite. Il lui propose de mettre fin à la guerre et d'unir leurs forces contre les sorciers qui menacent leurs royaumes. Pour cela, elle doit lier son âme à la sienne et vivre à ses côtés, une opportunité qu'elle compte bien saisir pour l'anéantir.\n\nMais le lien éveille bientôt des sensations qu'ils n'avaient pas prévues. Ils éprouvent les mêmes émotions, les mêmes blessures et un désir qui les pousse toujours l'un vers l'autre. Sauront-ils résister à cette passion avant qu'elle les consume ?",
+      "editeur": "&H",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Arranged Marriage",
+        "Forced Proximity",
+        "Soulmates"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sorcières & Mages"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Jeu de Vilains",
+        "tome": "1",
+        "pages": 720,
+        "anneeParution": "2027",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Guerre, Violence, Lien forcé",
+        "isbn": "9791033923220"
+      },
+      "serie": "Jeu de Vilains",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 720,
+      "dateParution": "2027-01-13",
+      "isbn": "9791033923220"
+    },
+    {
+      "id": "harmonia-aux-yeux-d-hiver",
+      "titre": "Harmonia aux Yeux d'Hiver",
+      "auteur": "Lynn Clairo",
+      "couverture": "https://leslibraires.b-cdn.net/PtZEFkhHVammcWA-dfzc8BOdruBqIBbj808Y0op551Y/s:800:800/MTc2Mzc3Mzg.webp",
+      "resume": "« Chaque nuit, elle rêve qu'elle est Harmonia. Chaque jour, elle s'efface un peu plus. »\n\nDans la ville de Saint-Hilaire, tout tourne autour de l'ancienne gare et de ses trains vers le Loin-Hivernal — un ailleurs gelé où le temps s'arrête, et d'où reviennent des voyageurs décolorés, figés entre deux âges.\n\nBlanche Véral, elle, n'a jamais pris ce train. Mais chaque fois qu'elle s'endort, elle devient Harmonia : une chanteuse adulée, libre, éclatante. Là-bas, dans ses rêves, elle existe enfin.\n\nAlors Blanche s'y attache. S'y accroche. Et peu à peu, commence à disparaître.\n\nMais l'Hiver n'est pas un simple refuge. Il observe. Il réclame.\n\nEt il ne laisse jamais repartir ceux qui s'y sentent enfin vivants…",
+      "editeur": "Éditions Le Héron d'Argent",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Low Fantasy",
+      "tags": [
+        "Adulte"
+      ],
+      "tropes": [],
+      "ambiances": [
+        "Hivernale",
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [],
+      "spicy": 0,
+      "infosComplementaires": {
+        "pages": 258,
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "isbn": "9782386180705"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "cle",
+      "pages": 258,
+      "dateParution": "2026-01-13",
+      "isbn": "9782386180705"
+    },
+    {
+      "id": "au-coeur-de-l-hiver",
+      "titre": "Au Cœur de l'Hiver",
+      "auteur": "Eve Mattatia",
+      "couverture": "https://leslibraires.b-cdn.net/Y86Mu6VxCXBeI9OyCPhjJnEULpJ7WmLLn5091RGyeB0/s:800:800/MTczNDU4Mjg.webp",
+      "resume": "Il était une fois un monde d'Hiver en déliquescence, où le soleil se fragmente en morceaux.\n\nIl était une fois les Flots du Temps où erre Crocs-Nuit, un dragon dont on a volé le coeur.\n\nIl était une fois un roi impuissant, dont la Volonté a été raflée par le peuple des Ombres.\n\nCette quête est celle de Yelen l'Immortelle, mercenaire aux lèvres de glace.\n\nCoupable d'un crime cosmique, son orgueil sera sa chute…\n\n« Une réécriture dark fantasy du conte de la Reine des Neiges, sur les terres glaciales d'Helmar. »",
+      "editeur": "Éditions Le Héron d'Argent",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Dark Fantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Réécriture de conte"
+      ],
+      "ambiances": [
+        "Hivernale"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Dragons"
+      ],
+      "spicy": 0,
+      "infosComplementaires": {
+        "pages": 360,
+        "anneeParution": "2023",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "isbn": "9782386180019"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "epee",
+      "pages": 360,
+      "dateParution": "2023-11-29",
+      "isbn": "9782386180019"
+    },
+    {
+      "id": "le-dernier-chant-d-une-sirene",
+      "titre": "Le Dernier Chant d'une Sirène",
+      "auteur": "Stéphanie Skrobala",
+      "couverture": "https://leslibraires.b-cdn.net/VU8Q3xvdfBG3bP20si5IEjEqvXTayEWVQ5yvg3H_3i8/s:800:800/MTczNDUwNDg.webp",
+      "resume": "Il était une fois, une puissante sorcière des mers qui offrit des jambes à la petite sirène, en échange de sa voix. Mais celle-ci, amoureuse, refusa par la suite d'obéir aux ordres de la magicienne. Elle préféra se changer en écume, plutôt que de tuer son prince adoré. Déchaînant, par son sacrifice, la fureur de son propre père, le Roi des Océans…\n\nValentina n'a pas le choix : Enki est ivre de rage. Elle doit fuir, loin de la mer. Devenir elle-même l'une de ces créatures à deux pattes qu'elle méprise tant. Désormais prisonnière de sa nouvelle forme dans un monde qu'elle déteste, la sorcière rumine sa vengeance.\n\nTiens… et si elle commençait par cet abruti de prince ?",
+      "editeur": "Éditions Le Héron d'Argent",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Dark Fantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Réécriture de conte"
+      ],
+      "ambiances": [
+        "Maritime",
+        "Féerique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Sirènes & Tritons",
+        "Sorcières & Mages"
+      ],
+      "spicy": 0,
+      "infosComplementaires": {
+        "pages": 330,
+        "anneeParution": "2025",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "isbn": "9782386180163"
+      },
+      "serie": "",
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "epee",
+      "pages": 330,
+      "dateParution": "2025-05-29",
+      "isbn": "9782386180163"
+    },
+    {
+      "id": "the-wolf-king-tome-1-the-wolf-king",
+      "titre": "The Wolf King, tome 1 : The Wolf King",
+      "auteur": "Lauren Palphreyman",
+      "couverture": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/ec/b8/20/ecb82063-1d1a-b0bc-af19-3a421a028c7f/9782385792480.jpg/600x900bb.jpg",
+      "resume": "\" Je veux être libérée de ce à quoi je suis destinée. \"\n\nLa princesse Aurora étouffe entre les murs du palais où elle vit. Son avenir est scellé : elle est promise à un mariage arrangé avec un seigneur cruel qu'elle redoute.\n\nLa veille de ses noces, lors d'un combat où des loups-garous capturés sont forcés de s'entretuer pour divertir les humains, Aurora ose un acte interdit : elle épargne la vie d'un jeune loup. Ce geste attire l'attention de Callum, le puissant alpha qui s'apprêtait à l'abattre.\n\nConvaincu qu'elle est la clé de la victoire des Loups dans la guerre qui se prépare, il parvient à s'échapper et l'entraîne dans les terres sauvages où les clans s'unissent contre les humains. Pour Aurora, c'est l'occasion inespérée d'échapper à son destin.\n\nÀ mesure que leurs secrets se dévoilent et que l'attirance interdite s'intensifie entre eux, une vérité s'impose : humaine ou loup, chacun cache ses propres chaînes.\n\nBientôt, Aurora et Callum se retrouvent pris entre deux feux – là où un choix pourrait tout briser... ou tout sauver.",
+      "editeur": "Chatterley",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Enemies to Lovers",
+        "Forbidden Love",
+        "Forced Proximity",
+        "Arranged Marriage"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Loups-garous",
+        "Métamorphes"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "serie": "The Wolf King",
+        "tome": "1",
+        "pages": 530,
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Captivité, Combats forcés, Mariage arrangé, Violence",
+        "isbn": "9782385792473"
+      },
+      "serie": "The Wolf King",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 530,
+      "dateParution": "2026-06-11",
+      "isbn": "9782385792473"
+    },
+    {
+      "id": "the-wolf-king-tome-2-the-night-prince",
+      "titre": "The Wolf King, tome 2 : The Night Prince",
+      "auteur": "Lauren Palphreyman",
+      "couverture": "",
+      "resume": "\" Tu es la seule qui puisse nous sauver. \"\n\nDepuis qu'elle a quitté le royaume des Hommes, Aurora voit toutes ses certitudes s'effondrer. Tandis que Callum rassemble les clans pour renverser son frère James, le cruel roi Loup, la jeune princesse devient l'enjeu d'un conflit qui la dépasse. Revendiquée par James selon les anciennes lois des Loups, elle est sauvée par Blake, l'énigmatique alpha de Lowfell, qui lient leurs vies contre sa volonté.\n\nDésormais, Aurora ressent ses émotions, ses pensées... et parfois même son influence, qui vient perturber sa relation avec Callum et compliquer une situation déjà périlleuse.\n\nEntre les manipulations de Blake et les forces obscures menaçant le royaume, elle comprend que son rôle dans cette guerre n'a plus rien de celui d'une simple princesse en exil.\n\nÀ mesure que les alliances se fragilisent et que de sombres puissances s'éveillent, Aurora devra choisir en qui placer sa confiance. Car le destin du royaume pourrait bien reposer entre ses mains... et son cœur.",
+      "editeur": "Chatterley",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "High Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Forbidden Love",
+        "Morally Grey",
+        "Forced Proximity"
+      ],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Loups-garous",
+        "Métamorphes"
+      ],
+      "spicy": 2,
+      "infosComplementaires": {
+        "serie": "The Wolf King",
+        "tome": "2",
+        "pages": 576,
+        "anneeParution": "2027",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Manipulation, Lien forcé, Guerre, Captivité",
+        "isbn": "9782385792497"
+      },
+      "serie": "The Wolf King",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 576,
+      "dateParution": "2027-02-11",
+      "isbn": "9782385792497"
+    },
+    {
+      "id": "fae-de-l-au-dela-tome-1-la-fiancee-de-la-mort",
+      "titre": "Faë de l'au-delà, tome 1 : La Fiancée de la Mort",
+      "auteur": "Lexi C. Foss",
+      "couverture": "https://m.media-amazon.com/images/I/717PjnKOTbL._SL1500_.jpg",
+      "resume": "Une nouvelle version de Perséphone et Hadès\navec une touche de « pourquoi choisir ».\n\nLe dieu de la Mort dit que je suis sa fiancée perdue depuis longtemps.\nSon âme sœur.\nUne Oméga qui l’a trahi il y a deux mille ans.\n\nIl croit que mes souvenirs sont la clé de notre survie.\nSeulement, ce sont des souvenirs que je ne possède plus.\nParce que je ne suis pas celle qu’il croit.\n\nJe suis Serapina, pas Perséphone.\nUne humaine, pas une Oméga.\nEt ce nœud dont il n’arrête pas de parler ? Non, ça ne s’approchera pas de moi.\n\nSauf qu’Hadès n’est pas le seul à menacer de me revendiquer avec son nœud. Morphée, le dieu des Rêves, prétend que je lui appartiens aussi.\n\nSans parler de Maliki, le garde Faë sexy chargé de ma captivité.\nCe Faë mortel a un corps façonné par le péché et un sourire en coin\nqui me fait douter de ma santé mentale.\n\nCes trois hommes veulent accéder à mon nid. À mon cœur. À mon esprit.\n\nC’est ce dernier point qui m’effraie le plus. Parce que si je suis vraiment l’Oméga qui a trahi les miens, je ne suis pas digne d’être une déesse. Et encore moins leur déesse. Et que se passera-t-il alors ?",
+      "editeur": "Auto-édition",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Reverse Harem",
+        "Soulmates",
+        "Forced Proximity",
+        "Morally Grey"
+      ],
+      "ambiances": [
+        "Mythologie grecque"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Dieux & Créatures mythiques"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Faë de l'au-delà",
+        "tome": "1",
+        "pages": 312,
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Captivité, Relations multiples / Reverse Harem, Omégaverse, Contenu sexuel explicite",
+        "isbn": "9781685304645"
+      },
+      "serie": "Faë de l'au-delà",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 312,
+      "dateParution": "2026-11-17",
+      "isbn": "9781685304645"
+    },
+    {
+      "id": "fae-de-l-au-dela-tome-2-un-nid-de-mensonges",
+      "titre": "Faë de l'au-delà, tome 2 : Un nid de mensonges",
+      "auteur": "Lexi C. Foss",
+      "couverture": "https://m.media-amazon.com/images/I/71pMcEXeV4L._SL1500_.jpg",
+      "resume": "Je suis traquée par toute l’espèce des Faë du Mythe.\nPourquoi ?\nParce que je vais bientôt avoir mes premières chaleurs.\n\nPendant des années, j’ai juste été Serapina, l’humaine.\nMaintenant, je suis Sera, l’Oméga Faë du Mythe.\nEt apparemment, je recèle des secrets vieux de plusieurs millénaires dans mon âme.\n\nDonc, non seulement j’essaie de retrouver les souvenirs cachés quelque part dans mon esprit, mais je suis aussi en fuite… avec trois Faë irrésistibles.\n\nHadès, le dieu de la Mort.\nMorphée, le dieu des Rêves.\nMaliki, l’exécuteur de la Mort.\n\nJe suis quasi sûre que leur présence va me faire entrer en chaleur plus tôt que prévu.\nCe qui va me faire perdre l’esprit et me rendre vulnérable.\n\nPuis-je faire confiance à mes nouveaux gardiens pour me protéger ?\nOu est-ce que je vais me retrouver embrouillée dans un nid de mensonges ?\n\nJe ferais mieux de démêler cet écheveau rapidement.\nParce que les Alphas sauvages ne sont pas les seuls à me traquer…\nLa vérité va éclater.\nEt elle pourrait bien nous détruire tous.",
+      "editeur": "Auto-édition",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Reverse Harem",
+        "Soulmates",
+        "Forced Proximity"
+      ],
+      "ambiances": [
+        "Mythologie grecque"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Dieux & Créatures mythiques"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Faë de l'au-delà",
+        "tome": "2",
+        "pages": 390,
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Traque, Relations multiples / Reverse Harem, Omégaverse, Contenu sexuel explicite",
+        "isbn": "9781685304881"
+      },
+      "serie": "Faë de l'au-delà",
+      "tome": 2,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 390,
+      "dateParution": "2026-11-24",
+      "isbn": "9781685304881"
+    },
+    {
+      "id": "fae-de-l-au-dela-tome-3-mythes-enchevetres",
+      "titre": "Faë de l'au-delà, tome 3 : Mythes enchevêtrés",
+      "auteur": "Lexi C. Foss",
+      "couverture": "https://m.media-amazon.com/images/I/71WO7vkqAyL._SL1360_.jpg",
+      "resume": "Je me souviens de tout maintenant.\nChaque acte sordide.\nChaque mensonge.\nChaque manipulation.\n\nMon âme a été dupée par la seule Alpha en qui j’aurais pu avoir confiance.\nEnfermée dans une enveloppe mortelle.\nEt ancrée dans un plan de non-existence.\n\nJe suis déterminée à libérer les Faë du Mythe innocents empêtrés dans cette toile ancestrale.\nMais je dois d’abord trouver comment libérer mon Oméga intérieure.\nCe qui s’avère plus compliqué que je l’aurais imaginé.\n\nLes trois Faë dominants de ma vie sont déterminées à m’aider.\nMe protéger.\nM’accoupler.\n\nMais pour survivre, il faut que nous formions un cercle de compagnons, ce qui me semble impossible.\nMaliki et Morphée ne font plus confiance aux intentions d’Hadès.\nEt Hadès n’est pas du genre à jouer en équipe.\n\nSi nous ne parvenons pas à trouver une issue, nous risquons d’être à jamais prisonniers des mythes de notre passé.\nOu bien je pourrais être contrainte de faire un choix.\nUn choix qui me brisera le cœur.\nEt qui détruira mon âme…",
+      "editeur": "Auto-édition",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Romantasy",
+      "tags": [
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [
+        "Reverse Harem",
+        "Soulmates"
+      ],
+      "ambiances": [
+        "Mythologie grecque"
+      ],
+      "geographie": [],
+      "creatures": [
+        "Faes & Fées",
+        "Dieux & Créatures mythiques"
+      ],
+      "spicy": 3,
+      "infosComplementaires": {
+        "serie": "Faë de l'au-delà",
+        "tome": "3",
+        "pages": 444,
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte",
+        "avertissements": "Manipulation, Relations multiples / Reverse Harem, Omégaverse, Contenu sexuel explicite",
+        "isbn": "9781685304942"
+      },
+      "serie": "Faë de l'au-delà",
+      "tome": 3,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": false,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "couronne",
+      "pages": 444,
+      "dateParution": "2026-12-01",
+      "isbn": "9781685304942"
+    },
+    {
+      "id": "arkaldor-les-seigneurs-de-la-creation-tome-1-radiance-declinante",
+      "titre": "Arkaldor - Les Seigneurs de la création, tome 1 : Radiance déclinante",
+      "auteur": "Athanase Oarion",
+      "couverture": "",
+      "resume": "",
+      "editeur": "Auto-édition",
+      "dateAjout": "2026-12-30",
+      "genrePrincipal": "Epic Fantasy",
+      "tags": [
+        "High Fantasy",
+        "Dark Fantasy",
+        "Adulte"
+      ],
+      "tropes": [],
+      "ambiances": [
+        "Épique"
+      ],
+      "geographie": [],
+      "creatures": [],
+      "spicy": 0,
+      "infosComplementaires": {
+        "serie": "Arkaldor - Les Seigneurs de la création",
+        "tome": "1",
+        "anneeParution": "2026",
+        "langue": "Français",
+        "publicCible": "Adulte"
+      },
+      "serie": "Arkaldor - Les Seigneurs de la création",
+      "tome": 1,
+      "coupDeCoeur": false,
+      "fantasyFrancophone": true,
+      "selection": false,
+      "exemple": false,
+      "motifReliure": "epee"
     }
   ]
 }
