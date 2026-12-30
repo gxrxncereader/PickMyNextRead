@@ -7,6 +7,7 @@ import {
   Compass,
   ExternalLink,
   Feather,
+  Heart,
   Share2,
   ShoppingBag,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import {
 } from '../components/ornaments/EngravedDividers';
 import {IlluminatedDropCap} from '../components/ornaments/IlluminatedDropCap';
 import {useLibrary} from '../context/LibraryContext';
+import {useReadingList} from '../context/ReadingListContext';
 import {useRouter} from '../context/RouterContext';
 import {
   buildAbsoluteSiteUrl,
@@ -53,6 +55,7 @@ import {
 
 export function BookDetailPage() {
   const {data} = useLibrary();
+  const {isInList, toggleBook} = useReadingList();
   const {route, navigate, openBook, openCatalogueWith, returnToCatalogue, hrefFor} =
     useRouter();
 
@@ -647,34 +650,64 @@ export function BookDetailPage() {
                 </button>
               </p>
 
-              <button
-                type="button"
-                onClick={handleShareBook}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  shareFeedback === 'copied' || shareFeedback === 'shared'
-                    ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE]'
-                    : 'border-[#C8A252] bg-[#FCFBF7] text-[#141A24] hover:bg-[#152238] hover:text-[#F8F5EE]'
-                }`}
-              >
-                {shareFeedback === 'copied' || shareFeedback === 'shared' ? (
-                  <Check
-                    className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]"
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => toggleBook(livre.id)}
+                  aria-pressed={isInList(livre.id)}
+                  title={
+                    isInList(livre.id)
+                      ? 'Dans ma liste (cliquer pour retirer)'
+                      : 'Ajouter à ma liste'
+                  }
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    isInList(livre.id)
+                      ? 'border-[#C8A252] bg-[#4E1D2B] text-[#F8F5EE] hover:bg-[#3A1420]'
+                      : 'border-[#C8A252] bg-[#FCFBF7] text-[#141A24] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE]'
+                  }`}
+                >
+                  <Heart
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      isInList(livre.id)
+                        ? 'fill-[#DFC07A] text-[#DFC07A]'
+                        : 'text-[#4E1D2B]'
+                    }`}
                     aria-hidden="true"
                   />
-                ) : (
-                  <Share2
-                    className="h-3.5 w-3.5 shrink-0 text-[#9E7D38]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span>
-                  {shareFeedback === 'shared'
-                    ? 'Fiche partagée !'
-                    : shareFeedback === 'copied'
-                      ? 'Lien copié !'
-                      : 'Partager cette fiche'}
-                </span>
-              </button>
+                  <span>
+                    {isInList(livre.id) ? 'Dans ma liste' : 'Ajouter à ma liste'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleShareBook}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 font-serif text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    shareFeedback === 'copied' || shareFeedback === 'shared'
+                      ? 'border-[#C8A252] bg-[#1B3B2B] text-[#F8F5EE]'
+                      : 'border-[#C8A252] bg-[#FCFBF7] text-[#141A24] hover:bg-[#152238] hover:text-[#F8F5EE]'
+                  }`}
+                >
+                  {shareFeedback === 'copied' || shareFeedback === 'shared' ? (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-[#DFC07A]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Share2
+                      className="h-3.5 w-3.5 shrink-0 text-[#9E7D38]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {shareFeedback === 'shared'
+                      ? 'Fiche partagée !'
+                      : shareFeedback === 'copied'
+                        ? 'Lien copié !'
+                        : 'Partager cette fiche'}
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div

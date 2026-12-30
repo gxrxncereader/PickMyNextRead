@@ -1,4 +1,6 @@
 import React, {useEffect, useRef} from 'react';
+import {Heart} from 'lucide-react';
+import {useReadingList} from '../context/ReadingListContext';
 import {useRouter} from '../context/RouterContext';
 import {Livre} from '../types/library';
 import {
@@ -39,10 +41,12 @@ export function BookCard({
   compact = false,
 }: BookCardProps) {
   const {openBook, hrefFor} = useRouter();
+  const {isInList, toggleBook} = useReadingList();
   const isHoveredRef = useRef(false);
   const publicAuthor = formatPublicAuthor(livre.auteur);
   const displayTitle = formatBookDisplayTitle(livre.titre);
   const spicyLevel = livre.spicy ?? 0;
+  const saved = isInList(livre.id);
 
   useEffect(() => {
     return () => {
@@ -108,46 +112,81 @@ export function BookCard({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <a
-        href={hrefFor('livre', livre.id)}
-        onClick={handleClick}
-        className={`flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A252] ${
+      <div
+        className={`flex flex-1 flex-col ${
           compact ? 'mx-auto w-full max-w-[195px]' : ''
         }`}
       >
         <div className="book-stage-3d relative w-full">
-          {/* Local fairy twinkle sparkles appearing softly around the cover on hover */}
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="card-sparkle pointer-events-none absolute -left-2.5 top-6 z-20 h-3.5 w-3.5 drop-shadow-[0_0_5px_rgba(200,162,82,0.8)]"
+          <a
+            href={hrefFor('livre', livre.id)}
+            onClick={handleClick}
+            className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A252]"
           >
-            <path
-              d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5L8 0.5Z"
-              fill="#DFC07A"
-            />
-          </svg>
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="card-sparkle pointer-events-none absolute -right-2 bottom-10 z-20 h-3 w-3 drop-shadow-[0_0_5px_rgba(200,162,82,0.8)]"
-            style={{animationDelay: '0.45s'}}
-          >
-            <path
-              d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5L8 0.5Z"
-              fill="#C8A252"
-            />
-          </svg>
+            {/* Local fairy twinkle sparkles appearing softly around the cover on hover */}
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="card-sparkle pointer-events-none absolute -left-2.5 top-6 z-20 h-3.5 w-3.5 drop-shadow-[0_0_5px_rgba(200,162,82,0.8)]"
+            >
+              <path
+                d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5L8 0.5Z"
+                fill="#DFC07A"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="card-sparkle pointer-events-none absolute -right-2 bottom-10 z-20 h-3 w-3 drop-shadow-[0_0_5px_rgba(200,162,82,0.8)]"
+              style={{animationDelay: '0.45s'}}
+            >
+              <path
+                d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5L8 0.5Z"
+                fill="#C8A252"
+              />
+            </svg>
 
-          <div className={shape === 'arch' ? 'book-tilt-3d fairy-arch-tilt' : 'book-tilt-3d rounded-[8px]'}>
-            <BookCover livre={livre} size={compact ? 'sm' : 'md'} shape={shape} />
-          </div>
+            <div className={shape === 'arch' ? 'book-tilt-3d fairy-arch-tilt' : 'book-tilt-3d rounded-[8px]'}>
+              <BookCover livre={livre} size={compact ? 'sm' : 'md'} shape={shape} />
+            </div>
+          </a>
+
+          {/* Personal reading-list heart button (bottom-right, never overlaps top-right Wax Seal) */}
+          <button
+            type="button"
+            onClick={() => toggleBook(livre.id)}
+            aria-pressed={saved}
+            aria-label={
+              saved
+                ? `Retirer « ${displayTitle.title} » de ma liste`
+                : `Ajouter « ${displayTitle.title} » à ma liste`
+            }
+            title={saved ? 'Dans ma liste (cliquer pour retirer)' : 'Ajouter à ma liste'}
+            className={`absolute bottom-2 right-2 z-30 flex h-9 w-9 items-center justify-center rounded-full border shadow-[0_6px_14px_-4px_rgba(13,22,38,0.45)] backdrop-blur-xs transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A252] ${
+              saved
+                ? 'border-[#DFC07A] bg-[#4E1D2B] text-[#F8F5EE] hover:bg-[#3A1420]'
+                : 'border-[#C8A252]/80 bg-[#FAF7F0]/92 text-[#4E1D2B] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE]'
+            }`}
+          >
+            <Heart
+              className={`h-4 w-4 transition-transform ${
+                saved ? 'fill-[#F8F5EE] scale-105' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
 
         {/* Clean editorial metadata on parchment ground */}
-        <div className={`flex flex-1 flex-col ${compact ? 'mt-2.5' : 'mt-4'}`}>
+        <a
+          href={hrefFor('livre', livre.id)}
+          onClick={handleClick}
+          className={`flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A252] ${
+            compact ? 'mt-2.5' : 'mt-4'
+          }`}
+        >
           <div className="flex items-center justify-between gap-1.5">
             <p
               className={`font-serif text-[#4E1D2B] truncate ${
@@ -233,8 +272,8 @@ export function BookCard({
               Ajouté le {formatFrenchDate(livre.dateAjout)}
             </p>
           )}
-        </div>
-      </a>
+        </a>
+      </div>
     </article>
   );
 }

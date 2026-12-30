@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import {Layout} from './components/Layout';
 import {LibraryProvider} from './context/LibraryContext';
+import {ReadingListProvider} from './context/ReadingListContext';
 import {getRouterBasename, RouterProvider} from './context/RouterContext';
 import {AboutPage} from './pages/AboutPage';
 import {AdminPage} from './pages/AdminPage';
@@ -19,6 +20,7 @@ import {CoulissesPage} from './pages/CoulissesPage';
 import {GrimoirePage} from './pages/GrimoirePage';
 import {HomePage} from './pages/HomePage';
 import {MentionsLegalesPage} from './pages/MentionsLegalesPage';
+import {MyListPage} from './pages/MyListPage';
 import {NewArrivalsPage} from './pages/NewArrivalsPage';
 import {PublishersPage} from './pages/PublishersPage';
 
@@ -36,53 +38,62 @@ function LegacyCatalogueHtmlRedirect() {
   return <Navigate to={`/catalogue${location.search}`} replace />;
 }
 
+function LegacyMyListHtmlRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/ma-liste${location.search}`} replace />;
+}
+
 export default function App() {
   const basename = getRouterBasename();
 
   return (
     <LibraryProvider>
-      <BrowserRouter basename={basename}>
-        <RouterProvider>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/catalogue" element={<CataloguePage />} />
-              <Route path="/livre/:id" element={<BookDetailPage />} />
-              <Route path="/livre" element={<BookDetailPage />} />
-              <Route path="/nouveautes" element={<NewArrivalsPage />} />
-              <Route path="/grimoire" element={<GrimoirePage />} />
-              <Route path="/editeurs" element={<PublishersPage />} />
-              <Route path="/coulisses" element={<CoulissesPage />} />
-              <Route path="/a-propos" element={<AboutPage />} />
-              <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
-              <Route path="/confidentialite" element={<ConfidentialitePage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+      <ReadingListProvider>
+        <BrowserRouter basename={basename}>
+          <RouterProvider>
+            <Layout>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/catalogue" element={<CataloguePage />} />
+                <Route path="/livre/:id" element={<BookDetailPage />} />
+                <Route path="/livre" element={<BookDetailPage />} />
+                <Route path="/nouveautes" element={<NewArrivalsPage />} />
+                <Route path="/grimoire" element={<GrimoirePage />} />
+                <Route path="/editeurs" element={<PublishersPage />} />
+                <Route path="/coulisses" element={<CoulissesPage />} />
+                <Route path="/ma-liste" element={<MyListPage />} />
+                <Route path="/a-propos" element={<AboutPage />} />
+                <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
+                <Route path="/confidentialite" element={<ConfidentialitePage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/admin" element={<AdminPage />} />
 
-              {/* Backwards-compatible redirects from former .html paths */}
-              <Route path="/index.html" element={<Navigate to="/" replace />} />
-              <Route path="/catalogue.html" element={<LegacyCatalogueHtmlRedirect />} />
-              <Route path="/livre.html" element={<LegacyBookHtmlRedirect />} />
-              <Route path="/nouveautes.html" element={<Navigate to="/nouveautes" replace />} />
-              <Route path="/grimoire.html" element={<Navigate to="/grimoire" replace />} />
-              <Route path="/editeurs.html" element={<Navigate to="/editeurs" replace />} />
-              <Route path="/coulisses.html" element={<Navigate to="/coulisses" replace />} />
-              <Route path="/a-propos.html" element={<Navigate to="/a-propos" replace />} />
-              <Route
-                path="/mentions-legales.html"
-                element={<Navigate to="/mentions-legales" replace />}
-              />
-              <Route
-                path="/confidentialite.html"
-                element={<Navigate to="/confidentialite" replace />}
-              />
-              <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
-              <Route path="/admin.html" element={<Navigate to="/admin" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Layout>
-        </RouterProvider>
-      </BrowserRouter>
+                {/* Backwards-compatible redirects from former .html paths */}
+                <Route path="/index.html" element={<Navigate to="/" replace />} />
+                <Route path="/catalogue.html" element={<LegacyCatalogueHtmlRedirect />} />
+                <Route path="/livre.html" element={<LegacyBookHtmlRedirect />} />
+                <Route path="/nouveautes.html" element={<Navigate to="/nouveautes" replace />} />
+                <Route path="/grimoire.html" element={<Navigate to="/grimoire" replace />} />
+                <Route path="/editeurs.html" element={<Navigate to="/editeurs" replace />} />
+                <Route path="/coulisses.html" element={<Navigate to="/coulisses" replace />} />
+                <Route path="/ma-liste.html" element={<LegacyMyListHtmlRedirect />} />
+                <Route path="/a-propos.html" element={<Navigate to="/a-propos" replace />} />
+                <Route
+                  path="/mentions-legales.html"
+                  element={<Navigate to="/mentions-legales" replace />}
+                />
+                <Route
+                  path="/confidentialite.html"
+                  element={<Navigate to="/confidentialite" replace />}
+                />
+                <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
+                <Route path="/admin.html" element={<Navigate to="/admin" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Layout>
+          </RouterProvider>
+        </BrowserRouter>
+      </ReadingListProvider>
     </LibraryProvider>
   );
 }

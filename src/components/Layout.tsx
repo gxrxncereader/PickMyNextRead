@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import {Menu, X} from 'lucide-react';
+import {Heart, Menu, X} from 'lucide-react';
 import {useLibrary} from '../context/LibraryContext';
+import {useReadingList} from '../context/ReadingListContext';
 import {useRouter} from '../context/RouterContext';
 import {PageId} from '../types/library';
 import {BotanicalSideVines} from './ornaments/BotanicalSideVines';
@@ -25,6 +26,7 @@ const LEGAL_ITEMS: {id: PageId; label: string}[] = [
 export function Layout({children}: {children: React.ReactNode}) {
   const {route, navigate, hrefFor} = useRouter();
   const {data} = useLibrary();
+  const {count: readingListCount} = useReadingList();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -46,11 +48,13 @@ export function Layout({children}: {children: React.ReactNode}) {
     navigate(page);
   };
 
+  const isMyListActive = route.page === 'ma-liste';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F5EE] text-[#141A24]">
       {/* Clean Editorial Top Bar in Midnight Blue & Aged Brass */}
       <header className="sticky top-0 z-40 border-b border-[#C8A252]/35 bg-[#0D1626]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 lg:gap-5 px-4 sm:px-6 lg:px-8">
           {/* Brand Wordmark */}
           <a
             href={hrefFor('accueil')}
@@ -60,10 +64,10 @@ export function Layout({children}: {children: React.ReactNode}) {
             Pick My <span className="italic font-normal text-[#DFC07A]">Next Read</span>
           </a>
 
-          {/* Primary Desktop Navigation (7 links on lg+ so nothing ever overflows on tablet) */}
+          {/* Primary Desktop Navigation + Personal Reading List Counter */}
           <nav
             aria-label="Navigation principale"
-            className="hidden lg:flex items-center lg:gap-5 xl:gap-7"
+            className="hidden lg:flex items-center lg:gap-4 xl:gap-6"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -75,7 +79,7 @@ export function Layout({children}: {children: React.ReactNode}) {
                   href={hrefFor(item.id)}
                   onClick={(e) => handleNav(e, item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-1 font-serif text-[13.5px] xl:text-sm tracking-wide transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative py-1 font-serif text-[13px] xl:text-sm tracking-wide transition-colors whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#DFC07A]'
                       : 'text-[#EAE3D2]/85 hover:text-[#F8F5EE]'
@@ -91,22 +95,90 @@ export function Layout({children}: {children: React.ReactNode}) {
                 </a>
               );
             })}
+
+            <a
+              href={hrefFor('ma-liste')}
+              onClick={(e) => handleNav(e, 'ma-liste')}
+              aria-current={isMyListActive ? 'page' : undefined}
+              aria-label={`Ma liste (${readingListCount} ${
+                readingListCount > 1 ? 'livres' : 'livre'
+              })`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-serif text-[13px] xl:text-sm tracking-wide transition-colors whitespace-nowrap shrink-0 ${
+                isMyListActive
+                  ? 'border-[#DFC07A] bg-[#4E1D2B] text-[#F8F5EE]'
+                  : 'border-[#C8A252]/50 bg-[#152238]/75 text-[#EAE3D2] hover:border-[#DFC07A] hover:text-[#F8F5EE]'
+              }`}
+            >
+              <Heart
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  readingListCount > 0 || isMyListActive
+                    ? 'fill-[#DFC07A] text-[#DFC07A]'
+                    : 'text-[#DFC07A]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Ma liste</span>
+              <span
+                className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
+                  readingListCount > 0
+                    ? 'bg-[#C8A252] text-[#0D1626]'
+                    : 'bg-[#0D1626]/70 text-[#EAE3D2]/75'
+                }`}
+              >
+                {readingListCount}
+              </span>
+            </a>
           </nav>
 
-          {/* Mobile & Tablet Hamburger Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation-drawer"
-            aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            className="inline-flex lg:hidden h-11 items-center gap-2 rounded-[6px] border border-[#C8A252]/45 bg-[#152238]/60 px-3 text-[#F8F5EE] hover:border-[#DFC07A] hover:bg-[#152238] transition-colors cursor-pointer"
-          >
-            <span className="hidden sm:inline font-serif text-xs tracking-wide text-[#EAE3D2]">
-              {mobileMenuOpen ? 'Fermer' : 'Menu'}
-            </span>
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile & Tablet Quick Reading-List Link + Hamburger Toggle */}
+          <div className="flex lg:hidden items-center gap-2">
+            <a
+              href={hrefFor('ma-liste')}
+              onClick={(e) => handleNav(e, 'ma-liste')}
+              aria-current={isMyListActive ? 'page' : undefined}
+              aria-label={`Ma liste (${readingListCount} ${
+                readingListCount > 1 ? 'livres' : 'livre'
+              })`}
+              className={`inline-flex h-11 items-center gap-1.5 rounded-[6px] border px-2.5 sm:px-3 font-serif text-xs transition-colors whitespace-nowrap ${
+                isMyListActive
+                  ? 'border-[#DFC07A] bg-[#4E1D2B] text-[#F8F5EE]'
+                  : 'border-[#C8A252]/45 bg-[#152238]/60 text-[#F8F5EE] hover:border-[#DFC07A] hover:bg-[#152238]'
+              }`}
+            >
+              <Heart
+                className={`h-4 w-4 shrink-0 ${
+                  readingListCount > 0 || isMyListActive
+                    ? 'fill-[#DFC07A] text-[#DFC07A]'
+                    : 'text-[#DFC07A]'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline text-[#EAE3D2]">Ma liste</span>
+              <span
+                className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
+                  readingListCount > 0
+                    ? 'bg-[#C8A252] text-[#0D1626]'
+                    : 'bg-[#0D1626]/70 text-[#EAE3D2]/80'
+                }`}
+              >
+                {readingListCount}
+              </span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              className="inline-flex h-11 items-center gap-2 rounded-[6px] border border-[#C8A252]/45 bg-[#152238]/60 px-3 text-[#F8F5EE] hover:border-[#DFC07A] hover:bg-[#152238] transition-colors cursor-pointer"
+            >
+              <span className="hidden sm:inline font-serif text-xs tracking-wide text-[#EAE3D2]">
+                {mobileMenuOpen ? 'Fermer' : 'Menu'}
+              </span>
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Airy Mobile & Tablet Navigation Drawer */}
@@ -149,6 +221,38 @@ export function Layout({children}: {children: React.ReactNode}) {
                     </a>
                   );
                 })}
+
+                <a
+                  href={hrefFor('ma-liste')}
+                  onClick={(e) => handleNav(e, 'ma-liste')}
+                  aria-current={isMyListActive ? 'page' : undefined}
+                  className={`flex min-h-[46px] items-center justify-between rounded-[8px] px-4 font-serif text-[15px] transition-colors ${
+                    isMyListActive
+                      ? 'bg-[#4E1D2B] text-[#F8F5EE] border border-[#DFC07A]/65 font-medium'
+                      : 'border border-[#C8A252]/35 bg-[#152238]/55 text-[#EAE3D2] hover:bg-[#152238] hover:text-[#F8F5EE]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Heart
+                      className={`h-4 w-4 ${
+                        readingListCount > 0 || isMyListActive
+                          ? 'fill-[#DFC07A] text-[#DFC07A]'
+                          : 'text-[#DFC07A]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>Ma liste</span>
+                  </span>
+                  <span
+                    className={`inline-flex min-w-[24px] items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                      readingListCount > 0
+                        ? 'bg-[#C8A252] text-[#0D1626]'
+                        : 'bg-[#0D1626]/70 text-[#EAE3D2]/80'
+                    }`}
+                  >
+                    {readingListCount}
+                  </span>
+                </a>
               </div>
             </nav>
           </>
@@ -193,6 +297,20 @@ export function Layout({children}: {children: React.ReactNode}) {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a
+                    href={hrefFor('ma-liste')}
+                    onClick={(e) => handleNav(e, 'ma-liste')}
+                    className="inline-flex items-center gap-1.5 text-[#EAE3D2]/80 hover:text-[#DFC07A] transition-colors"
+                  >
+                    <span>Ma liste</span>
+                    {readingListCount > 0 && (
+                      <span className="text-xs text-[#DFC07A] tabular-nums">
+                        ({readingListCount})
+                      </span>
+                    )}
+                  </a>
+                </li>
               </ul>
             </div>
 

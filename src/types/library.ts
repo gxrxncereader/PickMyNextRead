@@ -197,6 +197,7 @@ export type PageId =
   | 'grimoire'
   | 'editeurs'
   | 'coulisses'
+  | 'ma-liste'
   | 'a-propos'
   | 'mentions-legales'
   | 'confidentialite'
