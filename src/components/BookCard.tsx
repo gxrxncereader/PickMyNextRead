@@ -236,7 +236,7 @@ export function BookCard({
 
           {subtitleNote ? (
             <p
-              className={`border-t border-[#DFD6C3] font-serif text-[#4A5362] line-clamp-2 ${
+              className={`border-t border-[#DFD6C3] font-serif text-[#4E1D2B]/90 line-clamp-3 ${
                 compact ? 'mt-2 pt-1.5 text-[11px] leading-snug' : 'mt-2.5 pt-2 text-xs'
               }`}
             >

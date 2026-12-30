@@ -940,69 +940,152 @@ export interface BookRecommendation {
 export function getSimilarBooks(
   target: Livre,
   allBooks: Livre[],
-  limit = 4,
+  limit = 6,
 ): BookRecommendation[] {
   const targetGenres = new Set(getBookGenres(target).map(normalizeText));
-  const targetTropes = new Set(target.tropes.map(normalizeText));
-  const targetAmbiances = new Set(target.ambiances.map(normalizeText));
+  const targetPrimaryGenre = normalizeText(target.genrePrincipal);
+  const targetTropes = new Set((target.tropes ?? []).map(normalizeText));
+  const targetAmbiances = new Set((target.ambiances ?? []).map(normalizeText));
   const targetGeographie = new Set((target.geographie ?? []).map(normalizeText));
   const targetCreatures = new Set((target.creatures ?? []).map(normalizeText));
-  const targetTags = new Set(target.tags.map(normalizeText));
+  const targetPublics = new Set(getBookPublics(target).map(normalizeText));
+  const targetSpicy = normalizeSpicyLevel(target.spicy ?? 0);
+
+  // Strictly exclude the target book itself AND every volume of the same saga/series
+  const targetSerieNorm = normalizeText(getBookExplicitSerie(target) ?? '');
+  const sagaCollection = getSagaBooks(target, allBooks);
+  const excludedIds = new Set<string>([
+    target.id,
+    ...(sagaCollection?.volumes.map((v) => v.livre.id) ?? []),
+  ]);
 
   const scored: BookRecommendation[] = [];
 
   for (const candidate of allBooks) {
-    if (candidate.id === target.id) continue;
+    if (excludedIds.has(candidate.id)) continue;
+    const candidateSerieNorm = normalizeText(getBookExplicitSerie(candidate) ?? '');
+    if (targetSerieNorm && candidateSerieNorm && candidateSerieNorm === targetSerieNorm) {
+      continue;
+    }
+
     let score = 0;
+    // Collect genuine shared tags with priority weight so the 2-3 strongest surface first
+    const sharedPoints: {label: string; weight: number}[] = [];
+
+    // 1. Tropes partagés (poids fort)
+    for (const trope of candidate.tropes ?? []) {
+      if (targetTropes.has(normalizeText(trope))) {
+        score += 5.0;
+        sharedPoints.push({label: trope, weight: 5.0});
+      }
+    }
+
+    // 2. Ambiances partagées
+    for (const ambiance of candidate.ambiances ?? []) {
+      if (targetAmbiances.has(normalizeText(ambiance))) {
+        score += 3.4;
+        sharedPoints.push({label: ambiance, weight: 3.4});
+      }
+    }
+
+    // 3. Créatures partagées
+    for (const creature of candidate.creatures ?? []) {
+      if (targetCreatures.has(normalizeText(creature))) {
+        score += 3.0;
+        sharedPoints.push({label: creature, weight: 3.0});
+      }
+    }
+
+    // 4. Géographie partagée
+    for (const geo of candidate.geographie ?? []) {
+      if (targetGeographie.has(normalizeText(geo))) {
+        score += 3.0;
+        sharedPoints.push({label: geo, weight: 3.0});
+      }
+    }
+
+    // 5. Même public (Young Adult / Adulte)
+    const candidatePublics = getBookPublics(candidate);
+    const sharedPublic = candidatePublics.find((pub) =>
+      targetPublics.has(normalizeText(pub)),
+    );
+    if (sharedPublic) {
+      score += 2.4;
+      sharedPoints.push({label: sharedPublic, weight: 2.4});
+    }
+
+    // 6. Spicy proche (même niveau ou ±1)
+    const candidateSpicy = normalizeSpicyLevel(candidate.spicy ?? 0);
+    const spicyDiff = Math.abs(targetSpicy - candidateSpicy);
+    if (spicyDiff === 0) {
+      score += 2.2;
+    } else if (spicyDiff === 1) {
+      score += 1.0;
+    }
+
+    // 7. Genre partagé (signal complémentaire)
+    const candidatePrimaryGenre = normalizeText(candidate.genrePrincipal);
+    if (candidatePrimaryGenre && candidatePrimaryGenre === targetPrimaryGenre) {
+      score += 1.8;
+      sharedPoints.push({label: candidate.genrePrincipal, weight: 2.6});
+    } else if (targetGenres.has(candidatePrimaryGenre)) {
+      score += 0.9;
+      sharedPoints.push({label: candidate.genrePrincipal, weight: 2.0});
+    }
+
+    // Sort shared points by strength and keep up to 3 unique real tags
+    sharedPoints.sort((a, b) => b.weight - a.weight);
+    const seenReasons = new Set<string>();
     const raisons: string[] = [];
-
-    if (targetGenres.has(normalizeText(candidate.genrePrincipal))) {
-      score += 3;
-      raisons.push(candidate.genrePrincipal);
+    for (const point of sharedPoints) {
+      const key = normalizeText(point.label);
+      if (!key || seenReasons.has(key)) continue;
+      seenReasons.add(key);
+      raisons.push(point.label);
+      if (raisons.length >= 3) break;
     }
 
-    for (const t of candidate.tropes) {
-      if (targetTropes.has(normalizeText(t))) {
-        score += 2.5;
-        if (raisons.length < 3) raisons.push(t);
-      }
+    // Gently prefer Tome 1 over later sequels when recommending another saga
+    const candidateTome = getBookTomeNumber(candidate);
+    if (candidateSerieNorm && candidateTome !== undefined && candidateTome > 1) {
+      score -= 0.4;
     }
 
-    for (const a of candidate.ambiances) {
-      if (targetAmbiances.has(normalizeText(a))) {
-        score += 2.2;
-        if (raisons.length < 3) raisons.push(a);
-      }
-    }
-
-    for (const g of candidate.geographie ?? []) {
-      if (targetGeographie.has(normalizeText(g))) {
-        score += 2.2;
-        if (raisons.length < 3) raisons.push(g);
-      }
-    }
-
-    for (const c of candidate.creatures ?? []) {
-      if (targetCreatures.has(normalizeText(c))) {
-        score += 2;
-        if (raisons.length < 3) raisons.push(c);
-      }
-    }
-
-    for (const tag of candidate.tags) {
-      if (targetTags.has(normalizeText(tag))) {
-        score += 0.8;
-      }
-    }
-
-    if (score > 0) {
+    if (score > 0 && raisons.length > 0) {
       scored.push({livre: candidate, score, raisons});
     }
   }
 
-  return scored
-    .sort((a, b) => b.score - a.score || b.livre.dateAjout.localeCompare(a.livre.dateAjout))
-    .slice(0, limit);
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.livre.titre.localeCompare(b.livre.titre, 'fr', {sensitivity: 'base'}),
+  );
+
+  // Pick up to `limit` recommendations while keeping at most 1 volume per series
+  const picked: BookRecommendation[] = [];
+  const pickedIds = new Set<string>();
+  const usedSeries = new Set<string>();
+
+  for (const rec of scored) {
+    if (picked.length >= limit) break;
+    const serieKey = normalizeText(getBookExplicitSerie(rec.livre) ?? '');
+    if (serieKey && usedSeries.has(serieKey)) continue;
+    picked.push(rec);
+    pickedIds.add(rec.livre.id);
+    if (serieKey) usedSeries.add(serieKey);
+  }
+
+  if (picked.length < limit) {
+    for (const rec of scored) {
+      if (picked.length >= limit) break;
+      if (pickedIds.has(rec.livre.id)) continue;
+      picked.push(rec);
+      pickedIds.add(rec.livre.id);
+    }
+  }
+
+  return picked;
 }
 
 export function formatFrenchDate(isoDate: string): string {

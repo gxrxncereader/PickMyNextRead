@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookMarked,
   Building2,
   Check,
@@ -10,6 +11,7 @@ import {
   Heart,
   Share2,
   ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import {
   BloodAndAshReadingGuide,
@@ -76,10 +78,10 @@ export function BookDetailPage() {
 
   const recommendations = useMemo(() => {
     if (!livre) return [];
-    const sagaIds = new Set(sagaCollection?.volumes.map((v) => v.livre.id) ?? []);
-    const candidates = data.livres.filter((item) => !sagaIds.has(item.id));
-    return getSimilarBooks(livre, candidates, 4);
-  }, [livre, data.livres, sagaCollection]);
+    return getSimilarBooks(livre, data.livres, 6);
+  }, [livre, data.livres]);
+
+  const primaryTrope = livre?.tropes?.[0]?.trim() || '';
 
   const normalizedAuthor = livre ? formatPublicAuthor(livre.auteur) : '';
 
@@ -1154,9 +1156,9 @@ export function BookDetailPage() {
         </section>
       )}
 
-      {/* Similar Books Recommendations */}
+      {/* Similar Books Recommendations (6 weighted picks, same saga strictly excluded) */}
       {recommendations.length > 0 && (
-        <section className="parchment-warm-surface border-t border-[#DFD6C3] py-16">
+        <section className="parchment-warm-surface border-t border-[#DFD6C3] py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <CrownFolioDivider tone="ink" className="mb-8" />
             <div className="text-center">
@@ -1164,11 +1166,12 @@ export function BookDetailPage() {
                 Dans le même esprit
               </p>
               <h2 className="mt-1.5 font-display text-3xl font-semibold text-[#141A24]">
-                Recommandations <span className="italic font-normal text-[#1B3B2B]">similaires</span>
+                Recommandations{' '}
+                <span className="italic font-normal text-[#1B3B2B]">similaires</span>
               </h2>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">
               {recommendations.map((rec) => (
                 <BookCard
                   key={rec.livre.id}
@@ -1176,7 +1179,7 @@ export function BookDetailPage() {
                   compact
                   subtitleNote={
                     rec.raisons.length > 0
-                      ? `En commun : ${rec.raisons.slice(0, 2).join(' · ')}`
+                      ? `En commun : ${rec.raisons.slice(0, 3).join(' · ')}`
                       : undefined
                   }
                 />
@@ -1185,6 +1188,61 @@ export function BookDetailPage() {
           </div>
         </section>
       )}
+
+      {/* "Tu as aimé ce livre ?" Discovery Callout (Quiz + Primary Trope Catalogue) */}
+      <section className="parchment-paper-surface border-t border-[#DFD6C3] py-12 sm:py-14">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="folio-frame-dark bg-[#0D1626] px-6 py-9 sm:px-10 sm:py-11 text-center text-[#F8F5EE]">
+            <p className="inline-flex items-center gap-2 font-serif text-xs italic tracking-[0.16em] text-[#DFC07A]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Prolonger la lecture</span>
+            </p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#F8F5EE]">
+              Tu as aimé{' '}
+              <span className="italic font-normal text-[#DFC07A]">ce livre ?</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl font-serif text-sm sm:text-base text-[#EAE3D2]/85">
+              {primaryTrope
+                ? `Explore d’autres romans portés par le trope « ${primaryTrope} » ou laisse le quiz te guider vers 6 nouvelles lectures en 1 minute.`
+                : 'Laisse le quiz te guider vers 6 nouvelles lectures en 1 minute ou explore d’autres titres du même genre au catalogue.'}
+            </p>
+
+            <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+              <a
+                href={hrefFor('quiz')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('quiz');
+                }}
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#DFC07A] bg-[#C8A252] px-6 py-2.5 font-serif text-sm font-semibold text-[#0D1626] hover:bg-[#DFC07A] transition-colors whitespace-nowrap"
+              >
+                <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Trouver ma prochaine lecture (Quiz 1 min)</span>
+              </a>
+
+              {primaryTrope ? (
+                <button
+                  type="button"
+                  onClick={() => openCatalogueWith({tropes: [primaryTrope]})}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#C8A252]/65 bg-[#152238] px-6 py-2.5 font-serif text-sm font-medium text-[#F8F5EE] hover:border-[#DFC07A] hover:text-[#DFC07A] transition-colors cursor-pointer"
+                >
+                  <span>Voir plus de « {primaryTrope} »</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#DFC07A]" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openCatalogueWith({genres: [livre.genrePrincipal]})}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#C8A252]/65 bg-[#152238] px-6 py-2.5 font-serif text-sm font-medium text-[#F8F5EE] hover:border-[#DFC07A] hover:text-[#DFC07A] transition-colors cursor-pointer"
+                >
+                  <span>Voir plus de {livre.genrePrincipal}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#DFC07A]" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
