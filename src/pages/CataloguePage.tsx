@@ -26,6 +26,11 @@ import {
 import {useSEO} from '../hooks/useSEO';
 import {SPICY_LEVELS} from '../data/defaultLibrary';
 import {resolvePublisherFilterTerms} from '../data/defaultPublishers';
+import {
+  mapWarningLabelToCanonicalThemes,
+  normalizeWarningText,
+  resolveExcludedWarningSelections,
+} from '../data/contentWarnings';
 import {BookFormatFilter, CatalogueFilters} from '../types/library';
 import {
   buildContentWarningOptions,
@@ -117,6 +122,11 @@ export function CataloguePage() {
         merged.editeurNom = resolved.nom;
         merged.editeurs = resolved.terms;
       }
+      if (merged.avertissementsExclus && merged.avertissementsExclus.length > 0) {
+        merged.avertissementsExclus = resolveExcludedWarningSelections(
+          merged.avertissementsExclus,
+        );
+      }
       return merged;
     },
     [maisonsEdition],
@@ -128,7 +138,6 @@ export function CataloguePage() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [warningSearch, setWarningSearch] = useState('');
-  const [showAllWarnings, setShowAllWarnings] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'error'>('idle');
   const [openSections, setOpenSections] = useState<Record<AccordionSectionKey, boolean>>(
     () => computeInitialOpenSections(route.cataloguePreset),
@@ -382,7 +391,7 @@ export function CataloguePage() {
 
   const excludedWarnings = filters.avertissementsExclus ?? [];
   const excludedWarningNormSet = useMemo(
-    () => new Set(excludedWarnings.map(normalizeText)),
+    () => new Set(excludedWarnings.map(normalizeWarningText)),
     [excludedWarnings],
   );
 
@@ -411,7 +420,7 @@ export function CataloguePage() {
     );
 
     for (const label of excludedWarnings) {
-      const normalized = normalizeText(label);
+      const normalized = normalizeWarningText(label);
       if (!normalized || mergedMap.has(normalized)) continue;
       const preOpt = preExclusionMap.get(normalized);
       mergedMap.set(
@@ -545,14 +554,16 @@ export function CataloguePage() {
   };
 
   const toggleExcludedWarning = (warningLabel: string) => {
-    const targetNorm = normalizeText(warningLabel);
+    const targetNorm = normalizeWarningText(warningLabel);
     setFilters((prev) => {
       const current = prev.avertissementsExclus ?? [];
-      const exists = current.some((item) => normalizeText(item) === targetNorm);
+      const exists = current.some(
+        (item) => normalizeWarningText(item) === targetNorm,
+      );
       return {
         ...prev,
         avertissementsExclus: exists
-          ? current.filter((item) => normalizeText(item) !== targetNorm)
+          ? current.filter((item) => normalizeWarningText(item) !== targetNorm)
           : [...current, warningLabel],
       };
     });
@@ -859,44 +870,50 @@ export function CataloguePage() {
         })
       : null,
     (() => {
-      const normalizedLocalWarningQuery = normalizeText(warningSearch);
+      const normalizedLocalWarningQuery = normalizeWarningText(warningSearch);
+      const normalizedGlobalWarningQuery = normalizeWarningText(filterSearch);
       const sectionTitleMatchesGlobal =
         isSearchingFilters &&
         normalizeText('Avertissements de contenu à exclure').includes(
           normalizedFilterQuery,
         );
 
+      const globalMappedThemes =
+        isSearchingFilters && normalizedGlobalWarningQuery.length >= 3
+          ? new Set(
+              mapWarningLabelToCanonicalThemes(filterSearch).map(
+                normalizeWarningText,
+              ),
+            )
+          : null;
+      const localMappedThemes =
+        normalizedLocalWarningQuery.length >= 3
+          ? new Set(
+              mapWarningLabelToCanonicalThemes(warningSearch).map(
+                normalizeWarningText,
+              ),
+            )
+          : null;
+
       let matchedWarnings = contentWarningOptions;
       if (isSearchingFilters && !sectionTitleMatchesGlobal) {
-        matchedWarnings = matchedWarnings.filter((opt) =>
-          opt.normalized.includes(normalizedFilterQuery),
+        matchedWarnings = matchedWarnings.filter(
+          (opt) =>
+            opt.normalized.includes(normalizedGlobalWarningQuery) ||
+            Boolean(globalMappedThemes?.has(opt.normalized)),
         );
       }
       if (normalizedLocalWarningQuery) {
-        matchedWarnings = matchedWarnings.filter((opt) =>
-          opt.normalized.includes(normalizedLocalWarningQuery),
+        matchedWarnings = matchedWarnings.filter(
+          (opt) =>
+            opt.normalized.includes(normalizedLocalWarningQuery) ||
+            Boolean(localMappedThemes?.has(opt.normalized)),
         );
       }
 
       if (isSearchingFilters && matchedWarnings.length === 0) {
         return null;
       }
-
-      const isFilteringWarnings =
-        Boolean(normalizedLocalWarningQuery) ||
-        (isSearchingFilters && !sectionTitleMatchesGlobal);
-      const defaultLimit = 24;
-      const shouldSlice = !showAllWarnings && !isFilteringWarnings;
-      const displayedWarnings = shouldSlice
-        ? (() => {
-            const top = matchedWarnings.slice(0, defaultLimit);
-            const topSet = new Set(top.map((o) => o.normalized));
-            const selectedOutsideTop = matchedWarnings.filter(
-              (o) => excludedWarningNormSet.has(o.normalized) && !topSet.has(o.normalized),
-            );
-            return [...selectedOutsideTop, ...top];
-          })()
-        : matchedWarnings;
 
       return renderAccordionSection({
         sectionKey: 'avertissements',
@@ -907,7 +924,8 @@ export function CataloguePage() {
         children: (
           <div className="space-y-2.5">
             <p className="font-serif text-[11px] italic leading-snug text-[#4A5362]">
-              Cochez un thème pour masquer les romans qui le mentionnent.
+              Cochez un thème pour masquer les romans qui le mentionnent. Les
+              avertissements ne sont pas encore renseignés pour tous les livres.
             </p>
             <div className="relative">
               <label htmlFor="warning-filter-search" className="sr-only">
@@ -922,7 +940,7 @@ export function CataloguePage() {
                 type="text"
                 value={warningSearch}
                 onChange={(e) => setWarningSearch(e.target.value)}
-                placeholder="Chercher un avertissement…"
+                placeholder="Chercher un thème (ex. deuil, viol, phobies…)"
                 className="h-8 w-full rounded-full border border-[#DFD6C3] bg-[#FCFBF7] pl-7 pr-7 font-serif text-xs text-[#141A24] placeholder:text-[#7A6B4F]/85 focus:border-[#4E1D2B] focus:outline-none"
               />
               {warningSearch && (
@@ -937,9 +955,9 @@ export function CataloguePage() {
               )}
             </div>
 
-            {displayedWarnings.length > 0 ? (
-              <div className="max-h-64 overflow-y-auto pr-1 space-y-1">
-                {displayedWarnings.map((opt) => {
+            {matchedWarnings.length > 0 ? (
+              <div className="max-h-72 overflow-y-auto pr-1 space-y-1">
+                {matchedWarnings.map((opt) => {
                   const isExcluded = excludedWarningNormSet.has(opt.normalized);
                   return (
                     <label
@@ -974,20 +992,8 @@ export function CataloguePage() {
               </div>
             ) : (
               <p className="py-2 font-serif text-xs italic text-[#4A5362]">
-                Aucun avertissement ne correspond à « {warningSearch.trim()} ».
+                Aucun thème ne correspond à « {warningSearch.trim()} ».
               </p>
-            )}
-
-            {!isFilteringWarnings && matchedWarnings.length > defaultLimit && (
-              <button
-                type="button"
-                onClick={() => setShowAllWarnings((prev) => !prev)}
-                className="w-full py-1 text-center font-serif text-[11px] font-medium text-[#4E1D2B] hover:text-[#141A24] underline underline-offset-4 cursor-pointer"
-              >
-                {showAllWarnings
-                  ? 'Réduire la liste'
-                  : `Voir tous les avertissements (${matchedWarnings.length})`}
-              </button>
             )}
           </div>
         ),

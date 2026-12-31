@@ -22,11 +22,14 @@ import {useReadingList} from '../context/ReadingListContext';
 import {useRouter} from '../context/RouterContext';
 import {useSEO} from '../hooks/useSEO';
 import {
+  mapWarningLabelToCanonicalThemes,
+  normalizeWarningText,
+} from '../data/contentWarnings';
+import {
   buildContentWarningOptions,
   formatBookDisplayTitle,
   formatPublicAuthor,
   normalizeSpicyLevel,
-  normalizeText,
 } from '../utils/libraryEngine';
 import {
   evaluateQuizBooks,
@@ -43,7 +46,6 @@ import {
 
 const TOTAL_STEPS = 5;
 const INITIAL_WARNINGS_VISIBLE = 16;
-const RECURRING_WARNING_MIN_BOOKS = 3;
 const ALL_RESULTS_BATCH_SIZE = 24;
 
 interface DraftAnswers {
@@ -89,16 +91,21 @@ export function QuizPage() {
     [data.livres],
   );
 
-  const recurringWarnings = useMemo(
-    () => warningOptions.filter((opt) => opt.count >= RECURRING_WARNING_MIN_BOOKS),
-    [warningOptions],
-  );
-
   const filteredWarnings = useMemo(() => {
-    const q = normalizeText(warningQuery);
-    if (!q) return recurringWarnings;
-    return warningOptions.filter((opt) => opt.normalized.includes(q));
-  }, [warningOptions, recurringWarnings, warningQuery]);
+    const q = normalizeWarningText(warningQuery);
+    if (!q) return warningOptions;
+    const mapped =
+      q.length >= 3
+        ? new Set(
+            mapWarningLabelToCanonicalThemes(warningQuery).map(
+              normalizeWarningText,
+            ),
+          )
+        : null;
+    return warningOptions.filter(
+      (opt) => opt.normalized.includes(q) || Boolean(mapped?.has(opt.normalized)),
+    );
+  }, [warningOptions, warningQuery]);
 
   const visibleWarnings =
     warningQuery.trim() || showAllWarnings
@@ -168,13 +175,17 @@ export function QuizPage() {
   };
 
   const toggleWarning = (label: string) => {
-    const norm = normalizeText(label);
+    const norm = normalizeWarningText(label);
     setDraft((prev) => {
-      const exists = prev.excludedWarnings.some((w) => normalizeText(w) === norm);
+      const exists = prev.excludedWarnings.some(
+        (w) => normalizeWarningText(w) === norm,
+      );
       return {
         ...prev,
         excludedWarnings: exists
-          ? prev.excludedWarnings.filter((w) => normalizeText(w) !== norm)
+          ? prev.excludedWarnings.filter(
+              (w) => normalizeWarningText(w) !== norm,
+            )
           : [...prev.excludedWarnings, label],
       };
     });
@@ -509,25 +520,30 @@ export function QuizPage() {
                     Coche les sujets que tu ne souhaites pas rencontrer, ou clique
                     directement sur « Rien de particulier ».
                   </p>
+                  <p className="mt-1 font-serif text-xs italic text-[#7A6B4F]">
+                    Les avertissements ne sont pas encore renseignés pour tous les livres.
+                  </p>
 
-                  {/* Fast 1-tap option for mobile visitors */}
-                  <button
-                    type="button"
-                    onClick={finishWithNothingToAvoid}
-                    className="mt-5 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[14px] border border-[#1B3B2B] bg-[#1B3B2B] px-5 py-3 font-serif text-sm font-semibold text-[#F8F5EE] hover:bg-[#244D39] transition-colors cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <ShieldCheck
+                  {/* Fast 1-tap option for mobile visitors (hidden once an exclusion is checked) */}
+                  {draft.excludedWarnings.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={finishWithNothingToAvoid}
+                      className="mt-5 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[14px] border border-[#1B3B2B] bg-[#1B3B2B] px-5 py-3 font-serif text-sm font-semibold text-[#F8F5EE] hover:bg-[#244D39] transition-colors cursor-pointer"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <ShieldCheck
+                          className="h-4 w-4 shrink-0 text-[#DFC07A]"
+                          aria-hidden="true"
+                        />
+                        <span>Rien de particulier — voir mes 6 recommandations</span>
+                      </span>
+                      <ArrowRight
                         className="h-4 w-4 shrink-0 text-[#DFC07A]"
                         aria-hidden="true"
                       />
-                      <span>Rien de particulier — voir mes 6 recommandations</span>
-                    </span>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#DFC07A]"
-                      aria-hidden="true"
-                    />
-                  </button>
+                    </button>
+                  )}
 
                   {warningOptions.length > 0 && (
                     <div className="mt-5 border-t border-[#DFD6C3] pt-5">
@@ -544,7 +560,7 @@ export function QuizPage() {
                           type="text"
                           value={warningQuery}
                           onChange={(e) => setWarningQuery(e.target.value)}
-                          placeholder="Filtrer les avertissements (ex. deuil, violence, guerre…)"
+                          placeholder="Filtrer les thèmes (ex. deuil, viol, phobies, guerre…)"
                           className="h-10 w-full rounded-full border border-[#C8A252]/55 bg-[#F8F5EE] pl-10 pr-9 font-serif text-xs sm:text-sm text-[#141A24] placeholder:text-[#4A5362]/70 focus:border-[#4E1D2B] focus:outline-none"
                         />
                         {warningQuery && (
@@ -581,7 +597,7 @@ export function QuizPage() {
                       <div className="mt-4 flex flex-wrap gap-2">
                         {visibleWarnings.map((opt) => {
                           const checked = draft.excludedWarnings.some(
-                            (w) => normalizeText(w) === opt.normalized,
+                            (w) => normalizeWarningText(w) === opt.normalized,
                           );
                           return (
                             <button
@@ -616,7 +632,7 @@ export function QuizPage() {
                           >
                             {showAllWarnings
                               ? 'Afficher moins de thèmes d’avertissement'
-                              : `Afficher plus de thèmes fréquents (${filteredWarnings.length})`}
+                              : `Afficher tous les thèmes (${filteredWarnings.length})`}
                           </button>
                         )}
                     </div>
@@ -704,14 +720,14 @@ export function QuizPage() {
                     {formatSummaryLabel}
                   </span>
                 )}
-                {draft.excludedWarnings.length > 0 && (
-                  <span className="rounded-full border border-[#4E1D2B]/35 bg-[#4E1D2B]/8 px-3 py-1 text-[#4E1D2B]">
-                    {draft.excludedWarnings.length}{' '}
-                    {draft.excludedWarnings.length > 1
-                      ? 'avertissements exclus'
-                      : 'avertissement exclu'}
+                {draft.excludedWarnings.map((theme) => (
+                  <span
+                    key={theme}
+                    className="rounded-full border border-[#4E1D2B]/35 bg-[#4E1D2B]/8 px-3 py-1 text-[#4E1D2B]"
+                  >
+                    Sans : {theme}
                   </span>
-                )}
+                ))}
               </div>
 
               <button

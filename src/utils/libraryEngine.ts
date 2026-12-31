@@ -16,6 +16,13 @@ import {
   sanitizePublisher,
 } from '../data/defaultPublishers';
 import {
+  findCanonicalWarningTheme,
+  getBookCanonicalWarningThemes,
+  normalizeWarningText,
+  resolveExcludedWarningSelections,
+  splitContentWarningsRaw,
+} from '../data/contentWarnings';
+import {
   BibliothequeData,
   BindingMotif,
   BookFormatFilter,
@@ -345,58 +352,38 @@ export interface ContentWarningOption {
 
 /**
  * Splits a book's comma-separated `infosComplementaires.avertissements` field
- * into trimmed, whitespace-normalized, per-book deduplicated warning labels.
+ * without breaking commas inside parentheses, trims whitespace, and deduplicates
+ * per-book (including typographic apostrophe variants) while preserving each
+ * book's exact original display labels.
  */
 export function parseBookContentWarnings(livre: Livre): string[] {
-  const raw = livre.infosComplementaires?.avertissements;
-  if (!raw || !raw.trim()) return [];
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const segment of raw.split(',')) {
-    const cleaned = segment.trim().replace(/\s+/g, ' ');
-    if (!cleaned) continue;
-    const key = normalizeText(cleaned);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    result.push(cleaned);
-  }
-  return result;
+  return splitContentWarningsRaw(livre.infosComplementaires?.avertissements);
 }
 
 /**
- * Dynamically extracts all unique normalized content warnings across the library,
- * with exact book counts, sorted by descending frequency then French alphabetical order.
+ * Dynamically counts how many books match each of the 43 canonical content-warning
+ * themes across the given book list, sorted by descending frequency then French
+ * alphabetical order.
  */
 export function buildContentWarningOptions(livres: Livre[]): ContentWarningOption[] {
   const counts = new Map<string, number>();
-  const labelFreqs = new Map<string, Map<string, number>>();
 
   for (const livre of livres) {
-    const warnings = parseBookContentWarnings(livre);
-    for (const label of warnings) {
-      const key = normalizeText(label);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-      let variants = labelFreqs.get(key);
-      if (!variants) {
-        variants = new Map<string, number>();
-        labelFreqs.set(key, variants);
-      }
-      variants.set(label, (variants.get(label) ?? 0) + 1);
+    const themes = getBookCanonicalWarningThemes(
+      livre.infosComplementaires?.avertissements,
+    );
+    for (const theme of themes) {
+      counts.set(theme, (counts.get(theme) ?? 0) + 1);
     }
   }
 
   const options: ContentWarningOption[] = [];
-  for (const [normalized, count] of counts.entries()) {
-    const variants = labelFreqs.get(normalized)!;
-    const bestLabel = Array.from(variants.entries()).sort((a, b) => {
-      if (b[1] !== a[1]) return b[1] - a[1];
-      const aCap = a[0][0] === a[0][0].toUpperCase() ? 1 : 0;
-      const bCap = b[0][0] === b[0][0].toUpperCase() ? 1 : 0;
-      if (bCap !== aCap) return bCap - aCap;
-      return a[0].localeCompare(b[0], 'fr', {sensitivity: 'base'});
-    })[0][0];
-
-    options.push({label: bestLabel, normalized, count});
+  for (const [label, count] of counts.entries()) {
+    options.push({
+      label,
+      normalized: normalizeWarningText(label),
+      count,
+    });
   }
 
   options.sort(
@@ -411,10 +398,33 @@ export function hasExcludedContentWarning(
   excludedWarnings?: string[],
 ): boolean {
   if (!excludedWarnings || excludedWarnings.length === 0) return false;
-  const bookWarnings = parseBookContentWarnings(livre);
-  if (bookWarnings.length === 0) return false;
-  const bookSet = new Set(bookWarnings.map(normalizeText));
-  return excludedWarnings.some((item) => bookSet.has(normalizeText(item)));
+  const raw = livre.infosComplementaires?.avertissements;
+  if (!raw || !raw.trim()) return false;
+
+  const resolved = resolveExcludedWarningSelections(excludedWarnings);
+  if (resolved.length === 0) return false;
+
+  const bookThemes = new Set(
+    getBookCanonicalWarningThemes(raw).map(normalizeWarningText),
+  );
+
+  let rawLabelSet: Set<string> | null = null;
+
+  for (const item of resolved) {
+    const norm = normalizeWarningText(item);
+    if (findCanonicalWarningTheme(item)) {
+      if (bookThemes.has(norm)) return true;
+    } else {
+      if (!rawLabelSet) {
+        rawLabelSet = new Set(
+          splitContentWarningsRaw(raw).map(normalizeWarningText),
+        );
+      }
+      if (rawLabelSet.has(norm)) return true;
+    }
+  }
+
+  return false;
 }
 
 export function matchesSearch(livre: Livre, recherche: string): boolean {

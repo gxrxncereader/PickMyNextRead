@@ -1,6 +1,7 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo} from 'react';
 import {useLocation, useNavigate, useNavigationType} from 'react-router-dom';
 import {CatalogueFilters, PageId} from '../types/library';
+import {resolveExcludedWarningSelections} from '../data/contentWarnings';
 import {EMPTY_FILTERS} from '../utils/libraryEngine';
 
 export interface RouteState {
@@ -107,7 +108,9 @@ export function parseCatalogueSearchParams(
     preset.format = formatParam;
   }
   if (tags.length > 0) preset.tags = tags;
-  if (exclureParams.length > 0) preset.avertissementsExclus = exclureParams;
+  if (exclureParams.length > 0) {
+    preset.avertissementsExclus = resolveExcludedWarningSelections(exclureParams);
+  }
   if (
     triParam === 'auteur' ||
     triParam === 'recent' ||
