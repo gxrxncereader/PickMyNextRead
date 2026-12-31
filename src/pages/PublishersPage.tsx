@@ -33,30 +33,13 @@ function formatGenreSummary(genres: string[]): string {
   return `Maison d’édition présente au catalogue, notamment en ${head} et ${tail}.`;
 }
 
-function formatPublisherTotalSummary(
-  total: number,
-  labels: CatalogPublisherLabelEntry[],
-): string {
-  const base = `${total} ${total > 1 ? 'livres' : 'livre'}`;
-  if (labels.length === 0) return base;
-  if (labels.length === 1) {
-    return `${base} dont ${labels[0].count} en ${labels[0].nom}`;
-  }
-  const head = labels
-    .slice(0, -1)
-    .map((label) => `${label.count} en ${label.nom}`)
-    .join(', ');
-  const tail = labels[labels.length - 1];
-  return `${base} dont ${head} et ${tail.count} en ${tail.nom}`;
-}
-
 function estimateCardWeight(entry: CatalogPublisherEntry): number {
   const descLen = (entry.publisher.description || '').length || 80;
-  const labelsWeight = entry.labelEntries.reduce(
-    (sum, label) => sum + 95 + label.description.length * 0.55,
-    entry.labelEntries.length > 0 ? 70 : 0,
-  );
-  return 210 + descLen * 0.5 + labelsWeight;
+  const labelRows =
+    entry.labelEntries.length > 0
+      ? 55 + Math.ceil(entry.labelEntries.length / 2) * 36
+      : 0;
+  return 200 + descLen * 0.45 + labelRows;
 }
 
 const CATEGORY_ACCENTS: Record<
@@ -282,10 +265,10 @@ export function PublishersPage() {
           {publisher.description || formatGenreSummary(topGenres)}
         </p>
 
-        {/* Dedicated Labels & Collections Sub-Section */}
+        {/* Compact Clickable Label Pills (each with its own dynamic counter) */}
         {hasLabels && (
-          <div className="mt-5 rounded-[14px] border border-[#DFD6C3] bg-[#F8F5EE]/90 p-4 sm:p-4.5">
-            <div className="flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-[#4E1D2B]">
+          <div className="mt-4">
+            <div className="flex items-center gap-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4E1D2B]">
               <Layers
                 className="h-3.5 w-3.5 text-[#C8A252]"
                 aria-hidden="true"
@@ -297,54 +280,44 @@ export function PublishersPage() {
               </span>
             </div>
 
-            <div className="mt-3 space-y-3 divide-y divide-[#DFD6C3]/75">
-              {labelEntries.map((label, index) => (
-                <div
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {labelEntries.map((label) => (
+                <button
                   key={label.nom}
-                  className={index > 0 ? 'pt-3' : ''}
+                  type="button"
+                  onClick={() => handleExploreLabel(label)}
+                  title={
+                    label.description
+                      ? `${label.nom} — ${label.description}`
+                      : `Explorer le label ${label.nom}`
+                  }
+                  aria-label={`Explorer ${label.nom} (${label.count} ${
+                    label.count > 1 ? 'livres' : 'livre'
+                  })`}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#C8A252]/65 bg-[#F8F5EE] px-3 py-1 font-serif text-xs text-[#152238] hover:border-[#4E1D2B] hover:bg-[#4E1D2B] hover:text-[#F8F5EE] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <h3 className="font-display text-sm font-semibold text-[#152238]">
-                        {label.nom}
-                      </h3>
-                      <span className="font-serif text-xs text-[#6B5733] tabular-nums">
-                        {label.count} {label.count > 1 ? 'romans' : 'roman'}
-                      </span>
-                    </div>
-
-                    {label.count > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => handleExploreLabel(label)}
-                        className="inline-flex items-center gap-1 font-serif text-xs font-medium text-[#4E1D2B] underline decoration-[#C8A252]/70 underline-offset-4 hover:text-[#0D1626] hover:decoration-[#0D1626] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span>Voir ce label</span>
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-
-                  {label.description && (
-                    <p className="mt-1 font-serif text-xs sm:text-[13px] leading-relaxed text-[#4A5362]">
-                      {label.description}
-                    </p>
-                  )}
-                </div>
+                  <span className="font-medium">{label.nom}</span>
+                  <span aria-hidden="true" className="opacity-55">
+                    ·
+                  </span>
+                  <span className="tabular-nums font-semibold">
+                    {label.count}
+                  </span>
+                </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* Card Footer: Snug Directly Below Content (No Forced Whitespace) */}
+        {/* Card Footer: Single Prominent House Total (Labels Included) + Catalogue CTA */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DFD6C3]/90 pt-4">
-          <div className="inline-flex items-start gap-2 font-serif text-xs text-[#4A5362] leading-snug">
+          <div className="inline-flex items-center gap-2 font-serif text-sm font-semibold text-[#141A24] tabular-nums">
             <BookOpen
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#735217]"
+              className="h-4 w-4 shrink-0 text-[#735217]"
               aria-hidden="true"
             />
-            <span className="tabular-nums">
-              {formatPublisherTotalSummary(count, labelEntries)}
+            <span>
+              {count} {count > 1 ? 'livres' : 'livre'}
             </span>
           </div>
 

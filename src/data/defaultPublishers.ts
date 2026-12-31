@@ -52,7 +52,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Bragelonne',
     categorie: 'specialise',
     description:
-      'Pilier historique de la fantasy francophone depuis l’an 2000, Bragelonne publie aussi bien les grands cycles d’heroic et d’epic fantasy que la fantasy sombre, la romantasy et les plumes francophones de premier plan.',
+      'Pilier de la fantasy francophone publiant grands cycles d’epic et de dark fantasy, romantasy, urban fantasy, récits young adult et plumes francophones de premier plan.',
     labels: [
       {
         nom: 'Milady',
@@ -258,7 +258,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Mnémos',
     categorie: 'specialise',
     description:
-      'Maison indépendante fondatrice des littératures de l’imaginaire en France, célèbre pour sa fantasy exigeante, ses univers foisonnants, ses intégrales patrimoniales et son soutien historique aux auteurs francophones.',
+      'Maison indépendante dédiée aux littératures de l’imaginaire, reconnue pour sa fantasy exigeante, ses univers foisonnants et son soutien aux auteurs francophones.',
     labels: [],
     editeursAssocies: ['Mnémos', 'Mnemos', 'Éditions Mnémos'],
   },
@@ -267,7 +267,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: "L'Atalante",
     categorie: 'specialise',
     description:
-      'Éditeur indépendant emblématique basé à Nantes, réputé pour sa ligne éditoriale littéraire et audacieuse en fantasy, science-fiction et fantastique, avec des œuvres cultes et des voix francophones singulières.',
+      'Éditeur indépendant nantais à la ligne littéraire et audacieuse en fantasy, science-fiction et fantastique, mêlant œuvres cultes et voix francophones singulières.',
     labels: [],
     editeursAssocies: ["L'Atalante", 'L’Atalante', 'Atalante'],
   },
@@ -423,7 +423,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Robert Laffont',
     categorie: 'generaliste',
     description:
-      'Grande maison d’édition généraliste historique qui accueille des romans d’imaginaire, de fantasy et de littérature de genre en grand format, et porte la célèbre Collection R consacrée au young adult et à la romantasy.',
+      'Grande maison généraliste publiant des romans d’imaginaire et de fantasy en grand format, ainsi que des best-sellers young adult et romantasy.',
     labels: [
       {
         nom: 'Collection R',
@@ -474,22 +474,32 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Gallimard',
     categorie: 'generaliste',
     description:
-      'Grande maison d’édition historique dont le catalogue d’imaginaire s’illustre notamment en format poche à travers sa collection Folio Fantasy.',
+      'Grande maison généraliste dont l’imaginaire s’illustre en fantasy adulte et Young Adult, portée au catalogue par la High Fantasy, la Medieval Fantasy et le folklore.',
     labels: [
+      {
+        nom: 'Gallimard Jeunesse',
+        description:
+          'Département jeunesse et young adult de Gallimard, riche en sagas de High Fantasy et Medieval Fantasy aux ambiances épiques.',
+      },
       {
         nom: 'Folio Fantasy',
         description:
           'Collection poche de Gallimard consacrée aux grands classiques et aux œuvres majeures de la fantasy francophone et internationale.',
       },
     ],
-    editeursAssocies: ['=Gallimard', 'Folio Fantasy', 'Gallimard, Folio Fantasy'],
+    editeursAssocies: [
+      '=Gallimard',
+      'Folio Fantasy',
+      'Gallimard, Folio Fantasy',
+      '=Gallimard Jeunesse',
+    ],
   },
   {
     id: 'korrigan',
     nom: 'Korrigan',
     categorie: 'romantasy',
     description:
-      'Maison spécialisée dans l’imaginaire et la romance rattachée au groupe City, très présente en romantasy, urban fantasy, high fantasy, dark fantasy et cosy fantasy, avec des sagas et des one-shots qui comptent parmi les plus représentés du catalogue.',
+      'Maison dédiée à l’imaginaire et à la romance, très présente au catalogue en romantasy, urban fantasy, high fantasy, dark fantasy et cozy fantasy, en sagas comme en one-shots.',
     labels: [],
     editeursAssocies: ['Korrigan', 'Éditions Korrigan'],
   },
@@ -543,7 +553,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Le Livre de Poche',
     categorie: 'generaliste',
     description:
-      'Maison de poche historique de référence, qui publie en format poche des œuvres de fantasy, de fantastique et de littératures de l’imaginaire, aux côtés de son label jeunesse Le Livre de Poche Jeunesse.',
+      'Maison de poche de référence publiant des romans de fantasy, de fantastique et d’imaginaire pour lectorats adulte, adolescent et young adult.',
     labels: [
       {
         nom: 'Le Livre de Poche Jeunesse',
@@ -554,20 +564,11 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     editeursAssocies: ['Le Livre de Poche', 'Le Livre de Poche Jeunesse'],
   },
   {
-    id: 'gallimard-jeunesse',
-    nom: 'Gallimard Jeunesse',
-    categorie: 'jeunesse',
-    description:
-      'Département jeunesse et adolescent emblématique de la maison Gallimard, Gallimard Jeunesse publie des romans d’aventure, des mondes magiques et de grands cycles de fantasy francophones comme internationaux. Au catalogue Pick My Next Read, la maison s’illustre en Young Adult avec une dominante de High Fantasy et de Medieval Fantasy aux ambiances épiques, autour de sagas marquantes comme « La Passe-miroir » ou « Le Clan des Otori ». On y retrouve particulièrement les tropes Found Family, Forbidden Love, Slow Burn et Morally Grey.',
-    labels: [],
-    editeursAssocies: ['=Gallimard Jeunesse'],
-  },
-  {
     id: 'bayard-jeunesse',
     nom: 'Bayard Jeunesse',
     categorie: 'jeunesse',
     description:
-      'Acteur majeur de l’édition jeunesse et adolescente, Bayard Jeunesse accorde une large place aux romans d’imaginaire, aux univers ensorcelés et aux sagas young adult venues de la scène internationale. Dans le catalogue Pick My Next Read, sa sélection est très majoritairement orientée Romantasy Young Adult, portée par des cycles comme « Caraval » ou « Twin Crowns ». Les récits y privilégient le Forbidden Love, le Slow Burn et l’Enemies to Lovers, dans des atmosphères épiques, féeriques ou hivernales.',
+      'Éditeur jeunesse et ado très présent en imaginaire international. Au catalogue, sa sélection privilégie la Romantasy Young Adult, le Forbidden Love, le Slow Burn et l’Enemies to Lovers.',
     labels: [],
     editeursAssocies: ['=Bayard Jeunesse'],
   },
@@ -576,7 +577,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Casterman',
     categorie: 'jeunesse',
     description:
-      'Maison franco-belge historique reconnue pour la bande dessinée comme pour la littérature jeunesse et ado, Casterman développe un catalogue de romans d’imaginaire mêlant aventures fantastiques, complots de cour et récits initiatiques. Sur Pick My Next Read, elle est principalement présente en High Fantasy, Low Fantasy et Romantasy, surtout en Young Adult, à travers des séries comme « Souveraines », « Halfling » ou « L’Archipel des Dieux ». Ses titres mettent volontiers en avant des personnages Morally Grey, du Slow Burn, du Found Family et des dynamiques Enemies to Lovers.',
+      'Maison franco-belge jeunesse et ado. Sur le site, elle s’illustre en High Fantasy, Low Fantasy et Romantasy Young Adult, autour du Slow Burn, du Found Family et des personnages Morally Grey.',
     labels: [],
     editeursAssocies: ['=Casterman'],
   },
@@ -585,7 +586,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Conséquences Éditions',
     categorie: 'romantasy',
     description:
-      'Maison d’édition indépendante française dédiée aux littératures de l’imaginaire, Conséquences Éditions défend des univers originaux et des plumes francophones à travers un catalogue sélectif aux éditions soignées. Au catalogue Pick My Next Read, elle représente exclusivement la fantasy francophone, majoritairement adulte, en Urban Fantasy, High Fantasy et Dark Fantasy (notamment « La Brigade du Surnaturel » ou « Le Chant de l’hiver »). Ses romans explorent fréquemment l’Enemies to Lovers, la Forced Proximity et les personnages Morally Grey.',
+      'Maison indépendante dédiée à l’imaginaire francophone. Au catalogue, elle propose surtout de l’Urban, High et Dark Fantasy adulte mêlant Enemies to Lovers, Forced Proximity et Morally Grey.',
     labels: [],
     editeursAssocies: ['=Conséquences Éditions'],
   },
@@ -594,7 +595,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Chatterley',
     categorie: 'romantasy',
     description:
-      'Maison du groupe Editis dédiée à la romance adulte sous toutes ses formes, Chatterley accorde une place importante à la romantasy à travers des traductions internationales remarquées. Dans le catalogue Pick My Next Read, sa présence est entièrement consacrée à la Romantasy adulte, portée par les cycles « The Four Winds » et « The Wolf King ». On y retrouve surtout la Forced Proximity, le Slow Burn, l’Arranged Marriage, l’Enemies to Lovers et la réécriture de conte, souvent teintés de mythologie grecque.',
+      'Maison du groupe Editis dédiée à la romance adulte et à la romantasy. Au catalogue, elle publie de la Romantasy adulte (Forced Proximity, Slow Burn, réécritures de contes et mythologie grecque).',
     labels: [],
     editeursAssocies: ['=Chatterley'],
   },
@@ -603,7 +604,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Nathan',
     categorie: 'jeunesse',
     description:
-      'Grande maison d’édition française ancrée dans l’éducation et la littérature jeunesse, Nathan publie également des sagas young adult ambitieuses ouvrant la fantasy à des imaginaires variés. Sur Pick My Next Read, son catalogue se concentre sur la High Fantasy et la Romantasy Young Adult à grand souffle épique, avec des séries comme « De sang et de rage » ou « Les Douze d’Aritsar ». Les intrigues y mêlent volontiers Forbidden Love, Slow Burn et Enemies to Lovers.',
+      'Grande maison jeunesse ouvrant son catalogue ado aux sagas de fantasy internationales. Ici, elle se concentre sur la High Fantasy et la Romantasy Young Adult épiques (Forbidden Love, Slow Burn).',
     labels: [],
     editeursAssocies: ['=Nathan'],
   },
@@ -612,7 +613,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Plumes du Web',
     categorie: 'romantasy',
     description:
-      'Maison indépendante française spécialisée dans l’édition d’auteurs révélés sur le web, Plumes du Web publie de la romance, de la romantasy et des littératures de l’imaginaire pour un public young adult et adulte. Au catalogue Pick My Next Read, elle rassemble des plumes francophones adultes tournées vers la Romantasy et l’Urban Fantasy, comme « La Prophétie du chaos » ou « Sainte Terreur ». Ses titres font la part belle au Slow Burn, à l’Enemies to Lovers et à la Forced Proximity.',
+      'Maison indépendante révélant des plumes issues du web en romance et imaginaire. Au catalogue, elle réunit de la Romantasy et de l’Urban Fantasy adulte francophone (Slow Burn, Enemies to Lovers).',
     labels: [],
     editeursAssocies: ['=Plumes du Web'],
   },
@@ -621,7 +622,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: "Éditions Le Héron d'Argent",
     categorie: 'specialise',
     description:
-      'Maison d’édition indépendante française réputée pour ses beaux livres d’imaginaire, ses contes illustrés et ses finitions collector, Les Éditions Le Héron d’Argent défendent la création francophone en fantasy et fantastique. Dans le catalogue Pick My Next Read, elle propose des romans adultes francophones mêlant Dark Fantasy, High Fantasy et Low Fantasy, tels que « Harmonia aux Yeux d’Hiver » ou « Le Dernier Chant d’une Sirène ». On y croise des ambiances hivernales et féeriques, ainsi que des réécritures de contes.',
+      'Maison indépendante réputée pour ses beaux livres d’imaginaire francophones. Au catalogue, elle publie de la Dark, High et Low Fantasy adulte aux accents hivernaux, féeriques ou de contes revisités.',
     labels: [],
     editeursAssocies: ["=Éditions Le Héron d'Argent"],
   },
@@ -630,7 +631,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Michel Lafon',
     categorie: 'generaliste',
     description:
-      'Maison d’édition généraliste indépendante présente en littérature grand public, essais et romans jeunesse, Michel Lafon accueille ponctuellement des sagas d’imaginaire et de fantasy destinées au lectorat adolescent et jeune adulte. Sur Pick My Next Read, elle figure en Low Fantasy Young Adult francophone à travers la trilogie « De sang, d’écume et de glace ». Le catalogue y met en avant une ambiance maritime et un récit porté par le Slow Burn.',
+      'Maison généraliste indépendante ouvrant ponctuellement son catalogue jeunesse à la fantasy. Elle figure ici en Low Fantasy Young Adult francophone, avec la trilogie « De sang, d’écume et de glace ».',
     labels: [],
     editeursAssocies: ['=Michel Lafon'],
   },
@@ -639,7 +640,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Verso',
     categorie: 'specialise',
     description:
-      'Label grand public des Éditions du Seuil dédié au romanesque et aux littératures de genre, Verso publie de la fantasy, du suspense et de grandes fictions narratives françaises comme étrangères. Au catalogue Pick My Next Read, il est représenté en fantasy adulte — Low Fantasy et High Fantasy — notamment avec les romans « Practical Magic » et « Cursed Covenant, tome 1 : Blood Bound ». Ses titres associent le Found Family à des atmosphères automnales, botaniques et cozy, ou plus épiques.',
+      'Label du Seuil dédié au romanesque et aux littératures de genre. Au catalogue, il propose de la Low et High Fantasy adulte mêlant Found Family, atmosphères automnales, botaniques ou épiques.',
     labels: [],
     editeursAssocies: ['=Verso'],
   },
@@ -648,25 +649,16 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Auzou',
     categorie: 'jeunesse',
     description:
-      'Maison d’édition française indépendante spécialisée dans la littérature jeunesse et les romans pour adolescents, Auzou publie aussi bien des albums et documentaires que des récits d’aventure et d’imaginaire. Sur Pick My Next Read, elle est représentée en Low Fantasy Young Adult francophone avec « Le Chant de l’écume ». Ce titre met en avant une ambiance maritime et le trope Found Family.',
+      'Maison indépendante de littérature jeunesse et ado. Au catalogue, elle est représentée en Low Fantasy Young Adult francophone avec « Le Chant de l’écume » (ambiance maritime, Found Family).',
     labels: [],
     editeursAssocies: ['=Auzou'],
-  },
-  {
-    id: 'fleuve-editions',
-    nom: 'Fleuve Éditions',
-    categorie: 'generaliste',
-    description:
-      'Héritière de l’historique Fleuve Noir et rattachée au groupe Editis, Fleuve Éditions publie de la littérature générale, du thriller et des littératures de l’imaginaire, notamment à travers son label Outre Fleuve. Dans le catalogue Pick My Next Read, la maison est représentée en Epic Fantasy adulte avec « La Dynastie Dent-de-Lion, tome 1 : La Grâce des rois ». On y retrouve une fresque à l’ambiance épique peuplée de personnages Morally Grey.',
-    labels: [],
-    editeursAssocies: ['=Fleuve Éditions'],
   },
   {
     id: 'l-ecole-des-loisirs',
     nom: "L'École des loisirs",
     categorie: 'jeunesse',
     description:
-      'Maison indépendante incontournable de la littérature jeunesse et adolescente en France, L’École des loisirs privilégie des voix d’auteurs singulières, de l’album au roman young adult. Au catalogue Pick My Next Read, elle apparaît en Urban Fantasy Young Adult avec « Akata Witch, tome 1 ». Ce récit initiatique s’articule notamment autour du trope Found Family.',
+      'Maison indépendante majeure de la littérature jeunesse et ado. Elle figure au catalogue en Urban Fantasy Young Adult avec « Akata Witch, tome 1 », porté par le trope Found Family.',
     labels: [],
     editeursAssocies: ["=L'École des loisirs"],
   },
@@ -675,7 +667,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Milan',
     categorie: 'jeunesse',
     description:
-      'Maison d’édition jeunesse toulousaine du groupe Bayard, Milan publie des romans pour enfants, adolescents et jeunes adultes, dont des fictions fantastiques et de la fantasy YA. Sur Pick My Next Read, elle est représentée en Romantasy Young Adult avec « A Fate so Cold ». Ce roman mêle ambiances hivernale et Dark Academia aux tropes Enemies to Lovers, Forced Proximity, Slow Burn et Morally Grey.',
+      'Maison jeunesse et ado du groupe Bayard. Elle est représentée au catalogue en Romantasy Young Adult avec « A Fate so Cold », entre ambiance hivernale, Dark Academia et Enemies to Lovers.',
     labels: [],
     editeursAssocies: ['=Milan'],
   },
@@ -684,7 +676,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Nisha et caetera',
     categorie: 'romantasy',
     description:
-      'Maison d’édition française rattachée aux Éditions de l’Opportun, Nisha et caetera se consacre à la romance contemporaine, à la romantasy et à la fantasy, avec une prédilection pour les intrigues rythmées et les personnages marquants. Dans le catalogue Pick My Next Read, elle est représentée en Romantasy adulte francophone avec « Inferia ». On y retrouve les tropes Enemies to Lovers, Forced Proximity et Forbidden Love.',
+      'Maison française consacrée à la romance, la romantasy et la fantasy. Elle est présente au catalogue en Romantasy adulte francophone, avec « Inferia » (Enemies to Lovers, Forced Proximity).',
     labels: [],
     editeursAssocies: ['=Nisha et caetera'],
   },
@@ -693,7 +685,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Rivages',
     categorie: 'generaliste',
     description:
-      'Maison d’édition de littérature générale et de roman noir au sein de Payot & Rivages, Rivages explore également la fantasy, le fantastique et la science-fiction à travers sa collection Rivages/imaginaire. Au catalogue Pick My Next Read, elle est représentée en Epic Fantasy adulte avec « Le Brasier, tome 1 : La Rage des dragons ». Ce titre associe souffle épique et protagonistes Morally Grey.',
+      'Maison de littérature générale et d’imaginaire chez Payot & Rivages. Au catalogue, elle figure en Epic Fantasy adulte avec « Le Brasier, tome 1 : La Rage des dragons ».',
     labels: [],
     editeursAssocies: ['=Rivages'],
   },
@@ -702,7 +694,7 @@ export const DEFAULT_PUBLISHERS: MaisonEdition[] = [
     nom: 'Slalom',
     categorie: 'jeunesse',
     description:
-      'Maison jeunesse et young adult du groupe Editis, Slalom propose un catalogue éclectique pour les lecteurs adolescents mêlant contemporain, romance, suspense et littératures de l’imaginaire. Sur Pick My Next Read, elle est représentée en High Fantasy Young Adult avec « Skysong ». Ce roman marie une ambiance féerique au trope Réécriture de conte.',
+      'Maison jeunesse et young adult éclectique du groupe Editis. Elle apparaît au catalogue en High Fantasy Young Adult avec « Skysong », entre ambiance féerique et réécriture de conte.',
     labels: [],
     editeursAssocies: ['=Slalom'],
   },
@@ -853,7 +845,7 @@ const CANONICAL_OVERRIDES: {id: string; matchNorms: string[]}[] = [
   {id: 'le-livre-de-poche', matchNorms: ['le livre de poche']},
   {id: 'gallimard', matchNorms: ['gallimard', 'gallimard folio fantasy']},
   {id: 'korrigan', matchNorms: ['korrigan']},
-  {id: 'gallimard-jeunesse', matchNorms: ['gallimard jeunesse']},
+  {id: 'l-atalante', matchNorms: ["l'atalante", 'atalante']},
   {id: 'bayard-jeunesse', matchNorms: ['bayard jeunesse']},
   {id: 'casterman', matchNorms: ['casterman']},
   {id: 'consequences-editions', matchNorms: ['consequences editions']},
@@ -864,7 +856,6 @@ const CANONICAL_OVERRIDES: {id: string; matchNorms: string[]}[] = [
   {id: 'michel-lafon', matchNorms: ['michel lafon']},
   {id: 'verso', matchNorms: ['verso']},
   {id: 'auzou', matchNorms: ['auzou']},
-  {id: 'fleuve-editions', matchNorms: ['fleuve editions']},
   {id: 'l-ecole-des-loisirs', matchNorms: ["l'ecole des loisirs"]},
   {id: 'milan', matchNorms: ['milan']},
   {id: 'nisha-et-caetera', matchNorms: ['nisha et caetera']},
@@ -891,6 +882,7 @@ const ABSORBED_STANDALONE_LABEL_NORMS = new Set([
   'la martiniere fiction',
   'folio fantasy',
   'gallimard folio fantasy',
+  'gallimard jeunesse',
   'hugo roman',
 ]);
 
@@ -907,6 +899,7 @@ export const HIDDEN_PUBLISHER_PAGE_NORMS = new Set([
   'luzerne rousse',
   'pal',
   'editions pal',
+  'fleuve editions',
 ]);
 
 /**
@@ -985,6 +978,7 @@ const LABEL_EXTRA_ALIASES: Record<string, string[]> = {
   'le livre de poche jeunesse': ['Le Livre de Poche Jeunesse'],
   'la martiniere fiction': ['La Martinière Fiction'],
   'folio fantasy': ['Folio Fantasy', 'Gallimard, Folio Fantasy'],
+  'gallimard jeunesse': ['=Gallimard Jeunesse'],
 };
 
 export function getLabelMatchTerms(labelNom: string): string[] {
